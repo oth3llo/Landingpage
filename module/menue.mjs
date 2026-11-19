@@ -1,5 +1,5 @@
 // Das Hauptmenü selbst: Vollbild-Überlagerung über Foundrys Oberfläche.
-import { ARTEN, farben, istVideo, konfigurationLesen, t, tippsAus, wirksam } from "./konfiguration.mjs";
+import { ARTEN, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
 import { partikelStarten } from "./partikel.mjs";
 
 export const el = (tag, attrs = {}, ...kinder) => {
@@ -83,11 +83,12 @@ function hintergrund(k, f) {
 }
 
 function kopf(k) {
-  const titel = k.titel || game.world?.title || "Foundry VTT";
+  const w = wirksam(k);
+  const titel = w.titel || game.world?.title || "Foundry VTT";
   return el("header", { class: `fhm-kopf fhm-titelstil-${k.titelStil}` },
-    k.obertitel && !k.logo ? el("p", { class: "fhm-obertitel", text: k.obertitel }) : null,
+    w.obertitel && !k.logo ? el("p", { class: "fhm-obertitel", text: w.obertitel }) : null,
     k.logo ? el("img", { class: "fhm-logo", src: k.logo, alt: titel }) : el("h1", { class: "fhm-titel", text: titel }),
-    wirksam(k).untertitel ? el("p", { class: "fhm-untertitel", text: wirksam(k).untertitel }) : null,
+    w.untertitel ? el("p", { class: "fhm-untertitel", text: w.untertitel }) : null,
     el("div", { class: "fhm-zier", "aria-hidden": "true" }, el("span"), el("i"), el("span")));
 }
 
@@ -121,7 +122,7 @@ function fuss(k) {
 /** Öffnet das Menü. vorschau: Konfiguration aus dem Fenster statt aus der Einstellung. */
 export async function oeffnen(vorschau = null) {
   if (offen) return;
-  const k = vorschau ?? konfigurationLesen();
+  const k = vorschau ? vervollstaendigen(vorschau) : konfigurationLesen();
   const f = farben(k);
   const baum = sichtbareEintraege(k);
   const sichtbar = k.oberflaeche === "sichtbar";
@@ -153,6 +154,11 @@ export async function oeffnen(vorschau = null) {
   offen = { wurzel, k, baum, liste: baum, ebene: null, stopp: [], musik: null, zuletzt: -1 };
   menueZeichnen();
   einhaengen(wurzel, sichtbar);
+  titelEinpassen(wurzel);
+  const passen = () => titelEinpassen(wurzel);
+  window.addEventListener("resize", passen);
+  offen.stopp.push(() => window.removeEventListener("resize", passen));
+  document.fonts?.ready?.then(passen); // Schrift kann später laden und breiter sein
   document.body.classList.add("fhm-aktiv");
 
   // Bedienung
@@ -201,6 +207,29 @@ export async function oeffnen(vorschau = null) {
   // Bei sichtbarer Oberfläche nicht: dort soll Foundry die Tastatur behalten.
   if (!sichtbar) setTimeout(() => wurzel.querySelector(".fhm-eintrag")?.focus({ preventScroll: true }), 50);
   Hooks.callAll("fantasyHauptmenueGeoeffnet", wurzel);
+}
+
+/**
+ * Lange Titel (etwa „Gegen die Scharlachrote Triade“) verkleinern, bis sie in höchstens zwei Zeilen
+ * in ihre Spalte passen. Ausgangsgröße ist immer die aus dem Stylesheet.
+ */
+function titelEinpassen(wurzel) {
+  const h = wurzel.querySelector(".fhm-titel");
+  const kopfEl = wurzel.querySelector(".fhm-kopf");
+  if (!h || !kopfEl) return;
+  h.style.fontSize = ""; h.style.letterSpacing = ""; h.style.marginRight = "";
+  const stil = getComputedStyle(h);
+  let groesse = parseFloat(stil.fontSize);
+  let sperrung = (parseFloat(stil.letterSpacing) || 0) / groesse; // in em
+  const zeilen = () => Math.round(h.getBoundingClientRect().height / (parseFloat(getComputedStyle(h).lineHeight) || groesse));
+  const zuGross = () => h.scrollWidth > kopfEl.clientWidth + 1 || zeilen() > 2;
+  // Erst die Sperrung zurücknehmen (bis 0,06 em), dann die Schrift verkleinern
+  for (let i = 0; i < 40 && groesse > 22 && zuGross(); i++) {
+    if (sperrung > 0.07) sperrung -= 0.04; else groesse *= 0.93;
+    h.style.fontSize = `${groesse}px`;
+    h.style.letterSpacing = `${sperrung}em`;
+    if (h.closest(".fhm-titelstil-leuchten")) h.style.marginRight = `${-sperrung}em`;
+  }
 }
 
 /** Zeichnet die aktuelle Ebene des Menüs (oberste Ebene oder ein Untermenü). */

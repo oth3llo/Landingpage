@@ -7,7 +7,8 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 ## Was es kann
 
 - Hintergrund: eigenes Bild oder Video (webm, mp4), sonst das Hintergrundbild der Welt, sonst eine eingebaute Berglandschaft mit Mond. Langsame Kamerafahrt über den Hintergrund.
-- **Akte der Kampagne:** je Akt Name, Hintergrundbild (oder Video) und auf Wunsch eine eigene Akzentfarbe. Der laufende Akt bestimmt Hintergrund und Untertitel; umschalten im Einstellungsfenster oder per Makro `game.modules.get("fantasy-hauptmenue").api.aktSetzen(3)`.
+- **Akte der Kampagne:** je Akt Name, Hintergrundbild (oder Video) und auf Wunsch eine eigene Akzentfarbe. Der laufende Akt bestimmt Hintergrund und Untertitel; umschalten im Einstellungsfenster oder per Makro `game.modules.get("fantasy-hauptmenue").api.aktSetzen(3)`. Mit „Titel aus dem Akt“ wird der Aktname zum großen Titel; `{nr}` bzw. `{roem}` in Zeile darüber und Untertitel setzen die Aktnummer ein. Lange Titel werden automatisch eingepasst (erst weniger Sperrung, dann kleinere Schrift, höchstens zwei Zeilen).
+- Vorlage für den PF2e-Abenteuerpfad „Zeit der Asche“: `beispiele/zeit-der-asche.js` als Skript-Makro ausführen.
 - Effekte: aufsteigende Glut, schwebender Staub, ziehender Nebel, Glühwürmchen, Schneefall oder keine.
 - Titel als Text mit Goldglanz oder als eigenes Logo, Untertitel, Zierlinie.
 - Fünf Farbthemen (Pergament und Gold, Karmesin, Asche, Smaragd, Frost), Akzentfarbe frei wählbar, Schrift aus Foundrys Schriften.

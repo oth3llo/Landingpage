@@ -140,7 +140,9 @@
       "AktAktuell": "current act",
       "AktNr": "Act {n}",
       "AktNeu": "Add act",
-      "TitelAusrichtungHinweis": "Horizontal position and height of the title. \"Top\" keeps the middle of the picture clear when the subject sits there."
+      "TitelAusrichtungHinweis": "Horizontal position and height of the title. \"Top\" keeps the middle of the picture clear when the subject sits there.",
+      "TitelAusAkt": "Title from act",
+      "TitelAusAktHinweis": "The current act's name becomes the large title. In the line above and the subtitle, {nr} and {roem} stand for the act number, e.g. \"Age of Ashes · Chapter {nr}\"."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {

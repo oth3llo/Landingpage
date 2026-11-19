@@ -46,6 +46,7 @@ export const STANDARD = {
   hintergrund: "",          // leer: Weltbild aus der Einrichtung, sonst eingebaute Berglandschaft
   akte: [],                 // Kapitel der Kampagne: { name, bild, akzent }; der aktuelle Akt bestimmt Hintergrund und Untertitel
   aktuellerAkt: -1,         // Index in akte, -1: keiner
+  titelAusAkt: false,       // großer Titel = Name des laufenden Akts (statt Titel bzw. Weltname)
   logo: "",
   titel: "",                // leer: Name der Welt
   untertitel: "",
@@ -83,6 +84,7 @@ export function vervollstaendigen(roh) {
   if (!AUSRICHTUNGEN.includes(k.titelAusrichtung)) k.titelAusrichtung = STANDARD.titelAusrichtung;
   if (!OBERFLAECHE.includes(k.oberflaeche)) k.oberflaeche = STANDARD.oberflaeche;
   if (!HOEHEN.includes(k.titelHoehe)) k.titelHoehe = STANDARD.titelHoehe;
+  k.titelAusAkt = k.titelAusAkt === true;
   k.gewicht = String(k.gewicht);
   if (!GEWICHTE.includes(k.gewicht)) k.gewicht = STANDARD.gewicht;
   k.vignette = Math.min(100, Math.max(0, Number(k.vignette) || 0));
@@ -121,11 +123,24 @@ export const aktiverAkt = (k) => k.akte[k.aktuellerAkt] ?? null;
 /** Was tatsächlich angezeigt wird: Akt vor allgemeiner Einstellung. */
 export function wirksam(k) {
   const akt = aktiverAkt(k);
+  const ausAkt = k.titelAusAkt && !!akt?.name;
+  // {nr} und {roem} in Ober- und Untertitel: Nummer des laufenden Akts
+  const nr = akt ? k.aktuellerAkt + 1 : "";
+  const ersetzen = (text) => String(text ?? "").replace(/\{nr\}/g, String(nr)).replace(/\{roem\}/g, nr ? roemisch(nr) : "").trim();
   return {
     hintergrund: akt?.bild || k.hintergrund,
-    untertitel: k.untertitel || akt?.name || "",
+    titel: ausAkt ? akt.name : k.titel,
+    obertitel: ersetzen(k.obertitel),
+    untertitel: ersetzen(k.untertitel) || (ausAkt ? "" : akt?.name || ""),
     akzent: akt?.akzent || k.akzent,
   };
+}
+
+function roemisch(n) {
+  const z = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let r = "";
+  for (const [w, s] of z) while (n >= w) { r += s; n -= w; }
+  return r;
 }
 
 /** Farben eines Themas, mit übersteuerter Akzentfarbe (eigene Farbe des Akts zuerst). */

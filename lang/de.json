@@ -140,7 +140,9 @@
       "AktAktuell": "laufender Akt",
       "AktNr": "Akt {n}",
       "AktNeu": "Akt hinzufügen",
-      "TitelAusrichtungHinweis": "Ausrichtung und Höhe des Titels. „Oben“ hält die Bildmitte frei, wenn dort das Motiv liegt."
+      "TitelAusrichtungHinweis": "Ausrichtung und Höhe des Titels. „Oben“ hält die Bildmitte frei, wenn dort das Motiv liegt.",
+      "TitelAusAkt": "Titel aus dem Akt",
+      "TitelAusAktHinweis": "Der Name des laufenden Akts wird zum großen Titel. In Zeile über dem Titel und Untertitel stehen {nr} bzw. {roem} für die Nummer des Akts, z. B. „Zeit der Asche · Kapitel {nr}“."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {

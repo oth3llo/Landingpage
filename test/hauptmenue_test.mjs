@@ -34,6 +34,10 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
   pruefe(wirksam(vervollstaendigen({ untertitel: "Fest", akte, aktuellerAkt: 0 })).untertitel === "Fest", "eigener Untertitel bleibt");
   pruefe(vervollstaendigen({ akte, aktuellerAkt: 7 }).aktuellerAkt === 1 && vervollstaendigen({ akte: [], aktuellerAkt: 3 }).aktuellerAkt === -1, "Aktnummer wird begrenzt");
   pruefe(wirksam(vervollstaendigen({ hintergrund: "allgemein.jpg", akte, aktuellerAkt: -1 })).hintergrund === "allgemein.jpg", "ohne laufenden Akt der allgemeine Hintergrund");
+  const aus = wirksam(vervollstaendigen({ titel: "Welt", titelAusAkt: true, obertitel: "Zeit der Asche · Kapitel {nr}", untertitel: "Band {roem}", akte, aktuellerAkt: 1 }));
+  pruefe(aus.titel === "Der Hafen" && aus.obertitel === "Zeit der Asche · Kapitel 2" && aus.untertitel === "Band II", "Titel aus dem Akt, {nr} und {roem}");
+  pruefe(wirksam(vervollstaendigen({ titelAusAkt: true, akte, aktuellerAkt: 0 })).untertitel === "", "Aktname nicht doppelt als Untertitel");
+  pruefe(wirksam(vervollstaendigen({ titel: "Welt", titelAusAkt: true, obertitel: "Teil {nr}", akte: [] })).titel === "Welt" && wirksam(vervollstaendigen({ obertitel: "Teil {nr}" })).obertitel === "Teil", "ohne Akt: eigener Titel, Platzhalter leer");
   pruefe(vervollstaendigen({ position: "leiste", gewicht: 300, oberflaeche: "quatsch" }).gewicht === "300" && vervollstaendigen({ oberflaeche: "quatsch" }).oberflaeche === "verdecken", "Schriftstärke als Text, unbekannte Oberfläche fällt zurück");
 }
 
@@ -220,6 +224,15 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe((await eintraege(page)).length === 5, "„Zurück (Home)“ führt zur obersten Ebene");
   await page.click('.fhm-eintrag[data-art="szene"]');
   pruefe(await zu(page) && (await page.evaluate(() => window.__geoeffnet.includes("szene"))), "Szene: Startseite schließt, Szene wird betrachtet");
+  await page.evaluate(async () => {
+    const m = await import("/modules/fantasy-hauptmenue/module/menue.mjs");
+    await m.schliessen();
+    const k = game.settings.get("fantasy-hauptmenue", "konfiguration");
+    await m.oeffnen({ ...k, titelAusAkt: true, obertitel: "Zeit der Asche · Kapitel {nr}", akte: [{ name: "Gegen die Scharlachrote Triade", bild: "welt/akt1.jpg", akzent: "" }], aktuellerAkt: 0 });
+  });
+  const passt = await page.evaluate(() => { const h = document.querySelector(".fhm-titel"), k = document.querySelector(".fhm-kopf"); const lh = parseFloat(getComputedStyle(h).lineHeight); return { text: h.textContent, ober: document.querySelector(".fhm-obertitel").textContent, zeilen: Math.round(h.getBoundingClientRect().height / lh), breit: h.scrollWidth <= k.clientWidth + 1 }; });
+  pruefe(passt.text === "Gegen die Scharlachrote Triade" && passt.ober === "Zeit der Asche · Kapitel 1", "Aktname als großer Titel, Nummer im Obertitel");
+  pruefe(passt.zeilen <= 2 && passt.breit, `langer Titel passt in höchstens zwei Zeilen (${passt.zeilen})`);
   await page.close();
 }
 
