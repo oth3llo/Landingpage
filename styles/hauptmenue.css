@@ -1,0 +1,345 @@
+/* Fantasy-Hauptmenü. Alle Regeln hängen an #fantasy-hauptmenue bzw. .fhm-konfig, Foundrys Oberfläche bleibt unberührt. */
+
+#fantasy-hauptmenue {
+  --fhm-akzent: #d9b56c;
+  --fhm-text: #efe6d2;
+  --fhm-schatten: #120c06;
+  --fhm-tiefe: #1d140b;
+  --fhm-schrift: "Modesto Condensed", serif;
+  --fhm-lese: "Amiri", "Signika", Georgia, serif;
+  --fhm-vignette: 0.6;
+  --fhm-akzent-zart: color-mix(in srgb, var(--fhm-akzent) 22%, transparent);
+  --fhm-linie: color-mix(in srgb, var(--fhm-akzent) 45%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  overflow: hidden;
+  background: #000;
+  color: var(--fhm-text);
+  font-family: var(--fhm-lese);
+  opacity: 0;
+  transition: opacity 1.1s ease;
+  user-select: none;
+}
+#fantasy-hauptmenue.fhm-sichtbar { opacity: 1; }
+#fantasy-hauptmenue.fhm-schliesst { opacity: 0; transition-duration: 0.7s; }
+#fantasy-hauptmenue *, #fantasy-hauptmenue *::before, #fantasy-hauptmenue *::after { box-sizing: border-box; }
+#fantasy-hauptmenue button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+#fantasy-hauptmenue button:focus-visible { outline: 1px solid var(--fhm-akzent); outline-offset: 4px; }
+
+/* ---------------------------------------------------------------- Hintergrund */
+#fantasy-hauptmenue .fhm-hintergrund { position: absolute; inset: 0; }
+#fantasy-hauptmenue .fhm-hintergrund > img,
+#fantasy-hauptmenue .fhm-hintergrund > video,
+#fantasy-hauptmenue .fhm-hintergrund > svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform: scale(1.06);
+  filter: saturate(0.92) brightness(0.88);
+}
+#fantasy-hauptmenue .fhm-kamerafahrt > img,
+#fantasy-hauptmenue .fhm-kamerafahrt > video,
+#fantasy-hauptmenue .fhm-kamerafahrt > svg { animation: fhm-fahrt 70s ease-in-out infinite alternate; }
+@keyframes fhm-fahrt {
+  0% { transform: scale(1.06) translate(0, 0); }
+  50% { transform: scale(1.16) translate(-2.2%, -1.2%); }
+  100% { transform: scale(1.1) translate(1.6%, -0.6%); }
+}
+#fantasy-hauptmenue .fhm-ebene { animation: fhm-drift 40s ease-in-out infinite alternate; }
+#fantasy-hauptmenue .fhm-ebene-2 { animation-duration: 28s; }
+#fantasy-hauptmenue .fhm-ebene-3 { animation-duration: 20s; }
+@keyframes fhm-drift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+
+#fantasy-hauptmenue .fhm-partikel { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+#fantasy-hauptmenue .fhm-nebel { position: absolute; inset: -20% -40%; pointer-events: none; }
+#fantasy-hauptmenue .fhm-nebel i {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 30% 18% at 20% 70%, color-mix(in srgb, var(--fhm-text) 18%, transparent), transparent 70%),
+    radial-gradient(ellipse 35% 20% at 60% 80%, color-mix(in srgb, var(--fhm-text) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 25% 15% at 85% 65%, color-mix(in srgb, var(--fhm-text) 12%, transparent), transparent 70%);
+  filter: blur(18px);
+  animation: fhm-nebel 60s linear infinite;
+}
+#fantasy-hauptmenue .fhm-nebel i + i { animation-duration: 90s; animation-direction: reverse; opacity: 0.7; top: 10%; }
+@keyframes fhm-nebel { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+
+#fantasy-hauptmenue .fhm-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 60% 45%, transparent 35%, rgba(0, 0, 0, calc(var(--fhm-vignette) * 1.2)) 100%),
+    linear-gradient(to top, rgba(0, 0, 0, calc(var(--fhm-vignette) * 1.1)) 0%, transparent 28%);
+}
+#fantasy-hauptmenue.fhm-pos-links .fhm-vignette::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--fhm-schatten) 88%, transparent) 0%, color-mix(in srgb, var(--fhm-schatten) 45%, transparent) 30%, transparent 55%);
+}
+
+/* ---------------------------------------------------------------- Aufbau */
+#fantasy-hauptmenue .fhm-inhalt {
+  position: absolute; inset: 0 0 64px 0;
+  display: grid;
+  grid-template-columns: minmax(320px, 40%) 1fr minmax(240px, 21rem);
+  grid-template-rows: auto 1fr;
+  padding: clamp(24px, 6vh, 72px) clamp(24px, 6vw, 96px) 24px;
+  gap: 0 32px;
+  overflow: hidden;
+}
+#fantasy-hauptmenue .fhm-kopf { grid-column: 1 / 3; grid-row: 1; min-width: 0; }
+#fantasy-hauptmenue .fhm-menue { grid-column: 1; grid-row: 2; align-self: center; }
+#fantasy-hauptmenue .fhm-seite { grid-column: 3; grid-row: 1 / 3; align-self: end; display: flex; flex-direction: column; gap: 20px; }
+#fantasy-hauptmenue .fhm-panel { grid-column: 2 / 4; grid-row: 1 / 3; }
+
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-inhalt {
+  grid-template-columns: 1fr minmax(320px, 36rem) 1fr;
+  text-align: center;
+}
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-kopf { grid-column: 1 / 4; }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-menue { grid-column: 2; }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-menue { align-self: start; margin-top: 4vh; }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-eintrag { justify-content: center; }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-zier { margin-inline: auto; }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-panel { grid-column: 1 / 4; }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-seite { text-align: left; }
+
+/* ---------------------------------------------------------------- Titel */
+#fantasy-hauptmenue .fhm-kopf { animation: fhm-auf 1.4s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+#fantasy-hauptmenue .fhm-titel {
+  margin: 0; border: 0;
+  font-family: var(--fhm-schrift);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6vw, 6rem);
+  hyphens: manual;
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(100deg, var(--fhm-akzent) 0%, var(--fhm-akzent) 40%, var(--fhm-text) 50%, var(--fhm-akzent) 60%, var(--fhm-akzent) 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 28px var(--fhm-akzent-zart));
+  animation: fhm-glanz 9s ease-in-out 2s infinite;
+  text-wrap: balance;
+  display: inline-block; /* Verlauf deckt die ganze Textbreite, sonst wird überstehender Text unsichtbar */
+  max-width: 100%;
+}
+@keyframes fhm-glanz { 0%, 70% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+#fantasy-hauptmenue .fhm-logo { display: block; max-width: min(100%, 560px); max-height: 30vh; object-fit: contain; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.7)); }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-logo { margin-inline: auto; }
+#fantasy-hauptmenue .fhm-untertitel {
+  margin: 10px 0 0;
+  font-family: var(--fhm-schrift);
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--fhm-text) 75%, transparent);
+}
+#fantasy-hauptmenue .fhm-zier { display: flex; align-items: center; gap: 10px; width: min(340px, 80%); margin-top: 16px; }
+#fantasy-hauptmenue .fhm-zier span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--fhm-akzent), transparent); }
+#fantasy-hauptmenue .fhm-zier i { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--fhm-akzent); box-shadow: 0 0 10px var(--fhm-akzent); }
+
+/* ---------------------------------------------------------------- Menü */
+#fantasy-hauptmenue .fhm-menue ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+#fantasy-hauptmenue .fhm-menue li { animation: fhm-ein 0.8s calc(0.9s + var(--fhm-i) * 90ms) cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+#fantasy-hauptmenue .fhm-eintrag {
+  position: relative;
+  display: flex; align-items: center; gap: 14px;
+  width: 100%;
+  padding: 10px 18px 10px 30px;
+  font-family: var(--fhm-schrift);
+  font-size: clamp(1.35rem, 2.3vw, 2.05rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--fhm-text) 70%, transparent);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  transition: color 0.25s, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#fantasy-hauptmenue .fhm-eintrag::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--fhm-akzent-zart), transparent 85%);
+  border-left: 2px solid var(--fhm-akzent);
+  opacity: 0; transform: scaleX(0.4); transform-origin: left;
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-eintrag::before {
+  background: radial-gradient(ellipse at center, var(--fhm-akzent-zart), transparent 70%);
+  border: 0; border-block: 1px solid var(--fhm-linie); transform-origin: center;
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
+#fantasy-hauptmenue .fhm-eintrag > i { position: relative; font-size: 0.55em; width: 1.4em; text-align: center; opacity: 0.55; transition: opacity 0.25s, color 0.25s; }
+#fantasy-hauptmenue .fhm-text { position: relative; }
+#fantasy-hauptmenue .fhm-marke {
+  position: absolute; left: 8px; top: 50%;
+  width: 9px; height: 9px; margin-top: -4.5px;
+  transform: rotate(45deg) scale(0);
+  background: var(--fhm-akzent);
+  box-shadow: 0 0 12px 2px var(--fhm-akzent);
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#fantasy-hauptmenue .fhm-eintrag:focus,
+#fantasy-hauptmenue .fhm-eintrag:hover {
+  color: var(--fhm-text);
+  transform: translateX(10px);
+  text-shadow: 0 0 18px var(--fhm-akzent-zart), 0 2px 6px rgba(0, 0, 0, 0.9);
+  outline: none;
+}
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-eintrag:focus,
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-eintrag:hover { transform: none; }
+#fantasy-hauptmenue .fhm-eintrag:focus::before,
+#fantasy-hauptmenue .fhm-eintrag:hover::before { opacity: 1; transform: none; }
+#fantasy-hauptmenue .fhm-eintrag:focus > i,
+#fantasy-hauptmenue .fhm-eintrag:hover > i { opacity: 1; color: var(--fhm-akzent); }
+#fantasy-hauptmenue .fhm-eintrag:focus .fhm-marke,
+#fantasy-hauptmenue .fhm-eintrag:hover .fhm-marke { transform: rotate(45deg) scale(1); }
+#fantasy-hauptmenue .fhm-eintrag:active { transform: translateX(10px) scale(0.98); }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-marke { display: none; }
+
+/* ---------------------------------------------------------------- Seite: Ankündigung und Gruppe */
+#fantasy-hauptmenue .fhm-seite { animation: fhm-ein-rechts 1s 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+#fantasy-hauptmenue .fhm-seite section {
+  padding: 16px 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--fhm-tiefe) 78%, transparent), color-mix(in srgb, var(--fhm-schatten) 86%, transparent));
+  border: 1px solid var(--fhm-linie);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(6px);
+  position: relative;
+}
+#fantasy-hauptmenue .fhm-seite section::before,
+#fantasy-hauptmenue .fhm-seite section::after {
+  content: ""; position: absolute; width: 12px; height: 12px; border: 1px solid var(--fhm-akzent);
+}
+#fantasy-hauptmenue .fhm-seite section::before { top: -4px; left: -4px; border-right: 0; border-bottom: 0; }
+#fantasy-hauptmenue .fhm-seite section::after { bottom: -4px; right: -4px; border-left: 0; border-top: 0; }
+#fantasy-hauptmenue .fhm-seite h2 {
+  margin: 0 0 10px; padding: 0 0 6px; border: 0; border-bottom: 1px solid var(--fhm-linie);
+  font-family: var(--fhm-schrift); font-weight: 400; font-size: 1.15rem; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--fhm-akzent);
+}
+#fantasy-hauptmenue .fhm-ankuendigung p { margin: 0; font-size: 1.08rem; line-height: 1.45; white-space: pre-line; }
+#fantasy-hauptmenue .fhm-gruppe ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+#fantasy-hauptmenue .fhm-gruppe li { display: flex; align-items: center; gap: 12px; transition: opacity 0.4s; }
+#fantasy-hauptmenue .fhm-gruppe li.fhm-fort { opacity: 0.45; filter: grayscale(0.7); }
+#fantasy-hauptmenue .fhm-gruppe img {
+  width: 44px; height: 44px; flex: none; object-fit: cover; object-position: top;
+  border: 1px solid var(--fhm-akzent); border-radius: 50%;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fhm-schatten) 80%, transparent), 0 0 14px var(--fhm-akzent-zart);
+}
+#fantasy-hauptmenue .fhm-name { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+#fantasy-hauptmenue .fhm-name b { font-family: var(--fhm-schrift); font-weight: 400; font-size: 1.2rem; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#fantasy-hauptmenue .fhm-name small { font-size: 0.85rem; opacity: 0.65; }
+#fantasy-hauptmenue .fhm-status { width: 8px; height: 8px; border-radius: 50%; background: var(--fhm-farbe); box-shadow: 0 0 8px var(--fhm-farbe); }
+#fantasy-hauptmenue .fhm-fort .fhm-status { background: transparent; box-shadow: none; border: 1px solid currentColor; }
+
+/* ---------------------------------------------------------------- Fußzeile */
+#fantasy-hauptmenue .fhm-fuss {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 64px;
+  display: grid; grid-template-columns: 1fr minmax(0, 2.2fr) 1fr; align-items: center; gap: 24px;
+  padding: 0 clamp(24px, 6vw, 96px);
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--fhm-text) 65%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--fhm-akzent) 18%, transparent);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.25));
+  animation: fhm-ein-unten 1s 1.5s both;
+}
+#fantasy-hauptmenue .fhm-info { font-family: var(--fhm-schrift); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#fantasy-hauptmenue .fhm-tipp { margin: 0; text-align: center; font-style: italic; font-size: 1.05rem; color: color-mix(in srgb, var(--fhm-text) 85%, transparent); transition: opacity 0.6s; }
+#fantasy-hauptmenue .fhm-tipp::before, #fantasy-hauptmenue .fhm-tipp::after { content: "◆"; font-style: normal; font-size: 0.55em; color: var(--fhm-akzent); vertical-align: middle; margin: 0 12px; }
+#fantasy-hauptmenue .fhm-tipp.fhm-blende { opacity: 0; }
+#fantasy-hauptmenue .fhm-tasten { display: flex; justify-content: flex-end; align-items: center; gap: 10px; white-space: nowrap; }
+#fantasy-hauptmenue kbd {
+  display: inline-block; min-width: 2.2em; padding: 2px 8px; text-align: center;
+  font: 0.8rem var(--fhm-lese); color: var(--fhm-text);
+  border: 1px solid var(--fhm-linie); border-radius: 4px; background: rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+#fantasy-hauptmenue .fhm-ton { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--fhm-linie); margin-right: 8px; transition: color 0.2s, border-color 0.2s; }
+#fantasy-hauptmenue .fhm-ton:hover { color: var(--fhm-akzent); border-color: var(--fhm-akzent); }
+
+/* ---------------------------------------------------------------- Lesefeld (Journal im Menü) */
+#fantasy-hauptmenue .fhm-panel[hidden] { display: none; }
+#fantasy-hauptmenue .fhm-panel {
+  display: flex; flex-direction: column; min-height: 0;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--fhm-tiefe) 92%, transparent), color-mix(in srgb, var(--fhm-schatten) 95%, transparent));
+  border: 1px solid var(--fhm-linie);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  animation: fhm-ein-rechts 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  user-select: text;
+  text-align: left;
+}
+#fantasy-hauptmenue.fhm-liest .fhm-seite { display: none; }
+#fantasy-hauptmenue.fhm-liest .fhm-menue { opacity: 0.35; filter: blur(1px); pointer-events: none; transition: opacity 0.4s, filter 0.4s; }
+#fantasy-hauptmenue.fhm-pos-mitte.fhm-liest .fhm-menue,
+#fantasy-hauptmenue.fhm-pos-mitte.fhm-liest .fhm-kopf { visibility: hidden; }
+#fantasy-hauptmenue .fhm-panelkopf { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--fhm-linie); }
+#fantasy-hauptmenue .fhm-panelkopf h2 {
+  flex: 1; margin: 0; border: 0; text-align: center;
+  font-family: var(--fhm-schrift); font-weight: 400; font-size: 1.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fhm-akzent);
+}
+#fantasy-hauptmenue .fhm-zurueck { display: inline-flex; align-items: center; gap: 8px; font-family: var(--fhm-schrift); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.95rem; opacity: 0.75; transition: opacity 0.2s, color 0.2s; }
+#fantasy-hauptmenue .fhm-zurueck:hover, #fantasy-hauptmenue .fhm-zurueck:focus { opacity: 1; color: var(--fhm-akzent); }
+#fantasy-hauptmenue .fhm-panelkoerper { flex: 1; min-height: 0; display: flex; }
+#fantasy-hauptmenue .fhm-seitenliste { list-style: none; margin: 0; padding: 12px 0; width: 220px; flex: none; overflow-y: auto; border-right: 1px solid var(--fhm-linie); }
+#fantasy-hauptmenue .fhm-seitenliste button { display: block; width: 100%; padding: 8px 18px; font-family: var(--fhm-schrift); letter-spacing: 0.06em; font-size: 1.1rem; opacity: 0.7; border-left: 2px solid transparent; }
+#fantasy-hauptmenue .fhm-seitenliste button:hover { opacity: 1; }
+#fantasy-hauptmenue .fhm-seitenliste button[aria-selected="true"] { opacity: 1; color: var(--fhm-akzent); border-left-color: var(--fhm-akzent); background: var(--fhm-akzent-zart); }
+#fantasy-hauptmenue .fhm-seitentext { flex: 1; overflow-y: auto; padding: 24px clamp(20px, 4vw, 56px) 40px; font-size: 1.12rem; line-height: 1.6; }
+#fantasy-hauptmenue .fhm-seitentext h3 { margin: 0 0 16px; border: 0; font-family: var(--fhm-schrift); font-weight: 400; font-size: 2rem; letter-spacing: 0.06em; color: var(--fhm-text); }
+#fantasy-hauptmenue .fhm-seitentext h1, #fantasy-hauptmenue .fhm-seitentext h2, #fantasy-hauptmenue .fhm-seitentext h4 { font-family: var(--fhm-schrift); font-weight: 400; color: var(--fhm-akzent); border-color: var(--fhm-linie); }
+#fantasy-hauptmenue .fhm-seitentext a { color: var(--fhm-akzent); }
+#fantasy-hauptmenue .fhm-seitentext img { max-width: 100%; height: auto; border: 1px solid var(--fhm-linie); }
+#fantasy-hauptmenue .fhm-seitentext blockquote { margin: 1em 0; padding: 0.4em 1.2em; border-left: 2px solid var(--fhm-akzent); background: var(--fhm-akzent-zart); font-style: italic; }
+#fantasy-hauptmenue .fhm-hinweis { opacity: 0.7; font-style: italic; }
+
+/* ---------------------------------------------------------------- Einblendungen */
+@keyframes fhm-auf { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fhm-ein { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@keyframes fhm-ein-rechts { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes fhm-ein-unten { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+#fantasy-hauptmenue.fhm-ruhig *, #fantasy-hauptmenue.fhm-ruhig *::before, #fantasy-hauptmenue.fhm-ruhig *::after {
+  animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+}
+#fantasy-hauptmenue.fhm-ruhig { transition-duration: 0.2s; }
+
+/* ---------------------------------------------------------------- Schmale Fenster */
+@media (max-width: 900px) {
+  #fantasy-hauptmenue .fhm-inhalt, #fantasy-hauptmenue.fhm-pos-mitte .fhm-inhalt { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; overflow-y: auto; overflow-x: hidden; }
+  #fantasy-hauptmenue .fhm-eintrag { white-space: normal; }
+  #fantasy-hauptmenue .fhm-kopf, #fantasy-hauptmenue .fhm-menue, #fantasy-hauptmenue.fhm-pos-mitte .fhm-kopf, #fantasy-hauptmenue.fhm-pos-mitte .fhm-menue { grid-column: 1; }
+  #fantasy-hauptmenue .fhm-menue { grid-row: 2; margin-top: 24px; }
+  #fantasy-hauptmenue .fhm-seite { grid-column: 1; grid-row: 3; align-self: start; margin-top: 24px; }
+  #fantasy-hauptmenue .fhm-panel, #fantasy-hauptmenue.fhm-pos-mitte .fhm-panel { grid-column: 1; grid-row: 1 / 4; }
+  #fantasy-hauptmenue .fhm-fuss { grid-template-columns: 1fr auto; }
+  #fantasy-hauptmenue .fhm-info { display: none; }
+  #fantasy-hauptmenue .fhm-seitenliste { display: none; }
+}
+
+/* ================================================================ Einstellungsfenster */
+.fhm-konfig .window-content { overflow-y: auto; }
+.fhm-konfig .fhm-konfig-inhalt { display: flex; flex-direction: column; gap: 12px; }
+.fhm-konfig fieldset { margin: 0; padding: 8px 12px 12px; }
+.fhm-konfig legend { font-weight: bold; padding: 0 6px; }
+.fhm-konfig .form-group { display: grid; grid-template-columns: 180px 1fr; align-items: center; gap: 4px 12px; margin: 6px 0; }
+.fhm-konfig .form-group .hint { grid-column: 2; margin: 0; font-size: 0.85em; opacity: 0.75; }
+.fhm-konfig .form-fields { display: flex; gap: 6px; align-items: center; }
+.fhm-konfig .form-fields > input[type="text"], .fhm-konfig .form-fields > select, .fhm-konfig .form-fields > textarea { flex: 1; width: 100%; }
+.fhm-konfig .fhm-pfad, .fhm-konfig .fhm-farbe { display: flex; flex: 1; gap: 6px; }
+.fhm-konfig .fhm-pfad input, .fhm-konfig .fhm-farbe input[type="text"] { flex: 1; }
+.fhm-konfig .fhm-pfad button { flex: none; width: 34px; }
+.fhm-konfig .fhm-farbe input[type="color"] { flex: none; width: 40px; padding: 0; border: 0; background: none; height: 28px; }
+.fhm-konfig .fhm-eintraege > .hint { margin: 0 0 8px; font-size: 0.85em; opacity: 0.75; }
+.fhm-konfig .fhm-eintraege ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fhm-konfig .fhm-eintraege li { display: grid; grid-template-columns: auto 150px 1fr 1.2fr 120px auto; gap: 6px; align-items: center; }
+.fhm-konfig .fhm-eintraege li > * { min-width: 0; }
+.fhm-konfig .fhm-zeilenknoepfe { display: flex; gap: 2px; }
+.fhm-konfig .fhm-zeilenknoepfe button { width: 28px; padding: 0; }
+.fhm-konfig .fhm-ziel.fhm-leer { display: block; }
+.fhm-konfig .fhm-konfig-fuss { display: flex; gap: 8px; position: sticky; bottom: 0; padding-top: 8px; }
+.fhm-konfig .fhm-konfig-fuss button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.fhm-konfig .fhm-konfig-fuss .fhm-speichern { flex: 1.3; }

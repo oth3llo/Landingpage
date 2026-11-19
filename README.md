@@ -1,0 +1,53 @@
+# Fantasy-Hauptmenü für Foundry VTT
+
+Startbildschirm im Stil moderner Fantasy-Rollenspiele, unabhängig vom Spielsystem (Midgard 5, Pathfinder 2e, D&D und andere). Erscheint beim Betreten der Welt als Vollbild über Foundry; „Abenteuer fortsetzen“ blendet es aus.
+
+Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
+
+## Was es kann
+
+- Hintergrund: eigenes Bild oder Video (webm, mp4), sonst das Hintergrundbild der Welt, sonst eine eingebaute Berglandschaft mit Mond. Langsame Kamerafahrt über den Hintergrund.
+- Effekte: aufsteigende Glut, schwebender Staub, ziehender Nebel, Glühwürmchen, Schneefall oder keine.
+- Titel als Text mit Goldglanz oder als eigenes Logo, Untertitel, Zierlinie.
+- Fünf Farbthemen (Pergament und Gold, Karmesin, Asche, Smaragd, Frost), Akzentfarbe frei wählbar, Schrift aus Foundrys Schriften.
+- Anordnung links (Gruppe rechts) oder mittig.
+- Menüeinträge frei zusammenstellbar und sortierbar: Fortsetzen, eigener Charakter, Journal, Szene, Makro, Verweis, Einstellungen, Spiel verlassen. Jeder Eintrag für alle, nur Spieler oder nur die Spielleitung. Journale öffnen sich lesbar direkt im Menü (Seitenliste und Text; Geheimnisblöcke sehen nur Besitzer).
+- Seitenleiste: Ankündigung (z. B. nächste Sitzung) und die Gruppe mit Charakterbild und Anwesenheit (aktualisiert sich, wenn jemand kommt oder geht).
+- Fußzeile mit wechselnden Tipps oder Zitaten wie auf einem Ladebildschirm.
+- Musik in Schleife (Playlist-Lautstärke, blendet beim Fortsetzen aus, Stummschalter), Klänge beim Auswählen und Bestätigen (Oberflächen-Lautstärke).
+- Bedienung mit Maus oder Tastatur: Pfeile oder W/S wählen, Enter bestätigt, Esc setzt fort bzw. schließt das Lesefeld. Foundry erhält die Tasten währenddessen nicht.
+- „Bewegung reduzieren“ des Betriebssystems schaltet Kamerafahrt, Partikel und Einblendungen ab.
+
+## Einstellen
+
+Spieleinstellungen › Moduleinstellungen › Fantasy-Hauptmenü › **Hauptmenü gestalten** (nur Spielleitung). Dort auch:
+
+- **Vorschau** zeigt das Menü mit den ungespeicherten Eingaben.
+- **Speichern und allen zeigen** schickt das Menü an alle verbundenen Spieler, etwa zu Sitzungsbeginn oder als Pausenbildschirm.
+- Journale, Szenen und Makros einfach aus der Seitenleiste auf das Zielfeld eines Eintrags ziehen.
+- Beim Betreten der Welt zeigen: allen, nur Spielern, nur der Spielleitung oder niemandem; wahlweise nur einmal pro Sitzung.
+
+Jeder Spieler kann es für seinen Browser mit „Hauptmenü beim Start überspringen“ abschalten. **Umschalt+M** öffnet und schließt es jederzeit (in den Steuerungseinstellungen änderbar).
+
+Für Makros und andere Module:
+
+```js
+game.modules.get("fantasy-hauptmenue").api.oeffnen();
+game.modules.get("fantasy-hauptmenue").api.anAlle();   // nur Spielleitung
+```
+
+Hooks: `fantasyHauptmenueGeoeffnet` (mit dem Wurzelelement) und `fantasyHauptmenueGeschlossen`.
+
+## Installieren
+
+`python3 foundry/hauptmenue/packen.py` erzeugt `foundry/fantasy-hauptmenue.zip`. Das ZIP so entpacken, dass `Data/modules/fantasy-hauptmenue/module.json` existiert, dann in der Welt unter „Module verwalten“ aktivieren. Für Installation und Updates über eine Manifest-URL fehlen in `module.json` noch `manifest` und `download`, sobald das Modul in einem öffentlichen Repo liegt.
+
+## Testen
+
+```bash
+node foundry/hauptmenue/test/hauptmenue_test.mjs
+```
+
+Läuft mit Playwright gegen eine kleine Foundry-Attrappe (`test/attrappe.js`) direkt auf den Quelldateien. Ein Ordner als Argument speichert Bildschirmfotos.
+
+Eigene Hintergründe, Musik und Logos bringt die Spielleitung selbst mit; das Modul enthält keine fremden Bilder oder Klänge.

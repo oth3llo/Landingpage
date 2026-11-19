@@ -1,0 +1,166 @@
+// Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
+import { ARTEN, EFFEKTE, MODUL_ID, POSITIONEN, SICHTBAR, STANDARD, THEMEN, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { el, istOffen, oeffnen } from "./menue.mjs";
+
+const { ApplicationV2 } = foundry.applications.api;
+const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
+
+const auswahl = (name, werte, aktuell, beschriften) => el("select", { name },
+  werte.map((w) => el("option", { value: w, selected: w === aktuell, text: beschriften(w) })));
+
+function zeile(label, feld, hinweis) {
+  return el("div", { class: "form-group" },
+    el("label", { text: label }),
+    el("div", { class: "form-fields" }, feld),
+    hinweis ? el("p", { class: "hint", text: hinweis }) : null);
+}
+
+export class KonfigFenster extends ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: "fantasy-hauptmenue-konfig",
+    tag: "form",
+    classes: ["fhm-konfig"],
+    window: { title: "HAUPTMENUE.Konfig.Titel", icon: "fa-solid fa-dungeon", resizable: true },
+    position: { width: 720, height: 760 },
+  };
+
+  entwurf = konfigurationLesen();
+
+  async _renderHTML() {
+    const k = this.entwurf;
+    const schriften = [...new Set([STANDARD.schrift, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), k.schrift])];
+    const pfad = (name, typ) => el("span", { class: "fhm-pfad" },
+      el("input", { type: "text", name, value: k[name], placeholder: t(`Konfig.Platzhalter.${name}`) }),
+      el("button", { type: "button", "data-datei": name, "data-typ": typ, title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import")));
+
+    return el("div", { class: "fhm-konfig-inhalt" },
+      el("fieldset", {}, el("legend", { text: t("Konfig.Darstellung") }),
+        zeile(t("Konfig.Thema"), auswahl("thema", Object.keys(THEMEN), k.thema, (w) => t(`Thema.${w}`))),
+        zeile(t("Konfig.Akzent"), el("span", { class: "fhm-farbe" },
+          el("input", { type: "text", name: "akzent", value: k.akzent, placeholder: THEMEN[k.thema].akzent, pattern: "#[0-9a-fA-F]{6}" }),
+          el("input", { type: "color", "data-farbe": "akzent", value: k.akzent || THEMEN[k.thema].akzent })), t("Konfig.AkzentHinweis")),
+        zeile(t("Konfig.Schrift"), auswahl("schrift", schriften, k.schrift, (w) => w)),
+        zeile(t("Konfig.Hintergrund"), pfad("hintergrund", "imagevideo"), t("Konfig.HintergrundHinweis")),
+        zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),
+        zeile(t("Konfig.TitelText"), el("input", { type: "text", name: "titel", value: k.titel, placeholder: game.world?.title ?? "" })),
+        zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
+        zeile(t("Konfig.Position"), auswahl("position", POSITIONEN, k.position, (w) => t(`Position.${w}`))),
+        zeile(t("Konfig.Effekt"), auswahl("effekt", EFFEKTE, k.effekt, (w) => t(`Effekt.${w}`))),
+        zeile(t("Konfig.Kamerafahrt"), el("input", { type: "checkbox", name: "kamerafahrt", checked: k.kamerafahrt }), t("Konfig.KamerafahrtHinweis")),
+        zeile(t("Konfig.Vignette"), el("input", { type: "range", name: "vignette", min: "0", max: "100", step: "5", value: String(k.vignette) }))),
+
+      el("fieldset", {}, el("legend", { text: t("Konfig.Ton") }),
+        zeile(t("Konfig.Musik"), pfad("musik", "audio"), t("Konfig.MusikHinweis")),
+        zeile(t("Konfig.KlangHover"), pfad("klangHover", "audio")),
+        zeile(t("Konfig.KlangKlick"), pfad("klangKlick", "audio"))),
+
+      el("fieldset", {}, el("legend", { text: t("Konfig.Inhalte") }),
+        zeile(t("Konfig.Ankuendigung"), el("textarea", { name: "ankuendigung", rows: "2", placeholder: t("Konfig.Platzhalter.ankuendigung") }, k.ankuendigung)),
+        zeile(t("Konfig.Tipps"), el("textarea", { name: "tipps", rows: "4", placeholder: t("Konfig.Platzhalter.tipps") }, k.tipps), t("Konfig.TippsHinweis")),
+        zeile(t("Konfig.GruppeZeigen"), el("input", { type: "checkbox", name: "gruppeZeigen", checked: k.gruppeZeigen }))),
+
+      el("fieldset", { class: "fhm-eintraege" }, el("legend", { text: t("Konfig.Eintraege") }),
+        el("p", { class: "hint", text: t("Konfig.EintraegeHinweis") }),
+        el("ol", {}, k.eintraege.map((e, i) => el("li", { "data-zeile": String(i) },
+          el("input", { type: "checkbox", name: `e.${i}.aktiv`, checked: e.aktiv, title: t("Konfig.Aktiv"), "aria-label": t("Konfig.Aktiv") }),
+          auswahl(`e.${i}.art`, Object.keys(ARTEN), e.art, (w) => t(`Art.${w}`)),
+          el("input", { type: "text", name: `e.${i}.name`, value: e.name, placeholder: t(`Art.${e.art}`), "aria-label": t("Konfig.Name") }),
+          ARTEN[e.art].ziel
+            ? el("input", { type: "text", name: `e.${i}.ziel`, value: e.ziel, class: "fhm-ziel", placeholder: t(`Konfig.Platzhalter.${ARTEN[e.art].ziel}`), "aria-label": t("Konfig.Ziel") })
+            : el("span", { class: "fhm-ziel fhm-leer" }),
+          auswahl(`e.${i}.sichtbar`, SICHTBAR, e.sichtbar, (w) => t(`Sichtbar.${w}`)),
+          el("span", { class: "fhm-zeilenknoepfe" },
+            el("button", { type: "button", "data-zug": "hoch", "data-i": String(i), disabled: i === 0, title: t("Konfig.Hoch"), "aria-label": t("Konfig.Hoch") }, icon("fa-solid fa-arrow-up")),
+            el("button", { type: "button", "data-zug": "runter", "data-i": String(i), disabled: i === k.eintraege.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
+            el("button", { type: "button", "data-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")))))),
+        el("button", { type: "button", "data-zug": "neu" }, icon("fa-solid fa-plus"), el("span", { text: t("Konfig.Neu") }))),
+
+      el("fieldset", {}, el("legend", { text: t("Konfig.Anzeige") }),
+        zeile(t("Konfig.Anzeigen"), auswahl("anzeigen", [...SICHTBAR, "aus"], k.anzeigen, (w) => t(`Anzeigen.${w}`))),
+        zeile(t("Konfig.EinmalProSitzung"), el("input", { type: "checkbox", name: "einmalProSitzung", checked: k.einmalProSitzung }), t("Konfig.EinmalHinweis"))),
+
+      el("footer", { class: "form-footer fhm-konfig-fuss" },
+        el("button", { type: "button", "data-knopf": "zuruecksetzen" }, icon("fa-solid fa-rotate-left"), el("span", { text: t("Konfig.Zuruecksetzen") })),
+        el("button", { type: "button", "data-knopf": "vorschau" }, icon("fa-solid fa-eye"), el("span", { text: t("Konfig.Vorschau") })),
+        el("button", { type: "button", "data-knopf": "alle" }, icon("fa-solid fa-tower-broadcast"), el("span", { text: t("Konfig.AnAlle") })),
+        el("button", { type: "button", "data-knopf": "speichern", class: "fhm-speichern" }, icon("fa-solid fa-floppy-disk"), el("span", { text: t("Konfig.Speichern") }))));
+  }
+
+  _replaceHTML(inhalt, ziel) { ziel.replaceChildren(inhalt); }
+
+  // Das Formularelement bleibt über alle Neuzeichnungen bestehen: Ereignisse nur einmal anbinden.
+  _onFirstRender(...args) {
+    super._onFirstRender?.(...args);
+    const form = this.element;
+    form.addEventListener("submit", (ev) => ev.preventDefault());
+    form.addEventListener("click", (ev) => { if (ev.target.closest(".fhm-konfig-inhalt")) this.#klick(ev); });
+    form.addEventListener("change", (ev) => {
+      const n = ev.target.name ?? "";
+      if (ev.target.dataset.farbe) form.elements.akzent.value = ev.target.value;
+      if (n === "akzent" && /^#[0-9a-f]{6}$/i.test(ev.target.value)) form.querySelector("[data-farbe]").value = ev.target.value;
+      // Art geändert: Zielfeld erscheint oder verschwindet
+      if (/^e\.\d+\.art$/.test(n) || n === "thema") { this.entwurf = this.lesen(); this.render(); }
+    });
+    // Journal, Szene oder Makro aus der Seitenleiste auf das Zielfeld ziehen
+    form.addEventListener("dragover", (ev) => { if (ev.target.closest?.(".fhm-ziel")) ev.preventDefault(); });
+    form.addEventListener("drop", (ev) => {
+      const feld = ev.target.closest?.("input.fhm-ziel");
+      if (!feld) return;
+      ev.preventDefault();
+      try { const d = JSON.parse(ev.dataTransfer.getData("text/plain")); if (d.uuid) feld.value = d.uuid; } catch { /* kein Foundry-Dokument */ }
+    });
+  }
+
+  /** Formular in eine Konfiguration übersetzen. */
+  lesen() {
+    const f = this.element.elements;
+    const wert = (n) => f[n]?.value ?? "";
+    const k = {
+      thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"),
+      hintergrund: wert("hintergrund").trim(), logo: wert("logo").trim(), titel: wert("titel").trim(), untertitel: wert("untertitel").trim(),
+      position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
+      musik: wert("musik").trim(), klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
+      ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
+      anzeigen: wert("anzeigen"), einmalProSitzung: f.einmalProSitzung.checked,
+      eintraege: this.entwurf.eintraege.map((_, i) => ({
+        aktiv: f[`e.${i}.aktiv`].checked, art: wert(`e.${i}.art`), name: wert(`e.${i}.name`).trim(),
+        ziel: wert(`e.${i}.ziel`), sichtbar: wert(`e.${i}.sichtbar`),
+      })),
+    };
+    return vervollstaendigen(k);
+  }
+
+  async #klick(ev) {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.dataset.datei) {
+      const feld = this.element.elements[b.dataset.datei];
+      const FP = foundry.applications.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+      return new FP({ type: b.dataset.typ, current: feld.value, callback: (p) => { feld.value = p; } }).render(true);
+    }
+    if (b.dataset.zug) {
+      const k = this.lesen(), i = Number(b.dataset.i), e = k.eintraege;
+      if (b.dataset.zug === "neu") e.push({ art: "journal", name: "", ziel: "", sichtbar: "alle", aktiv: true });
+      if (b.dataset.zug === "weg") e.splice(i, 1);
+      if (b.dataset.zug === "hoch" && i > 0) [e[i - 1], e[i]] = [e[i], e[i - 1]];
+      if (b.dataset.zug === "runter" && i < e.length - 1) [e[i + 1], e[i]] = [e[i], e[i + 1]];
+      this.entwurf = k;
+      return this.render();
+    }
+    switch (b.dataset.knopf) {
+      case "vorschau": if (!istOffen()) oeffnen(this.lesen()); return;
+      case "speichern":
+        await game.settings.set(MODUL_ID, "konfiguration", this.lesen());
+        ui.notifications?.info(t("Konfig.Gespeichert"));
+        return this.close();
+      case "alle":
+        await game.settings.set(MODUL_ID, "konfiguration", this.lesen());
+        game.socket.emit(`module.${MODUL_ID}`, { aktion: "zeigen" });
+        ui.notifications?.info(t("Konfig.AnAlleGesendet"));
+        return;
+      case "zuruecksetzen":
+        this.entwurf = vervollstaendigen(STANDARD);
+        return this.render();
+    }
+  }
+}

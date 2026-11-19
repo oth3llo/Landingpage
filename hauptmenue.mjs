@@ -1,0 +1,50 @@
+// Fantasy-Hauptmenü: Startbildschirm im Stil moderner Fantasy-Rollenspiele für Foundry VTT.
+import { MODUL_ID, STANDARD, konfigurationLesen, t } from "./module/konfiguration.mjs";
+import { istOffen, oeffnen, schliessen } from "./module/menue.mjs";
+import { KonfigFenster } from "./module/konfig-fenster.mjs";
+
+const SITZUNG = `${MODUL_ID}.gezeigt`;
+
+Hooks.once("init", () => {
+  game.settings.registerMenu(MODUL_ID, "gestalten", {
+    name: "HAUPTMENUE.Einstellung.Gestalten", label: "HAUPTMENUE.Einstellung.GestaltenKnopf", hint: "HAUPTMENUE.Einstellung.GestaltenHinweis",
+    icon: "fa-solid fa-dungeon", type: KonfigFenster, restricted: true,
+  });
+  game.settings.register(MODUL_ID, "konfiguration", { scope: "world", config: false, type: Object, default: STANDARD });
+  game.settings.register(MODUL_ID, "ueberspringen", {
+    name: "HAUPTMENUE.Einstellung.Ueberspringen", hint: "HAUPTMENUE.Einstellung.UeberspringenHinweis",
+    scope: "client", config: true, type: Boolean, default: false,
+  });
+  game.keybindings.register(MODUL_ID, "umschalten", {
+    name: "HAUPTMENUE.Einstellung.Taste", hint: "HAUPTMENUE.Einstellung.TasteHinweis",
+    editable: [{ key: "KeyM", modifiers: ["Shift"] }],
+    onDown: () => { istOffen() ? schliessen() : oeffnen(); return true; },
+  });
+});
+
+Hooks.once("ready", () => {
+  const modul = game.modules.get(MODUL_ID);
+  if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle };
+  game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen") oeffnen(); });
+  if (sollBeimStartZeigen()) {
+    try { sessionStorage.setItem(SITZUNG, "1"); } catch { /* privates Fenster */ }
+    oeffnen();
+  }
+});
+
+function sollBeimStartZeigen() {
+  if (game.settings.get(MODUL_ID, "ueberspringen")) return false;
+  const k = konfigurationLesen();
+  if (k.anzeigen === "aus") return false;
+  if (k.anzeigen === "spieler" && game.user.isGM) return false;
+  if (k.anzeigen === "sl" && !game.user.isGM) return false;
+  if (k.einmalProSitzung) { try { if (sessionStorage.getItem(SITZUNG)) return false; } catch { /* privates Fenster */ } }
+  return true;
+}
+
+/** Zeigt allen verbundenen Spielern das Menü (z. B. zu Sitzungsbeginn oder als Pausenbildschirm). */
+function anAlle() {
+  if (!game.user.isGM) return ui.notifications?.warn(t("NurSL"));
+  game.socket.emit(`module.${MODUL_ID}`, { aktion: "zeigen" });
+  oeffnen();
+}

@@ -1,0 +1,91 @@
+// Kleinste Foundry-Attrappe für das Hauptmenü-Modul: Einstellungen, Nutzer, Hooks, ApplicationV2, Ton, Journale.
+(() => {
+  const haken = {};
+  let hakenId = 0;
+  window.Hooks = {
+    on(n, f) { (haken[n] ??= []).push({ id: ++hakenId, f }); return hakenId; },
+    once(n, f) { return this.on(n, f); },
+    off(n, id) { haken[n] = (haken[n] ?? []).filter((h) => h.id !== id && h.f !== id); },
+    callAll(n, ...a) { for (const h of haken[n] ?? []) h.f(...a); return true; },
+  };
+
+  const werte = {}, defs = {};
+  window.__settingDefs = defs; window.__menues = {}; window.__tasten = {}; window.__socket = { gesendet: [], hoerer: {} };
+  window.__geoeffnet = []; window.__toene = []; window.__abgemeldet = false;
+
+  let sprache = {};
+  const lookup = (k) => k.split(".").reduce((o, t) => o?.[t], sprache);
+
+  const nutzer = (id, name, isGM, character = null, active = true, color = "#c33") => ({ id, name, isGM, character, active, avatar: "icons/svg/mystery-man.svg", color: { css: color } });
+  const held = { name: "Ailinn Sturmfeder", img: "icons/svg/mystery-man.svg", sheet: { render: () => window.__geoeffnet.push("bogen") } };
+
+  window.CONFIG = { fontDefinitions: { "Modesto Condensed": {}, Amiri: {}, Signika: {} } };
+  window.ui = { notifications: { info: (m) => (window.__meldungen ??= []).push(m), warn: (m) => (window.__meldungen ??= []).push(m) } };
+
+  const seite = (id, name, html, sort) => ({ id, name, type: "text", sort, text: { content: html }, isOwner: false, testUserPermission: () => true });
+  const journal = { documentName: "JournalEntry", name: "Chronik der Sturmwacht", sheet: { render: () => window.__geoeffnet.push("journal") },
+    pages: [seite("p2", "Kapitel II: Der Pass", "<p>Schnee lag auf dem Pass.</p>", 2), seite("p1", "Kapitel I: Aufbruch", "<h2>Corrinis</h2><p>Die Gruppe verließ die Stadt im Morgengrauen.</p><blockquote>Wer wandert, lernt.</blockquote>", 1)] };
+  const dokumente = {
+    "JournalEntry.chronik": journal,
+    "Scene.karte": { documentName: "Scene", view: () => window.__geoeffnet.push("szene") },
+    "Macro.wurf": { documentName: "Macro", execute: () => window.__geoeffnet.push("makro") },
+  };
+  window.fromUuid = async (u) => dokumente[u] ?? null;
+
+  class ApplicationV2 {
+    static DEFAULT_OPTIONS = {};
+    constructor() { this.options = this.constructor.DEFAULT_OPTIONS; this.element = null; this.rendered = false; }
+    async render() {
+      const erstes = !this.element;
+      if (erstes) {
+        this.element = document.createElement(this.options.tag ?? "div");
+        this.element.id = this.options.id ?? "";
+        this.element.className = `application ${(this.options.classes ?? []).join(" ")}`;
+        this.element.innerHTML = `<header class="window-header">${game.i18n.localize(this.options.window?.title ?? "")}</header><section class="window-content"></section>`;
+        document.body.append(this.element);
+      }
+      this._replaceHTML(await this._renderHTML(), this.element.querySelector(".window-content"));
+      if (erstes) this._onFirstRender?.();
+      this._onRender?.();
+      this.rendered = true;
+      return this;
+    }
+    async close() { this.element?.remove(); this.element = null; this.rendered = false; }
+  }
+
+  window.foundry = {
+    applications: {
+      api: { ApplicationV2 },
+      apps: { FilePicker: { implementation: class { constructor(o) { window.__dateiwahl = o; } render() { return this; } } } },
+      settings: { SettingsConfig: class { render() { window.__geoeffnet.push("einstellungen"); } } },
+      ux: { TextEditor: { implementation: { enrichHTML: async (h) => h } } },
+    },
+    audio: { AudioHelper: { play: async (o) => { window.__toene.push(o); return { volume: o.volume, fade: async () => {}, stop() { this.gestoppt = true; } }; } } },
+  };
+
+  window.game = {
+    world: { id: "welt", title: "Die Sturmwacht", background: "" },
+    system: { title: "Midgard 5", version: "0.9.7" },
+    i18n: {
+      lang: "de",
+      localize: (k) => lookup(k) ?? k,
+      format: (k, d) => String(lookup(k) ?? k).replace(/\{(\w+)\}/g, (_, n) => d[n] ?? ""),
+    },
+    settings: {
+      register(m, k, o) { defs[`${m}.${k}`] = o; if (!(`${m}.${k}` in werte)) werte[`${m}.${k}`] = structuredClone(o.default); },
+      registerMenu(m, k, o) { window.__menues[`${m}.${k}`] = o; },
+      get(m, k) { if (m === "core") return 0.5; return structuredClone(werte[`${m}.${k}`]); },
+      async set(m, k, v) { werte[`${m}.${k}`] = structuredClone(v); return v; },
+      sheet: null,
+    },
+    keybindings: { register(m, k, o) { window.__tasten[`${m}.${k}`] = o; } },
+    socket: { on(n, f) { window.__socket.hoerer[n] = f; }, emit(n, d) { window.__socket.gesendet.push([n, d]); } },
+    modules: new Map([["fantasy-hauptmenue", { id: "fantasy-hauptmenue" }]]),
+    logOut() { window.__abgemeldet = true; },
+  };
+  game.users = [nutzer("sl", "Spielleitung", true), nutzer("a", "Jana", false, held, true, "#3a8"), nutzer("b", "Tom", false, { name: "Borin Eisenfaust", img: "icons/svg/mystery-man.svg" }, false, "#58c"), nutzer("c", "Mia", false, null, true, "#c84")];
+  game.user = game.users[1];
+  window.__held = held;
+
+  window.__spracheLaden = async (pfad) => { sprache = await (await fetch(pfad)).json(); };
+})();
