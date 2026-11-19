@@ -16,6 +16,7 @@ export const TITELSTILE = ["glanz", "leuchten", "schlicht"];
 export const AUSRICHTUNGEN = ["links", "mitte", "rechts"];
 export const GEWICHTE = ["300", "400", "700"];
 export const OBERFLAECHE = ["verdecken", "sichtbar"];
+export const HOEHEN = ["oben", "mitte"];
 export const SICHTBAR = ["alle", "spieler", "sl"];
 
 /** Eintragsarten. ziel: welche Angabe die Art braucht (UUID oder Adresse). */
@@ -41,7 +42,10 @@ export const STANDARD = {
   obertitel: "",            // kleine Zeile über dem Titel
   titelStil: "glanz",
   titelAusrichtung: "rechts", // nur bei der Leiste
+  titelHoehe: "mitte",        // nur bei der Leiste: oben oder mittig über der Leiste
   hintergrund: "",          // leer: Weltbild aus der Einrichtung, sonst eingebaute Berglandschaft
+  akte: [],                 // Kapitel der Kampagne: { name, bild, akzent }; der aktuelle Akt bestimmt Hintergrund und Untertitel
+  aktuellerAkt: -1,         // Index in akte, -1: keiner
   logo: "",
   titel: "",                // leer: Name der Welt
   untertitel: "",
@@ -78,10 +82,17 @@ export function vervollstaendigen(roh) {
   if (!TITELSTILE.includes(k.titelStil)) k.titelStil = STANDARD.titelStil;
   if (!AUSRICHTUNGEN.includes(k.titelAusrichtung)) k.titelAusrichtung = STANDARD.titelAusrichtung;
   if (!OBERFLAECHE.includes(k.oberflaeche)) k.oberflaeche = STANDARD.oberflaeche;
+  if (!HOEHEN.includes(k.titelHoehe)) k.titelHoehe = STANDARD.titelHoehe;
   k.gewicht = String(k.gewicht);
   if (!GEWICHTE.includes(k.gewicht)) k.gewicht = STANDARD.gewicht;
   k.vignette = Math.min(100, Math.max(0, Number(k.vignette) || 0));
   if (!/^#[0-9a-f]{6}$/i.test(k.akzent)) k.akzent = "";
+  if (!Array.isArray(k.akte)) k.akte = [];
+  k.akte = k.akte.filter((a) => a && typeof a === "object").map((a) => ({
+    name: String(a.name ?? "").trim(), bild: String(a.bild ?? "").trim(), akzent: /^#[0-9a-f]{6}$/i.test(a.akzent ?? "") ? a.akzent : "",
+  }));
+  k.aktuellerAkt = Number.isInteger(Number(k.aktuellerAkt)) ? Number(k.aktuellerAkt) : -1;
+  if (k.aktuellerAkt < 0 || k.aktuellerAkt >= k.akte.length) k.aktuellerAkt = k.akte.length ? Math.min(Math.max(k.aktuellerAkt, -1), k.akte.length - 1) : -1;
   if (!Array.isArray(k.eintraege)) k.eintraege = kopie(STANDARD.eintraege);
   k.eintraege = k.eintraege
     .filter((e) => e && ARTEN[e.art])
@@ -104,10 +115,24 @@ export function konfigurationLesen() {
   return vervollstaendigen(game.settings.get(MODUL_ID, "konfiguration"));
 }
 
-/** Farben eines Themas, mit übersteuerter Akzentfarbe. */
+/** Der laufende Akt oder null. */
+export const aktiverAkt = (k) => k.akte[k.aktuellerAkt] ?? null;
+
+/** Was tatsächlich angezeigt wird: Akt vor allgemeiner Einstellung. */
+export function wirksam(k) {
+  const akt = aktiverAkt(k);
+  return {
+    hintergrund: akt?.bild || k.hintergrund,
+    untertitel: k.untertitel || akt?.name || "",
+    akzent: akt?.akzent || k.akzent,
+  };
+}
+
+/** Farben eines Themas, mit übersteuerter Akzentfarbe (eigene Farbe des Akts zuerst). */
 export function farben(k) {
   const f = { ...THEMEN[k.thema] };
-  if (k.akzent) f.akzent = k.akzent;
+  const akzent = wirksam(k).akzent;
+  if (akzent) f.akzent = akzent;
   return f;
 }
 

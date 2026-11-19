@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { vervollstaendigen, STANDARD, tippsAus, istVideo } from "../module/konfiguration.mjs";
+import { vervollstaendigen, STANDARD, tippsAus, istVideo, wirksam, farben } from "../module/konfiguration.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -27,6 +27,13 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
   pruefe(istVideo("x/hall.webm") && istVideo("a.MP4?v=2") && !istVideo("bild.webp"), "Videoerkennung an der Endung");
   const e = vervollstaendigen({ eintraege: [{ art: "journal", ziel: "x", ebene: 1 }, { art: "untermenue", ebene: 1 }, { art: "url", ziel: "y", ebene: 1 }, { art: "fortsetzen" }, { art: "einstellungen", ebene: 1 }] }).eintraege;
   pruefe(e.map((x) => x.ebene).join() === "0,0,1,0,0", "Einrückung nur direkt unter einem Untermenü, Untermenüs nie eingerückt");
+  const akte = [{ name: "Der Dschungel", bild: "akt1.jpg", akzent: "#88cc44" }, { name: "Der Hafen", bild: "akt2.jpg", akzent: "falsch" }];
+  const mitAkt = vervollstaendigen({ hintergrund: "allgemein.jpg", akte, aktuellerAkt: 1 });
+  pruefe(wirksam(mitAkt).hintergrund === "akt2.jpg" && wirksam(mitAkt).untertitel === "Der Hafen" && mitAkt.akte[1].akzent === "", "laufender Akt: Bild und Name, ungültige Farbe verworfen");
+  pruefe(farben(vervollstaendigen({ akte, aktuellerAkt: 0, akzent: "#000000" })).akzent === "#88cc44", "Farbe des Akts vor allgemeiner Akzentfarbe");
+  pruefe(wirksam(vervollstaendigen({ untertitel: "Fest", akte, aktuellerAkt: 0 })).untertitel === "Fest", "eigener Untertitel bleibt");
+  pruefe(vervollstaendigen({ akte, aktuellerAkt: 7 }).aktuellerAkt === 1 && vervollstaendigen({ akte: [], aktuellerAkt: 3 }).aktuellerAkt === -1, "Aktnummer wird begrenzt");
+  pruefe(wirksam(vervollstaendigen({ hintergrund: "allgemein.jpg", akte, aktuellerAkt: -1 })).hintergrund === "allgemein.jpg", "ohne laufenden Akt der allgemeine Hintergrund");
   pruefe(vervollstaendigen({ position: "leiste", gewicht: 300, oberflaeche: "quatsch" }).gewicht === "300" && vervollstaendigen({ oberflaeche: "quatsch" }).oberflaeche === "verdecken", "Schriftstärke als Text, unbekannte Oberfläche fällt zurück");
 }
 
@@ -161,7 +168,8 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 // --- Leiste unten, Foundry-Oberfläche sichtbar, Untermenü
 {
   const k = {
-    ...STANDARD, position: "leiste", oberflaeche: "sichtbar", titelStil: "leuchten", gewicht: "300", obertitel: "Die Ketten von", titel: "Astrea", untertitel: "(Teil 1)",
+    ...STANDARD, position: "leiste", oberflaeche: "sichtbar", titelStil: "leuchten", gewicht: "300", obertitel: "Die Ketten von", titel: "Astrea", untertitel: "",
+    akte: [{ name: "Akt I: Der Dschungel", bild: "welt/akt1.jpg", akzent: "#9fd36c" }, { name: "Akt II: Der Hafen", bild: "welt/akt2.jpg", akzent: "" }], aktuellerAkt: 0,
     gruppeZeigen: false, tipps: "Ein Zwerg vergisst nie eine Schuld.",
     eintraege: [
       { art: "untermenue", name: "Gruppe" }, { art: "charakter", ebene: 1 }, { art: "url", name: "Bogenvorlage", ziel: "https://example.org/bogen", ebene: 1 },
@@ -178,6 +186,8 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(lage.davor === "interface" && lage.z === "30", "sichtbar: direkt vor #interface mit gleicher Stapelhöhe");
   pruefe(lage.links === "100px" && lage.rechts === "300px" && lage.unten === "60px", "Ränder nach Werkzeugleiste, Seitenleiste und Hotbar");
   pruefe(lage.rolle === "region", "keine modale Rolle, wenn Foundry bedienbar bleibt");
+  pruefe(await page.$eval(".fhm-hintergrund img", (i) => i.getAttribute("src")) === "welt/akt1.jpg" && (await page.$eval(".fhm-untertitel", (e) => e.textContent)) === "Akt I: Der Dschungel", "Hintergrund und Untertitel aus dem laufenden Akt");
+  pruefe(await page.$eval("#fantasy-hauptmenue", (e) => e.style.getPropertyValue("--fhm-akzent")) === "#9fd36c", "Akzentfarbe des Akts");
   pruefe((await eintraege(page)).join() === "untermenue,untermenue,szene,einstellungen,fortsetzen", "oberste Ebene; Untermenü ohne sichtbare Einträge entfällt");
   pruefe(await page.$eval(".fhm-obertitel", (e) => e.textContent) === "Die Ketten von" && (await page.$eval(".fhm-kopf", (e) => e.classList.contains("fhm-titelstil-leuchten"))), "Obertitel und Titelstil Leuchten");
   pruefe(await page.$eval("#fantasy-hauptmenue", (e) => e.style.getPropertyValue("--fhm-gewicht")) === "300", "Schriftstärke als Variable");
@@ -248,6 +258,19 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.click('#fantasy-hauptmenue-konfig [data-datei="hintergrund"]');
   pruefe(await page.evaluate(() => window.__dateiwahl?.type) === "imagevideo", "Dateiwahl für Bild oder Video");
 
+  await page.click('#fantasy-hauptmenue-konfig [data-akt-zug="neu"]');
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig input[name="aktuellerAkt"][value="0"]', (r) => r.checked), "erster Akt wird gleich der laufende");
+  await page.fill('#fantasy-hauptmenue-konfig input[name="a.0.name"]', "Akt I");
+  await page.fill('#fantasy-hauptmenue-konfig input[name="a.0.bild"]', "welt/akt1.jpg");
+  await page.click('#fantasy-hauptmenue-konfig [data-akt-zug="neu"]');
+  await page.fill('#fantasy-hauptmenue-konfig input[name="a.1.name"]', "Akt II");
+  await page.fill('#fantasy-hauptmenue-konfig input[name="a.1.bild"]', "welt/akt2.jpg");
+  await page.click('#fantasy-hauptmenue-konfig [data-akt-zug="runter"][data-i="0"]');
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig input[name="a.0.name"]', (i) => i.value) === "Akt II" && (await page.$eval('#fantasy-hauptmenue-konfig input[name="aktuellerAkt"][value="1"]', (r) => r.checked)), "Verschieben: laufender Akt wandert mit");
+  await page.check('#fantasy-hauptmenue-konfig input[name="aktuellerAkt"][value="0"]');
+  await page.click('#fantasy-hauptmenue-konfig [data-datei="a.0.bild"]');
+  pruefe(await page.evaluate(() => window.__dateiwahl?.current) === "welt/akt2.jpg", "Dateiwahl für das Aktbild");
+
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="vorschau"]');
   pruefe(await offen(page) && (await page.$eval(".fhm-titel", (e) => e.textContent)) === "Das Erbe der Sturmwacht", "Vorschau zeigt ungespeicherte Eingaben");
   pruefe((await eintraege(page)).includes("url"), "Vorschau mit neuem Eintrag");
@@ -258,6 +281,8 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="alle"]');
   const gespeichert = await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration"));
   pruefe(gespeichert.anzeigen === "alle" && gespeichert.effekt === "schnee" && gespeichert.akzent === "#ff8800" && gespeichert.eintraege[4].ziel === "https://example.org/regeln", "„Speichern und allen zeigen“ speichert");
+  pruefe(gespeichert.akte.map((a) => a.name).join() === "Akt II,Akt I" && gespeichert.aktuellerAkt === 0, "Akte und laufender Akt gespeichert");
+  pruefe(await page.evaluate(async () => { const n = await game.modules.get("fantasy-hauptmenue").api.aktSetzen(2); return n === 2 && game.settings.get("fantasy-hauptmenue", "konfiguration").aktuellerAkt === 1; }), "aktSetzen(2) per Makro");
   pruefe(gespeichert.position === "leiste" && gespeichert.titelAusrichtung === "links" && gespeichert.oberflaeche === "sichtbar" && gespeichert.eintraege[2].art === "untermenue" && gespeichert.eintraege[3].ebene === 1, "… mit Leiste, Ausrichtung, Oberfläche und Einrückung");
   pruefe(await page.evaluate(() => window.__socket.gesendet.some(([n, d]) => n === "module.fantasy-hauptmenue" && d.aktion === "zeigen")), "… und sendet an alle");
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');

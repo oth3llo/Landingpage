@@ -1,5 +1,5 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { ARTEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen } from "./menue.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -51,11 +51,30 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
         zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`))),
         zeile(t("Konfig.Position"), auswahl("position", POSITIONEN, k.position, (w) => t(`Position.${w}`))),
-        k.position === "leiste" ? zeile(t("Konfig.TitelAusrichtung"), auswahl("titelAusrichtung", AUSRICHTUNGEN, k.titelAusrichtung, (w) => t(`Ausrichtung.${w}`))) : null,
+        k.position === "leiste" ? zeile(t("Konfig.TitelAusrichtung"), el("span", { class: "fhm-farbe" },
+          auswahl("titelAusrichtung", AUSRICHTUNGEN, k.titelAusrichtung, (w) => t(`Ausrichtung.${w}`)),
+          auswahl("titelHoehe", HOEHEN, k.titelHoehe, (w) => t(`Hoehe.${w}`))), t("Konfig.TitelAusrichtungHinweis")) : null,
         zeile(t("Konfig.Oberflaeche"), auswahl("oberflaeche", OBERFLAECHE, k.oberflaeche, (w) => t(`Oberflaeche.${w}`)), t("Konfig.OberflaecheHinweis")),
         zeile(t("Konfig.Effekt"), auswahl("effekt", EFFEKTE, k.effekt, (w) => t(`Effekt.${w}`))),
         zeile(t("Konfig.Kamerafahrt"), el("input", { type: "checkbox", name: "kamerafahrt", checked: k.kamerafahrt }), t("Konfig.KamerafahrtHinweis")),
         zeile(t("Konfig.Vignette"), el("input", { type: "range", name: "vignette", min: "0", max: "100", step: "5", value: String(k.vignette) }))),
+
+      el("fieldset", { class: "fhm-akte" }, el("legend", { text: t("Konfig.Akte") }),
+        el("p", { class: "hint", text: t("Konfig.AkteHinweis") }),
+        el("label", { class: "fhm-kein-akt" }, el("input", { type: "radio", name: "aktuellerAkt", value: "-1", checked: k.aktuellerAkt === -1 }), el("span", { text: t("Konfig.KeinAkt") })),
+        el("ol", {}, k.akte.map((a, i) => el("li", { "data-akt": String(i) },
+          el("input", { type: "radio", name: "aktuellerAkt", value: String(i), checked: k.aktuellerAkt === i, title: t("Konfig.AktAktuell"), "aria-label": t("Konfig.AktAktuell") }),
+          el("span", { class: "fhm-aktnr", text: t("Konfig.AktNr", { n: i + 1 }) }),
+          el("input", { type: "text", name: `a.${i}.name`, value: a.name, placeholder: t("Konfig.Platzhalter.aktname"), "aria-label": t("Konfig.Name") }),
+          el("span", { class: "fhm-pfad" },
+            el("input", { type: "text", name: `a.${i}.bild`, value: a.bild, placeholder: t("Konfig.Platzhalter.aktbild"), "aria-label": t("Konfig.Hintergrund") }),
+            el("button", { type: "button", "data-datei": `a.${i}.bild`, "data-typ": "imagevideo", title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import"))),
+          el("input", { type: "text", name: `a.${i}.akzent`, value: a.akzent, placeholder: t("Konfig.Akzent"), pattern: "#[0-9a-fA-F]{6}", class: "fhm-aktfarbe", "aria-label": t("Konfig.Akzent") }),
+          el("span", { class: "fhm-zeilenknoepfe" },
+            el("button", { type: "button", "data-akt-zug": "hoch", "data-i": String(i), disabled: i === 0, title: t("Konfig.Hoch"), "aria-label": t("Konfig.Hoch") }, icon("fa-solid fa-arrow-up")),
+            el("button", { type: "button", "data-akt-zug": "runter", "data-i": String(i), disabled: i === k.akte.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
+            el("button", { type: "button", "data-akt-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")))))),
+        el("button", { type: "button", "data-akt-zug": "neu" }, icon("fa-solid fa-plus"), el("span", { text: t("Konfig.AktNeu") }))),
 
       el("fieldset", {}, el("legend", { text: t("Konfig.Ton") }),
         zeile(t("Konfig.Musik"), pfad("musik", "audio"), t("Konfig.MusikHinweis")),
@@ -136,11 +155,14 @@ export class KonfigFenster extends ApplicationV2 {
       thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"),
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"),
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
+      titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,
       hintergrund: wert("hintergrund").trim(), logo: wert("logo").trim(), titel: wert("titel").trim(), untertitel: wert("untertitel").trim(),
       position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
       musik: wert("musik").trim(), klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
       anzeigen: wert("anzeigen"), einmalProSitzung: f.einmalProSitzung.checked,
+      akte: this.entwurf.akte.map((_, i) => ({ name: wert(`a.${i}.name`), bild: wert(`a.${i}.bild`), akzent: wert(`a.${i}.akzent`).trim() })),
+      aktuellerAkt: Number(this.element.querySelector('input[name="aktuellerAkt"]:checked')?.value ?? -1),
       eintraege: this.entwurf.eintraege.map((_, i) => ({
         aktiv: f[`e.${i}.aktiv`].checked, art: wert(`e.${i}.art`), name: wert(`e.${i}.name`).trim(),
         ziel: wert(`e.${i}.ziel`), sichtbar: wert(`e.${i}.sichtbar`), ebene: this.entwurf.eintraege[i].ebene,
@@ -156,6 +178,17 @@ export class KonfigFenster extends ApplicationV2 {
       const feld = this.element.elements[b.dataset.datei];
       const FP = foundry.applications.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
       return new FP({ type: b.dataset.typ, current: feld.value, callback: (p) => { feld.value = p; } }).render(true);
+    }
+    if (b.dataset.aktZug) {
+      const k = this.lesen(), i = Number(b.dataset.i), a = k.akte, aktuell = a[k.aktuellerAkt];
+      if (b.dataset.aktZug === "neu") a.push({ name: "", bild: "", akzent: "" });
+      if (b.dataset.aktZug === "weg") a.splice(i, 1);
+      if (b.dataset.aktZug === "hoch" && i > 0) [a[i - 1], a[i]] = [a[i], a[i - 1]];
+      if (b.dataset.aktZug === "runter" && i < a.length - 1) [a[i + 1], a[i]] = [a[i], a[i + 1]];
+      // Der laufende Akt bleibt derselbe, auch wenn er verschoben wurde; der erste neue Akt wird gleich der laufende
+      k.aktuellerAkt = aktuell ? a.indexOf(aktuell) : (b.dataset.aktZug === "neu" && a.length === 1 ? 0 : -1);
+      this.entwurf = vervollstaendigen(k);
+      return this.render();
     }
     if (b.dataset.zug) {
       const k = this.lesen(), i = Number(b.dataset.i), e = k.eintraege;

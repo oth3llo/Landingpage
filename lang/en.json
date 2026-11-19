@@ -121,7 +121,9 @@
         "tipps": "A dwarf never forgets a debt.\nRest by a fire when you can.",
         "uuid": "JournalEntry.… (drop here)",
         "url": "https://…",
-        "obertitel": "e.g. The Chains of"
+        "obertitel": "e.g. The Chains of",
+        "aktname": "Name of the act",
+        "aktbild": "worlds/…/akt1.webp"
       },
       "SchriftHinweis": "Add your own fonts in Foundry's settings under \"Fonts\"; they then appear here.",
       "Gewicht": "Font weight",
@@ -131,7 +133,14 @@
       "Oberflaeche": "Foundry interface",
       "OberflaecheHinweis": "Visible: tools, sidebar and hotbar stay usable, windows open above the landing page, Esc stays with Foundry.",
       "Einruecken": "indent under the submenu above",
-      "Ausruecken": "outdent"
+      "Ausruecken": "outdent",
+      "Akte": "Campaign acts",
+      "AkteHinweis": "Each act brings its own background image and, optionally, its own accent colour. The marked act is the current one: its image replaces the general background and its name is shown as subtitle unless another subtitle is set.",
+      "KeinAkt": "no act (general background)",
+      "AktAktuell": "current act",
+      "AktNr": "Act {n}",
+      "AktNeu": "Add act",
+      "TitelAusrichtungHinweis": "Horizontal position and height of the title. \"Top\" keeps the middle of the picture clear when the subject sits there."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -152,6 +161,10 @@
     "Oberflaeche": {
       "verdecken": "cover (full screen)",
       "sichtbar": "keep visible (landing page in the play area)"
+    },
+    "Hoehe": {
+      "oben": "top",
+      "mitte": "middle"
     }
   }
 }

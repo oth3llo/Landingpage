@@ -24,7 +24,7 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", () => {
   const modul = game.modules.get(MODUL_ID);
-  if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle };
+  if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle, aktSetzen };
   game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen") oeffnen(); });
   if (sollBeimStartZeigen()) {
     try { sessionStorage.setItem(SITZUNG, "1"); } catch { /* privates Fenster */ }
@@ -47,4 +47,13 @@ function anAlle() {
   if (!game.user.isGM) return ui.notifications?.warn(t("NurSL"));
   game.socket.emit(`module.${MODUL_ID}`, { aktion: "zeigen" });
   oeffnen();
+}
+
+/** Wechselt den laufenden Akt (Nummer ab 1, 0 für keinen), z. B. per Makro zu Beginn eines neuen Kapitels. */
+async function aktSetzen(nummer) {
+  if (!game.user.isGM) return ui.notifications?.warn(t("NurSL"));
+  const k = konfigurationLesen();
+  k.aktuellerAkt = Number(nummer) - 1;
+  await game.settings.set(MODUL_ID, "konfiguration", k);
+  return konfigurationLesen().aktuellerAkt + 1;
 }

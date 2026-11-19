@@ -121,7 +121,9 @@
         "tipps": "Ein Zwerg vergisst nie eine Schuld.\nRast an einem Feuer, wenn du kannst.",
         "uuid": "JournalEntry.… (hierher ziehen)",
         "url": "https://…",
-        "obertitel": "z. B. Die Ketten von"
+        "obertitel": "z. B. Die Ketten von",
+        "aktname": "Name des Akts",
+        "aktbild": "worlds/…/akt1.webp"
       },
       "SchriftHinweis": "Eigene Schriften fügst du in Foundrys Einstellungen unter „Schriften“ hinzu, sie erscheinen dann hier.",
       "Gewicht": "Schriftstärke",
@@ -131,7 +133,14 @@
       "Oberflaeche": "Foundry-Oberfläche",
       "OberflaecheHinweis": "Sichtbar: Werkzeuge, Seitenleiste und Hotbar bleiben bedienbar, Fenster öffnen sich über der Startseite, Esc gehört weiter Foundry.",
       "Einruecken": "unter das Untermenü darüber einrücken",
-      "Ausruecken": "ausrücken"
+      "Ausruecken": "ausrücken",
+      "Akte": "Akte der Kampagne",
+      "AkteHinweis": "Jeder Akt bringt sein eigenes Hintergrundbild und auf Wunsch eine eigene Akzentfarbe mit. Der markierte Akt ist der laufende: sein Bild ersetzt den allgemeinen Hintergrund, sein Name steht als Untertitel, solange dort nichts anderes eingetragen ist.",
+      "KeinAkt": "kein Akt (allgemeiner Hintergrund)",
+      "AktAktuell": "laufender Akt",
+      "AktNr": "Akt {n}",
+      "AktNeu": "Akt hinzufügen",
+      "TitelAusrichtungHinweis": "Ausrichtung und Höhe des Titels. „Oben“ hält die Bildmitte frei, wenn dort das Motiv liegt."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -152,6 +161,10 @@
     "Oberflaeche": {
       "verdecken": "verdecken (Vollbild)",
       "sichtbar": "sichtbar lassen (Startseite in der Spielfläche)"
+    },
+    "Hoehe": {
+      "oben": "oben",
+      "mitte": "mittig"
     }
   }
 }

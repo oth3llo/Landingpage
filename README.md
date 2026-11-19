@@ -7,10 +7,11 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 ## Was es kann
 
 - Hintergrund: eigenes Bild oder Video (webm, mp4), sonst das Hintergrundbild der Welt, sonst eine eingebaute Berglandschaft mit Mond. Langsame Kamerafahrt über den Hintergrund.
+- **Akte der Kampagne:** je Akt Name, Hintergrundbild (oder Video) und auf Wunsch eine eigene Akzentfarbe. Der laufende Akt bestimmt Hintergrund und Untertitel; umschalten im Einstellungsfenster oder per Makro `game.modules.get("fantasy-hauptmenue").api.aktSetzen(3)`.
 - Effekte: aufsteigende Glut, schwebender Staub, ziehender Nebel, Glühwürmchen, Schneefall oder keine.
 - Titel als Text mit Goldglanz oder als eigenes Logo, Untertitel, Zierlinie.
 - Fünf Farbthemen (Pergament und Gold, Karmesin, Asche, Smaragd, Frost), Akzentfarbe frei wählbar, Schrift aus Foundrys Schriften.
-- Anordnung links (Gruppe rechts), mittig oder als **Leiste unten**: waagerechtes Menü über einer Zierlinie, auf der ein Doppel-Diamant unter den gewählten Eintrag gleitet; Titel rechts, links oder mittig.
+- Anordnung links (Gruppe rechts), mittig oder als **Leiste unten**: waagerechtes Menü über einer Zierlinie, auf der ein Doppel-Diamant unter den gewählten Eintrag gleitet; Titel rechts, links oder mittig, wahlweise oben (hält die Bildmitte frei), mit weichem Schatten für helle Bilder.
 - **Foundry-Oberfläche sichtbar lassen** (wahlweise): Die Startseite liegt dann in der Spielfläche unter Werkzeugen, Seitenleiste und Hotbar. Fenster wie Charakterbögen öffnen sich darüber, die Startseite bleibt stehen, Esc gehört weiter Foundry. Die Ränder richten sich nach der tatsächlich belegten Fläche (auch beim Ein- und Ausklappen der Seitenleiste).
 - Titel mit kleiner Zeile darüber und Untertitel; Titelstil Goldglanz, Leuchten (gesperrt, mit wanderndem Lichtfleck) oder schlicht; Schriftstärke dünn, normal oder fett. Eigene Schriften (z. B. eine dünne Groteske) in Foundrys Einstellungen unter „Schriften“ hinzufügen, dann stehen sie hier zur Wahl.
 - Menüeinträge frei zusammenstellbar und sortierbar: Fortsetzen, eigener Charakter, Untermenü, Journal, Szene, Makro, Verweis, Einstellungen, Spiel verlassen. Eingerückte Einträge erscheinen erst nach Wahl ihres Untermenüs, darunter „Zurück (Home)“ (Esc oder Rücktaste führen ebenfalls zurück). Jeder Eintrag für alle, nur Spieler oder nur die Spielleitung. Journale öffnen sich lesbar direkt im Menü (Seitenliste und Text; Geheimnisblöcke sehen nur Besitzer).

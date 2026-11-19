@@ -1,5 +1,5 @@
 // Das Hauptmenü selbst: Vollbild-Überlagerung über Foundrys Oberfläche.
-import { ARTEN, farben, istVideo, konfigurationLesen, t, tippsAus } from "./konfiguration.mjs";
+import { ARTEN, farben, istVideo, konfigurationLesen, t, tippsAus, wirksam } from "./konfiguration.mjs";
 import { partikelStarten } from "./partikel.mjs";
 
 export const el = (tag, attrs = {}, ...kinder) => {
@@ -72,7 +72,7 @@ function landschaft(f) {
 }
 
 function hintergrund(k, f) {
-  const quelle = k.hintergrund || game.world?.background || "";
+  const quelle = wirksam(k).hintergrund || game.world?.background || "";
   const huelle = el("div", { class: `fhm-hintergrund${k.kamerafahrt && !wenigBewegung() ? " fhm-kamerafahrt" : ""}` });
   if (!quelle) huelle.append(landschaft(f));
   else if (istVideo(quelle)) huelle.append(el("video", { src: quelle, autoplay: true, muted: true, loop: true, playsinline: true, "aria-hidden": "true" }));
@@ -87,7 +87,7 @@ function kopf(k) {
   return el("header", { class: `fhm-kopf fhm-titelstil-${k.titelStil}` },
     k.obertitel && !k.logo ? el("p", { class: "fhm-obertitel", text: k.obertitel }) : null,
     k.logo ? el("img", { class: "fhm-logo", src: k.logo, alt: titel }) : el("h1", { class: "fhm-titel", text: titel }),
-    k.untertitel ? el("p", { class: "fhm-untertitel", text: k.untertitel }) : null,
+    wirksam(k).untertitel ? el("p", { class: "fhm-untertitel", text: wirksam(k).untertitel }) : null,
     el("div", { class: "fhm-zier", "aria-hidden": "true" }, el("span"), el("i"), el("span")));
 }
 
@@ -125,7 +125,7 @@ export async function oeffnen(vorschau = null) {
   const f = farben(k);
   const baum = sichtbareEintraege(k);
   const sichtbar = k.oberflaeche === "sichtbar";
-  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-oberflaeche-${k.oberflaeche}`, wenigBewegung() ? "fhm-ruhig" : ""];
+  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, wenigBewegung() ? "fhm-ruhig" : ""];
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
     role: sichtbar ? "region" : "dialog", "aria-modal": sichtbar ? null : "true", "aria-label": k.titel || game.world?.title || "",

@@ -318,6 +318,7 @@
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
 }
 #fantasy-hauptmenue .fhm-untertitel { font-weight: var(--fhm-gewicht, 400); }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-untertitel { font-size: clamp(1.05rem, 1.6vw, 1.5rem); letter-spacing: 0.24em; }
 #fantasy-hauptmenue .fhm-titelstil-schlicht .fhm-titel {
   background: none; -webkit-background-clip: border-box; background-clip: border-box;
   color: var(--fhm-text); animation: none;
@@ -370,7 +371,13 @@
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(to top, color-mix(in srgb, var(--fhm-schatten) 80%, transparent) 0%, transparent 32%);
 }
-#fantasy-hauptmenue.fhm-pos-leiste .fhm-kopf { grid-row: 1; align-self: center; text-align: center; justify-self: center; max-width: 100%; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-kopf { grid-row: 1; align-self: center; text-align: center; justify-self: center; max-width: 100%; position: relative; isolation: isolate; }
+#fantasy-hauptmenue.fhm-pos-leiste.fhm-hoehe-oben .fhm-kopf { align-self: start; margin-top: 2vh; }
+/* weicher Schatten hinter dem Titelblock: lesbar auch auf hellen, unruhigen Bildern */
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-kopf::before {
+  content: ""; position: absolute; inset: -18% -14%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fhm-schatten) calc(var(--fhm-vignette) * 100%), transparent), transparent);
+}
 #fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-rechts .fhm-kopf { grid-column: 2; }
 #fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-links .fhm-kopf { grid-column: 1; }
 #fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-mitte .fhm-kopf { grid-column: 1 / 3; }
@@ -474,6 +481,12 @@
 .fhm-konfig .fhm-ziel.fhm-leer { display: block; }
 .fhm-konfig .fhm-eintraege li.fhm-eingerueckt { padding-left: 28px; position: relative; }
 .fhm-konfig .fhm-eintraege li.fhm-eingerueckt::before { content: "↳"; position: absolute; left: 8px; opacity: 0.6; }
+.fhm-konfig .fhm-akte > .hint { margin: 0 0 8px; font-size: 0.85em; opacity: 0.75; }
+.fhm-konfig .fhm-kein-akt { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.fhm-konfig .fhm-akte ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fhm-konfig .fhm-akte li { display: grid; grid-template-columns: auto 52px 1fr 1.6fr 90px auto; gap: 6px; align-items: center; }
+.fhm-konfig .fhm-akte li > * { min-width: 0; }
+.fhm-konfig .fhm-aktnr { font-weight: bold; opacity: 0.8; }
 .fhm-konfig .fhm-konfig-fuss { display: flex; gap: 8px; position: sticky; bottom: 0; padding-top: 8px; }
 .fhm-konfig .fhm-konfig-fuss button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .fhm-konfig .fhm-konfig-fuss .fhm-speichern { flex: 1.3; }
