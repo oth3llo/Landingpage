@@ -2,13 +2,15 @@
   "id": "fantasy-hauptmenue",
   "title": "Fantasy-Hauptmenü",
   "description": "Startbildschirm im Stil moderner Fantasy-Rollenspiele: Hintergrundbild oder -video mit Kamerafahrt, Glut, Nebel oder Glühwürmchen, Titel, Menü mit Tastatursteuerung, Gruppe, Ankündigung, Ladetipps, Musik und Klänge. Alles über die Einstellungen anpassbar, unabhängig vom Spielsystem.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
   },
   "authors": [
-    { "name": "JuNoSK" }
+    {
+      "name": "JuNoSK"
+    }
   ],
   "esmodules": [
     "hauptmenue.mjs"
@@ -17,8 +19,36 @@
     "styles/hauptmenue.css"
   ],
   "languages": [
-    { "lang": "de", "name": "Deutsch", "path": "lang/de.json" },
-    { "lang": "en", "name": "English", "path": "lang/en.json" }
+    {
+      "lang": "de",
+      "name": "Deutsch",
+      "path": "lang/de.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "fr",
+      "name": "Français",
+      "path": "lang/fr.json"
+    },
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "lang/it.json"
+    }
   ],
   "socket": true
 }

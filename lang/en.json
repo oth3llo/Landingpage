@@ -8,7 +8,8 @@
       "makro": "Run Macro",
       "url": "Open Link",
       "einstellungen": "Settings",
-      "abmelden": "Leave Game"
+      "abmelden": "Leave Game",
+      "untermenue": "Submenu"
     },
     "Gruppe": "The Party",
     "Online": "online",
@@ -29,7 +30,11 @@
       "smaragd": "Emerald (elven wood)",
       "frost": "Frost (northlands)"
     },
-    "Position": { "links": "Left, party on the right", "mitte": "Centered" },
+    "Position": {
+      "links": "Left, party on the right",
+      "mitte": "Centered",
+      "leiste": "Bar at the bottom, title to the side"
+    },
     "Effekt": {
       "glut": "Rising embers",
       "staub": "Floating dust",
@@ -38,8 +43,17 @@
       "schnee": "Snowfall",
       "keine": "None"
     },
-    "Sichtbar": { "alle": "everyone", "spieler": "players only", "sl": "GM only" },
-    "Anzeigen": { "alle": "everyone", "spieler": "players only", "sl": "the GM only", "aus": "nobody (key or macro only)" },
+    "Sichtbar": {
+      "alle": "everyone",
+      "spieler": "players only",
+      "sl": "GM only"
+    },
+    "Anzeigen": {
+      "alle": "everyone",
+      "spieler": "players only",
+      "sl": "the GM only",
+      "aus": "nobody (key or macro only)"
+    },
     "Einstellung": {
       "Gestalten": "Main Menu",
       "GestaltenKnopf": "Design main menu",
@@ -79,7 +93,7 @@
       "TippsHinweis": "One per line. They rotate at the bottom like a loading screen.",
       "GruppeZeigen": "Show party",
       "Eintraege": "Menu entries",
-      "EintraegeHinweis": "Journals, scenes and macros by UUID, or drag them from the sidebar onto the target field. A journal opens readable right inside the menu.",
+      "EintraegeHinweis": "Journals, scenes and macros by UUID, or drag them from the sidebar onto the target field. A journal opens readable inside the menu. Indent entries under a \"Submenu\" to show them only after it is chosen, with \"Back (Home)\".",
       "Aktiv": "show",
       "Name": "Label",
       "Ziel": "Target",
@@ -106,8 +120,38 @@
         "ankuendigung": "Next session: Friday, 7 pm",
         "tipps": "A dwarf never forgets a debt.\nRest by a fire when you can.",
         "uuid": "JournalEntry.… (drop here)",
-        "url": "https://…"
-      }
+        "url": "https://…",
+        "obertitel": "e.g. The Chains of"
+      },
+      "SchriftHinweis": "Add your own fonts in Foundry's settings under \"Fonts\"; they then appear here.",
+      "Gewicht": "Font weight",
+      "Obertitel": "Line above the title",
+      "TitelStil": "Title style",
+      "TitelAusrichtung": "Title",
+      "Oberflaeche": "Foundry interface",
+      "OberflaecheHinweis": "Visible: tools, sidebar and hotbar stay usable, windows open above the landing page, Esc stays with Foundry.",
+      "Einruecken": "indent under the submenu above",
+      "Ausruecken": "outdent"
+    },
+    "ZurueckHome": "Back (Home)",
+    "Gewicht": {
+      "300": "light",
+      "400": "regular",
+      "700": "bold"
+    },
+    "TitelStil": {
+      "glanz": "Golden sheen",
+      "leuchten": "Glow",
+      "schlicht": "Plain"
+    },
+    "Ausrichtung": {
+      "links": "left",
+      "mitte": "centre",
+      "rechts": "right"
+    },
+    "Oberflaeche": {
+      "verdecken": "cover (full screen)",
+      "sichtbar": "keep visible (landing page in the play area)"
     }
   }
 }

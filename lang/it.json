@@ -1,0 +1,37 @@
+{
+  "HAUPTMENUE": {
+    "Art": {
+      "fortsetzen": "Continua l'avventura",
+      "charakter": "Il mio personaggio",
+      "untermenue": "Sottomenu",
+      "journal": "Cronaca",
+      "szene": "Visualizza scena",
+      "makro": "Esegui macro",
+      "url": "Apri collegamento",
+      "einstellungen": "Impostazioni",
+      "abmelden": "Esci dal gioco"
+    },
+    "Gruppe": "Il gruppo",
+    "Online": "presente",
+    "Offline": "assente",
+    "Stumm": "Disattiva musica",
+    "Fortsetzen": "Continua",
+    "Menue": "Menu principale",
+    "Ankuendigung": "Annuncio",
+    "ZielFehlt": "«{name}»: il documento collegato non è stato trovato o non è visibile per te.",
+    "SeiteNurImJournal": "Questa pagina può essere mostrata solo nel diario.",
+    "Zurueck": "Indietro",
+    "ZurueckHome": "Indietro (Home)",
+    "ImJournalOeffnen": "Apri nel diario",
+    "NurSL": "Solo il GM può mostrare il menu principale a tutti.",
+    "Einstellung": {
+      "Gestalten": "Menu principale",
+      "GestaltenKnopf": "Configura menu principale",
+      "GestaltenHinweis": "Sfondo, titolo, colori, effetti, musica, voci del menu e chi lo vede all'accesso.",
+      "Ueberspringen": "Salta il menu principale all'avvio",
+      "UeberspringenHinweis": "Solo per questo browser. Maiusc+M lo apre comunque.",
+      "Taste": "Apri o chiudi il menu principale",
+      "TasteHinweis": "Mostra la schermata iniziale in qualsiasi momento."
+    }
+  }
+}

@@ -87,5 +87,19 @@
   game.user = game.users[1];
   window.__held = held;
 
+  // Foundrys Oberfläche nachgebaut: #interface über der Spielfläche, in der Mitte klickdurchlässig
+  window.__oberflaecheBauen = () => {
+    const board = document.createElement("canvas");
+    board.id = "board";
+    Object.assign(board.style, { position: "fixed", inset: "0", width: "100%", height: "100%", background: "#264", zIndex: "0" });
+    const ui = document.createElement("div");
+    ui.id = "interface";
+    ui.innerHTML = `<div id="ui-left" style="position:absolute;left:0;top:0;bottom:0;width:100px;background:#222c;pointer-events:all"></div>
+      <div id="sidebar" style="position:absolute;right:0;top:0;bottom:0;width:300px;background:#222c;pointer-events:all"></div>
+      <div id="hotbar" style="position:absolute;left:400px;right:400px;bottom:0;height:60px;background:#222c;pointer-events:all"></div>`;
+    Object.assign(ui.style, { position: "fixed", inset: "0", zIndex: "30", pointerEvents: "none" });
+    document.body.append(board, ui);
+  };
+
   window.__spracheLaden = async (pfad) => { sprache = await (await fetch(pfad)).json(); };
 })();

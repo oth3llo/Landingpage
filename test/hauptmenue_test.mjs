@@ -25,6 +25,9 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
   pruefe(vervollstaendigen(null).eintraege.length === STANDARD.eintraege.length, "leere Einstellung ergibt Vorgaben");
   pruefe(tippsAus("a\n\n  b \r\n").join("|") === "a|b", "Tipps: eine Zeile je Tipp");
   pruefe(istVideo("x/hall.webm") && istVideo("a.MP4?v=2") && !istVideo("bild.webp"), "Videoerkennung an der Endung");
+  const e = vervollstaendigen({ eintraege: [{ art: "journal", ziel: "x", ebene: 1 }, { art: "untermenue", ebene: 1 }, { art: "url", ziel: "y", ebene: 1 }, { art: "fortsetzen" }, { art: "einstellungen", ebene: 1 }] }).eintraege;
+  pruefe(e.map((x) => x.ebene).join() === "0,0,1,0,0", "Einrückung nur direkt unter einem Untermenü, Untermenüs nie eingerückt");
+  pruefe(vervollstaendigen({ position: "leiste", gewicht: 300, oberflaeche: "quatsch" }).gewicht === "300" && vervollstaendigen({ oberflaeche: "quatsch" }).oberflaeche === "verdecken", "Schriftstärke als Text, unbekannte Oberfläche fällt zurück");
 }
 
 // ------------------------------------------------------------ Browser
@@ -155,6 +158,61 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.close();
 }
 
+// --- Leiste unten, Foundry-Oberfläche sichtbar, Untermenü
+{
+  const k = {
+    ...STANDARD, position: "leiste", oberflaeche: "sichtbar", titelStil: "leuchten", gewicht: "300", obertitel: "Die Ketten von", titel: "Astrea", untertitel: "(Teil 1)",
+    gruppeZeigen: false, tipps: "Ein Zwerg vergisst nie eine Schuld.",
+    eintraege: [
+      { art: "untermenue", name: "Gruppe" }, { art: "charakter", ebene: 1 }, { art: "url", name: "Bogenvorlage", ziel: "https://example.org/bogen", ebene: 1 },
+      { art: "untermenue", name: "Lore" }, { art: "journal", name: "Chronik", ziel: "JournalEntry.chronik", ebene: 1 }, { art: "makro", name: "Gerücht", ziel: "Macro.wurf", ebene: 1, sichtbar: "sl" },
+      { art: "untermenue", name: "Leer" }, { art: "makro", ziel: "Macro.wurf", ebene: 1, sichtbar: "sl" },
+      { art: "szene", name: "Welt", ziel: "Scene.karte" }, { art: "einstellungen", name: "Systeme" }, { art: "fortsetzen", name: "Spielen" },
+    ],
+  };
+  const page = await seite({ vorher: `window.__oberflaecheBauen(); await game.settings.set("fantasy-hauptmenue", "konfiguration", ${JSON.stringify(k)});` });
+  const lage = await page.evaluate(() => {
+    const w = document.getElementById("fantasy-hauptmenue");
+    return { davor: w.nextElementSibling?.id, z: w.style.zIndex, links: w.style.getPropertyValue("--fhm-rand-links"), rechts: w.style.getPropertyValue("--fhm-rand-rechts"), unten: w.style.getPropertyValue("--fhm-rand-unten"), rolle: w.getAttribute("role") };
+  });
+  pruefe(lage.davor === "interface" && lage.z === "30", "sichtbar: direkt vor #interface mit gleicher Stapelhöhe");
+  pruefe(lage.links === "100px" && lage.rechts === "300px" && lage.unten === "60px", "Ränder nach Werkzeugleiste, Seitenleiste und Hotbar");
+  pruefe(lage.rolle === "region", "keine modale Rolle, wenn Foundry bedienbar bleibt");
+  pruefe((await eintraege(page)).join() === "untermenue,untermenue,szene,einstellungen,fortsetzen", "oberste Ebene; Untermenü ohne sichtbare Einträge entfällt");
+  pruefe(await page.$eval(".fhm-obertitel", (e) => e.textContent) === "Die Ketten von" && (await page.$eval(".fhm-kopf", (e) => e.classList.contains("fhm-titelstil-leuchten"))), "Obertitel und Titelstil Leuchten");
+  pruefe(await page.$eval("#fantasy-hauptmenue", (e) => e.style.getPropertyValue("--fhm-gewicht")) === "300", "Schriftstärke als Variable");
+  pruefe(await page.$eval(".fhm-unter .fhm-tipp", (e) => !!e.textContent) && (await page.$eval(".fhm-fuss", (e) => getComputedStyle(e).display)) === "none", "Tipp unter der Leiste, keine Fußzeile über der Hotbar");
+  pruefe(await page.evaluate(() => !document.getElementById("fantasy-hauptmenue").contains(document.activeElement)), "kein Fokusraub: Tastatur bleibt bei Foundry");
+  await page.waitForTimeout(2600);
+  const reihe = await page.$$eval(".fhm-eintrag", (l) => l.map((b) => Math.round(b.getBoundingClientRect().top)));
+  pruefe(new Set(reihe).size === 1, `Einträge stehen in einer Reihe (${reihe})`);
+  if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-leiste.png") });
+
+  await page.evaluate(() => { window.__escFoundry = 0; window.addEventListener("keydown", (e) => { if (e.key === "Escape") window.__escFoundry++; }); });
+  await page.keyboard.press("Escape");
+  pruefe(await offen(page) && (await page.evaluate(() => window.__escFoundry)) === 1, "Esc außerhalb des Menüs geht an Foundry, Startseite bleibt");
+
+  await page.hover('.fhm-eintrag[data-index="2"]');
+  const x = await page.evaluate(() => { const l = document.querySelector(".fhm-linie"), b = document.querySelector('.fhm-eintrag[data-index="2"]').getBoundingClientRect(); return [parseFloat(l.style.getPropertyValue("--fhm-zeiger-x")), b.left + b.width / 2 - l.getBoundingClientRect().left]; });
+  pruefe(Math.abs(x[0] - x[1]) < 1, "Markierung auf der Linie folgt dem gewählten Eintrag");
+
+  await page.click('.fhm-eintrag[data-index="1"]'); // durch #interface hindurch klickbar
+  pruefe((await eintraege(page)).join() === "journal" && (await page.$eval(".fhm-ebenentitel", (e) => e.textContent)) === "Lore", "Untermenü „Lore“: nur der Eintrag für Spieler, Ebenentitel");
+  pruefe(await page.$eval(".fhm-heim", (b) => !b.hidden && b.textContent.includes("Zurück (Home)")), "„Zurück (Home)“ erscheint");
+  pruefe(await page.$eval(".fhm-unter .fhm-tipp", (e) => getComputedStyle(e).display) === "none", "Tipp weicht im Untermenü");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  pruefe((await eintraege(page)).length === 5 && (await page.evaluate(() => window.__escFoundry)) === 1, "Esc im Untermenü führt zurück, ohne Foundry zu erreichen");
+  await page.click('.fhm-eintrag[data-index="0"]');
+  await page.click('.fhm-eintrag[data-art="charakter"]');
+  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen"))), "sichtbar: Bogen öffnet über der Startseite, die offen bleibt");
+  await page.click(".fhm-heim");
+  pruefe((await eintraege(page)).length === 5, "„Zurück (Home)“ führt zur obersten Ebene");
+  await page.click('.fhm-eintrag[data-art="szene"]');
+  pruefe(await zu(page) && (await page.evaluate(() => window.__geoeffnet.includes("szene"))), "Szene: Startseite schließt, Szene wird betrachtet");
+  await page.close();
+}
+
 // --- Spielleitung: Anzeige-Regeln und Einstellungsfenster
 {
   const page = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "spieler" });` });
@@ -170,8 +228,18 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.waitForSelector('#fantasy-hauptmenue-konfig input[name="e.5.ziel"][placeholder^="https"]');
   await page.fill('#fantasy-hauptmenue-konfig input[name="e.5.ziel"]', "https://example.org/regeln");
   await page.fill('#fantasy-hauptmenue-konfig input[name="e.5.name"]', "Hausregeln");
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig [data-zug="ebene"][data-i="1"]', (b) => b.disabled), "Einrücken ohne Untermenü darüber gesperrt");
   await page.click('#fantasy-hauptmenue-konfig [data-zug="hoch"][data-i="5"]');
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig input[name="e.4.name"]', (i) => i.value) === "Hausregeln", "Eintrag nach oben verschieben behält Eingaben");
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="e.2.art"]', "untermenue");
+  await page.waitForSelector('#fantasy-hauptmenue-konfig [data-zug="ebene"][data-i="3"]:not([disabled])');
+  await page.click('#fantasy-hauptmenue-konfig [data-zug="ebene"][data-i="3"]');
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig li[data-zeile="3"]', (li) => li.classList.contains("fhm-eingerueckt")), "Eintrag unter ein Untermenü einrücken");
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="position"]', "leiste");
+  await page.waitForSelector('#fantasy-hauptmenue-konfig select[name="titelAusrichtung"]');
+  pruefe(true, "Titelausrichtung erscheint bei der Leiste");
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="titelAusrichtung"]', "links");
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="oberflaeche"]', "sichtbar");
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="anzeigen"]', "alle");
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="effekt"]', "schnee");
   await page.fill('#fantasy-hauptmenue-konfig input[name="titel"]', "Das Erbe der Sturmwacht");
@@ -183,12 +251,14 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="vorschau"]');
   pruefe(await offen(page) && (await page.$eval(".fhm-titel", (e) => e.textContent)) === "Das Erbe der Sturmwacht", "Vorschau zeigt ungespeicherte Eingaben");
   pruefe((await eintraege(page)).includes("url"), "Vorschau mit neuem Eintrag");
-  await page.keyboard.press("Escape");
+  // Bei sichtbarer Oberfläche bleibt Esc bei Foundry; in Foundry läge die Vorschau unter dem Fenster
+  await page.evaluate(async () => (await import("/modules/fantasy-hauptmenue/module/menue.mjs")).schliessen());
   await zu(page);
 
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="alle"]');
   const gespeichert = await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration"));
   pruefe(gespeichert.anzeigen === "alle" && gespeichert.effekt === "schnee" && gespeichert.akzent === "#ff8800" && gespeichert.eintraege[4].ziel === "https://example.org/regeln", "„Speichern und allen zeigen“ speichert");
+  pruefe(gespeichert.position === "leiste" && gespeichert.titelAusrichtung === "links" && gespeichert.oberflaeche === "sichtbar" && gespeichert.eintraege[2].art === "untermenue" && gespeichert.eintraege[3].ebene === 1, "… mit Leiste, Ausrichtung, Oberfläche und Einrückung");
   pruefe(await page.evaluate(() => window.__socket.gesendet.some(([n, d]) => n === "module.fantasy-hauptmenue" && d.aktion === "zeigen")), "… und sendet an alle");
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');
   pruefe(!(await page.$("#fantasy-hauptmenue-konfig")), "Speichern schließt das Fenster");

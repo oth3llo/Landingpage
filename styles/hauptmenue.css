@@ -111,8 +111,9 @@
 #fantasy-hauptmenue .fhm-titel {
   margin: 0; border: 0;
   font-family: var(--fhm-schrift);
-  font-weight: 400;
+  font-weight: var(--fhm-gewicht, 400);
   font-size: clamp(2.6rem, 6vw, 6rem);
+  position: relative;
   hyphens: manual;
   line-height: 0.95;
   letter-spacing: 0.04em;
@@ -152,6 +153,7 @@
   padding: 10px 18px 10px 30px;
   font-family: var(--fhm-schrift);
   font-size: clamp(1.35rem, 2.3vw, 2.05rem);
+  font-weight: var(--fhm-gewicht, 400);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--fhm-text) 70%, transparent);
@@ -307,6 +309,129 @@
 }
 #fantasy-hauptmenue.fhm-ruhig { transition-duration: 0.2s; }
 
+/* ---------------------------------------------------------------- Obertitel und Titelstile */
+#fantasy-hauptmenue .fhm-obertitel {
+  margin: 0 0 2px;
+  font-family: var(--fhm-schrift); font-weight: var(--fhm-gewicht, 400);
+  font-size: clamp(1.2rem, 2.5vw, 2.6rem); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--fhm-text);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+#fantasy-hauptmenue .fhm-untertitel { font-weight: var(--fhm-gewicht, 400); }
+#fantasy-hauptmenue .fhm-titelstil-schlicht .fhm-titel {
+  background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  color: var(--fhm-text); animation: none;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.8));
+}
+#fantasy-hauptmenue .fhm-titelstil-leuchten .fhm-titel {
+  background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  color: var(--fhm-text);
+  letter-spacing: 0.26em; margin-right: -0.26em; /* Sperrung ohne Überhang rechts */
+  filter: none;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.75), 0 0 26px color-mix(in srgb, var(--fhm-akzent) 55%, transparent), 0 0 70px color-mix(in srgb, var(--fhm-akzent) 35%, transparent);
+  animation: fhm-flimmern 7s ease-in-out infinite;
+}
+#fantasy-hauptmenue .fhm-titelstil-leuchten .fhm-titel::after {
+  /* wandernder Lichtfleck über den Buchstaben */
+  content: ""; position: absolute; top: 50%; left: 0; width: 1.1em; height: 1.1em; margin-top: -0.55em;
+  border-radius: 50%; pointer-events: none; mix-blend-mode: screen; filter: blur(6px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, color-mix(in srgb, var(--fhm-akzent) 70%, transparent) 30%, transparent 70%);
+  animation: fhm-lichtfleck 11s ease-in-out 1.5s infinite;
+}
+#fantasy-hauptmenue .fhm-titelstil-leuchten .fhm-obertitel,
+#fantasy-hauptmenue .fhm-titelstil-leuchten .fhm-untertitel { text-shadow: 0 0 6px rgba(255, 255, 255, 0.45), 0 2px 8px rgba(0, 0, 0, 0.6); color: var(--fhm-text); }
+@keyframes fhm-flimmern { 0%, 100% { opacity: 1; } 50% { opacity: 0.88; } }
+@keyframes fhm-lichtfleck { 0% { left: -5%; opacity: 0; } 15% { opacity: 1; } 55% { opacity: 1; } 70%, 100% { left: 95%; opacity: 0; } }
+
+/* ---------------------------------------------------------------- Ebenen: Untermenü-Titel, Zurück (Home), Tipp unter dem Menü */
+#fantasy-hauptmenue .fhm-ebenentitel[hidden], #fantasy-hauptmenue .fhm-heim[hidden] { display: none; }
+#fantasy-hauptmenue .fhm-ebenentitel {
+  margin: 0 0 10px; padding-left: 30px;
+  font-family: var(--fhm-schrift); font-size: 1rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--fhm-akzent);
+  animation: fhm-auf 0.5s both;
+}
+#fantasy-hauptmenue .fhm-unter { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; padding-left: 30px; }
+#fantasy-hauptmenue .fhm-heim {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+  font-family: var(--fhm-schrift); font-size: 1rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--fhm-text) 70%, transparent); transition: color 0.2s, text-shadow 0.2s;
+}
+#fantasy-hauptmenue .fhm-heim:hover, #fantasy-hauptmenue .fhm-heim:focus { color: var(--fhm-text); text-shadow: 0 0 12px var(--fhm-akzent); }
+#fantasy-hauptmenue .fhm-unter .fhm-tipp { text-align: left; font-size: 0.98rem; }
+#fantasy-hauptmenue .fhm-unter .fhm-tipp::before, #fantasy-hauptmenue .fhm-unter .fhm-tipp::after { display: none; }
+#fantasy-hauptmenue .fhm-menue.fhm-in-ebene li { animation-delay: calc(var(--fhm-i) * 60ms); animation-duration: 0.45s; }
+#fantasy-hauptmenue .fhm-linie { display: none; }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-ebenentitel, #fantasy-hauptmenue.fhm-pos-mitte .fhm-unter { padding-left: 0; align-items: center; }
+#fantasy-hauptmenue.fhm-pos-mitte .fhm-heim { align-self: center; }
+
+/* ---------------------------------------------------------------- Anordnung: Leiste unten */
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-inhalt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-vignette::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--fhm-schatten) 80%, transparent) 0%, transparent 32%);
+}
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-kopf { grid-row: 1; align-self: center; text-align: center; justify-self: center; max-width: 100%; }
+#fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-rechts .fhm-kopf { grid-column: 2; }
+#fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-links .fhm-kopf { grid-column: 1; }
+#fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-mitte .fhm-kopf { grid-column: 1 / 3; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-zier { margin-inline: auto; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-logo { margin-inline: auto; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-seite { grid-row: 1; align-self: start; width: min(100%, 21rem); }
+#fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-rechts .fhm-seite { grid-column: 1; justify-self: start; }
+#fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-links .fhm-seite,
+#fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-mitte .fhm-seite { grid-column: 2; justify-self: end; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-menue { grid-column: 1 / 3; grid-row: 2; align-self: end; text-align: center; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-menue ul { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 clamp(14px, 2.4vw, 52px); }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-menue li { animation-name: fhm-ein-unten; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-eintrag {
+  width: auto; padding: 6px 4px;
+  font-size: clamp(1.2rem, 2vw, 2.4rem); letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--fhm-text) 82%, transparent);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-eintrag > i,
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-marke,
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-eintrag::before { display: none; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-eintrag:focus,
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-eintrag:hover {
+  transform: translateY(-3px); color: #fff;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--fhm-text) 70%, transparent), 0 0 30px var(--fhm-akzent), 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-eintrag:active { transform: translateY(-1px) scale(0.98); }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-linie {
+  display: block; position: relative; height: 3px; margin: 12px auto 0; width: min(100%, 1500px);
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--fhm-akzent) 85%, transparent) 12%, var(--fhm-akzent) 50%, color-mix(in srgb, var(--fhm-akzent) 50%, var(--fhm-text)) 88%, transparent 100%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--fhm-akzent) 50%, transparent);
+  animation: fhm-linie-auf 1.2s 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes fhm-linie-auf { from { transform: scaleX(0); opacity: 0; } to { transform: none; opacity: 1; } }
+#fantasy-hauptmenue .fhm-zeiger {
+  position: absolute; top: 50%; left: var(--fhm-zeiger-x, 50%);
+  width: 46px; height: 22px; transform: translate(-50%, -50%);
+  transition: left 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+#fantasy-hauptmenue .fhm-zeiger::before, #fantasy-hauptmenue .fhm-zeiger::after {
+  content: ""; position: absolute; top: 50%; width: 15px; height: 15px; margin-top: -7.5px;
+  border: 2px solid var(--fhm-akzent); background: color-mix(in srgb, var(--fhm-schatten) 70%, transparent);
+  transform: rotate(45deg); box-shadow: 0 0 10px var(--fhm-akzent);
+}
+#fantasy-hauptmenue .fhm-zeiger::before { left: 5px; }
+#fantasy-hauptmenue .fhm-zeiger::after { right: 5px; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-ebenentitel { padding-left: 0; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-unter { padding-left: 0; align-items: center; margin-top: 12px; min-height: 1.6em; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-heim { align-self: center; font-size: 0.95rem; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-unter .fhm-tipp { text-align: center; }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-in-ebene .fhm-tipp { display: none; }
+
+/* ---------------------------------------------------------------- Foundry-Oberfläche sichtbar */
+#fantasy-hauptmenue.fhm-oberflaeche-sichtbar .fhm-inhalt {
+  inset: 0;
+  padding: calc(var(--fhm-rand-oben, 0px) + clamp(20px, 5vh, 56px)) calc(var(--fhm-rand-rechts, 0px) + clamp(20px, 3vw, 48px)) calc(var(--fhm-rand-unten, 0px) + 14px) calc(var(--fhm-rand-links, 0px) + clamp(20px, 3vw, 48px));
+}
+#fantasy-hauptmenue.fhm-oberflaeche-sichtbar .fhm-fuss { display: none; }
+#fantasy-hauptmenue.fhm-oberflaeche-sichtbar { background: transparent; }
+#fantasy-hauptmenue.fhm-oberflaeche-sichtbar .fhm-unter .fhm-ton { display: none; }
+
 /* ---------------------------------------------------------------- Schmale Fenster */
 @media (max-width: 900px) {
   #fantasy-hauptmenue .fhm-inhalt, #fantasy-hauptmenue.fhm-pos-mitte .fhm-inhalt { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; overflow-y: auto; overflow-x: hidden; }
@@ -318,6 +443,13 @@
   #fantasy-hauptmenue .fhm-fuss { grid-template-columns: 1fr auto; }
   #fantasy-hauptmenue .fhm-info { display: none; }
   #fantasy-hauptmenue .fhm-seitenliste { display: none; }
+  #fantasy-hauptmenue.fhm-pos-leiste .fhm-inhalt { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  #fantasy-hauptmenue.fhm-pos-leiste .fhm-kopf { grid-row: 1; }
+  #fantasy-hauptmenue.fhm-pos-leiste .fhm-menue { grid-row: 2; }
+  #fantasy-hauptmenue.fhm-pos-leiste .fhm-seite { grid-row: 3; }
+  #fantasy-hauptmenue.fhm-pos-leiste .fhm-kopf, #fantasy-hauptmenue.fhm-pos-leiste .fhm-menue, #fantasy-hauptmenue.fhm-pos-leiste .fhm-seite { grid-column: 1 !important; justify-self: stretch; }
+  #fantasy-hauptmenue.fhm-pos-leiste .fhm-menue ul { flex-direction: column; }
+  #fantasy-hauptmenue.fhm-pos-leiste .fhm-linie { display: none; }
 }
 
 /* ================================================================ Einstellungsfenster */
@@ -340,6 +472,8 @@
 .fhm-konfig .fhm-zeilenknoepfe { display: flex; gap: 2px; }
 .fhm-konfig .fhm-zeilenknoepfe button { width: 28px; padding: 0; }
 .fhm-konfig .fhm-ziel.fhm-leer { display: block; }
+.fhm-konfig .fhm-eintraege li.fhm-eingerueckt { padding-left: 28px; position: relative; }
+.fhm-konfig .fhm-eintraege li.fhm-eingerueckt::before { content: "↳"; position: absolute; left: 8px; opacity: 0.6; }
 .fhm-konfig .fhm-konfig-fuss { display: flex; gap: 8px; position: sticky; bottom: 0; padding-top: 8px; }
 .fhm-konfig .fhm-konfig-fuss button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .fhm-konfig .fhm-konfig-fuss .fhm-speichern { flex: 1.3; }

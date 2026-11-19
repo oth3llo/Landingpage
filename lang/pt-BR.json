@@ -1,0 +1,37 @@
+{
+  "HAUPTMENUE": {
+    "Art": {
+      "fortsetzen": "Continuar a aventura",
+      "charakter": "Meu personagem",
+      "untermenue": "Submenu",
+      "journal": "Crônica",
+      "szene": "Ver cena",
+      "makro": "Executar macro",
+      "url": "Abrir link",
+      "einstellungen": "Configurações",
+      "abmelden": "Sair do jogo"
+    },
+    "Gruppe": "O grupo",
+    "Online": "presente",
+    "Offline": "ausente",
+    "Stumm": "Silenciar música",
+    "Fortsetzen": "Continuar",
+    "Menue": "Menu principal",
+    "Ankuendigung": "Aviso",
+    "ZielFehlt": "\"{name}\": o documento vinculado não foi encontrado ou não está visível para você.",
+    "SeiteNurImJournal": "Esta página só pode ser exibida no diário.",
+    "Zurueck": "Voltar",
+    "ZurueckHome": "Voltar (Home)",
+    "ImJournalOeffnen": "Abrir no diário",
+    "NurSL": "Somente o mestre pode mostrar o menu principal a todos.",
+    "Einstellung": {
+      "Gestalten": "Menu principal",
+      "GestaltenKnopf": "Configurar menu principal",
+      "GestaltenHinweis": "Fundo, título, cores, efeitos, música, itens do menu e quem o vê ao entrar.",
+      "Ueberspringen": "Pular o menu principal ao iniciar",
+      "UeberspringenHinweis": "Apenas neste navegador. Shift+M ainda o abre.",
+      "Taste": "Abrir ou fechar o menu principal",
+      "TasteHinweis": "Mostra a tela inicial a qualquer momento."
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "HAUPTMENUE": {
+    "Art": {
+      "fortsetzen": "Continuer l'aventure",
+      "charakter": "Mon personnage",
+      "untermenue": "Sous-menu",
+      "journal": "Chronique",
+      "szene": "Voir la scène",
+      "makro": "Lancer la macro",
+      "url": "Ouvrir le lien",
+      "einstellungen": "Paramètres",
+      "abmelden": "Quitter la partie"
+    },
+    "Gruppe": "Le groupe",
+    "Online": "présent",
+    "Offline": "absent",
+    "Stumm": "Couper la musique",
+    "Fortsetzen": "Continuer",
+    "Menue": "Menu principal",
+    "Ankuendigung": "Annonce",
+    "ZielFehlt": "« {name} » : le document lié est introuvable ou ne vous est pas visible.",
+    "SeiteNurImJournal": "Cette page ne peut être affichée que dans le journal.",
+    "Zurueck": "Retour",
+    "ZurueckHome": "Retour (accueil)",
+    "ImJournalOeffnen": "Ouvrir dans le journal",
+    "NurSL": "Seul le MJ peut montrer le menu principal à tous.",
+    "Einstellung": {
+      "Gestalten": "Menu principal",
+      "GestaltenKnopf": "Configurer le menu principal",
+      "GestaltenHinweis": "Fond, titre, couleurs, effets, musique, entrées du menu et qui le voit à la connexion.",
+      "Ueberspringen": "Passer le menu principal au démarrage",
+      "UeberspringenHinweis": "Uniquement pour ce navigateur. Maj+M l'ouvre toujours.",
+      "Taste": "Ouvrir ou fermer le menu principal",
+      "TasteHinweis": "Affiche l'écran d'accueil à tout moment."
+    }
+  }
+}

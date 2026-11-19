@@ -8,7 +8,8 @@
       "makro": "Makro ausführen",
       "url": "Verweis öffnen",
       "einstellungen": "Einstellungen",
-      "abmelden": "Spiel verlassen"
+      "abmelden": "Spiel verlassen",
+      "untermenue": "Untermenü"
     },
     "Gruppe": "Die Gruppe",
     "Online": "anwesend",
@@ -29,7 +30,11 @@
       "smaragd": "Smaragd (Elfenwald)",
       "frost": "Frost (Nordlande)"
     },
-    "Position": { "links": "Links, Gruppe rechts", "mitte": "Mittig" },
+    "Position": {
+      "links": "Links, Gruppe rechts",
+      "mitte": "Mittig",
+      "leiste": "Leiste unten, Titel seitlich"
+    },
     "Effekt": {
       "glut": "Aufsteigende Glut",
       "staub": "Schwebender Staub",
@@ -38,8 +43,17 @@
       "schnee": "Schneefall",
       "keine": "Keine"
     },
-    "Sichtbar": { "alle": "alle", "spieler": "nur Spieler", "sl": "nur Spielleitung" },
-    "Anzeigen": { "alle": "allen", "spieler": "nur Spielern", "sl": "nur der Spielleitung", "aus": "niemandem (nur per Taste oder Makro)" },
+    "Sichtbar": {
+      "alle": "alle",
+      "spieler": "nur Spieler",
+      "sl": "nur Spielleitung"
+    },
+    "Anzeigen": {
+      "alle": "allen",
+      "spieler": "nur Spielern",
+      "sl": "nur der Spielleitung",
+      "aus": "niemandem (nur per Taste oder Makro)"
+    },
     "Einstellung": {
       "Gestalten": "Hauptmenü",
       "GestaltenKnopf": "Hauptmenü gestalten",
@@ -79,7 +93,7 @@
       "TippsHinweis": "Eine Zeile je Eintrag. Sie wechseln am unteren Rand wie auf einem Ladebildschirm.",
       "GruppeZeigen": "Gruppe anzeigen",
       "Eintraege": "Menüeinträge",
-      "EintraegeHinweis": "Journale, Szenen und Makros per UUID oder einfach aus der Seitenleiste auf das Zielfeld ziehen. Ein Journal öffnet sich lesbar direkt im Menü.",
+      "EintraegeHinweis": "Journale, Szenen und Makros per UUID oder aus der Seitenleiste auf das Zielfeld ziehen. Ein Journal öffnet sich lesbar direkt im Menü. Einträge unter einem „Untermenü“ einrücken, dann erscheinen sie erst nach dessen Auswahl, mit „Zurück (Home)“.",
       "Aktiv": "anzeigen",
       "Name": "Beschriftung",
       "Ziel": "Ziel",
@@ -106,8 +120,38 @@
         "ankuendigung": "Nächste Sitzung: Freitag, 19 Uhr",
         "tipps": "Ein Zwerg vergisst nie eine Schuld.\nRast an einem Feuer, wenn du kannst.",
         "uuid": "JournalEntry.… (hierher ziehen)",
-        "url": "https://…"
-      }
+        "url": "https://…",
+        "obertitel": "z. B. Die Ketten von"
+      },
+      "SchriftHinweis": "Eigene Schriften fügst du in Foundrys Einstellungen unter „Schriften“ hinzu, sie erscheinen dann hier.",
+      "Gewicht": "Schriftstärke",
+      "Obertitel": "Zeile über dem Titel",
+      "TitelStil": "Titelstil",
+      "TitelAusrichtung": "Titel",
+      "Oberflaeche": "Foundry-Oberfläche",
+      "OberflaecheHinweis": "Sichtbar: Werkzeuge, Seitenleiste und Hotbar bleiben bedienbar, Fenster öffnen sich über der Startseite, Esc gehört weiter Foundry.",
+      "Einruecken": "unter das Untermenü darüber einrücken",
+      "Ausruecken": "ausrücken"
+    },
+    "ZurueckHome": "Zurück (Home)",
+    "Gewicht": {
+      "300": "dünn",
+      "400": "normal",
+      "700": "fett"
+    },
+    "TitelStil": {
+      "glanz": "Goldglanz",
+      "leuchten": "Leuchten",
+      "schlicht": "Schlicht"
+    },
+    "Ausrichtung": {
+      "links": "links",
+      "mitte": "Mitte",
+      "rechts": "rechts"
+    },
+    "Oberflaeche": {
+      "verdecken": "verdecken (Vollbild)",
+      "sichtbar": "sichtbar lassen (Startseite in der Spielfläche)"
     }
   }
 }

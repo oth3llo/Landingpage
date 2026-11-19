@@ -10,12 +10,15 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 - Effekte: aufsteigende Glut, schwebender Staub, ziehender Nebel, Glühwürmchen, Schneefall oder keine.
 - Titel als Text mit Goldglanz oder als eigenes Logo, Untertitel, Zierlinie.
 - Fünf Farbthemen (Pergament und Gold, Karmesin, Asche, Smaragd, Frost), Akzentfarbe frei wählbar, Schrift aus Foundrys Schriften.
-- Anordnung links (Gruppe rechts) oder mittig.
-- Menüeinträge frei zusammenstellbar und sortierbar: Fortsetzen, eigener Charakter, Journal, Szene, Makro, Verweis, Einstellungen, Spiel verlassen. Jeder Eintrag für alle, nur Spieler oder nur die Spielleitung. Journale öffnen sich lesbar direkt im Menü (Seitenliste und Text; Geheimnisblöcke sehen nur Besitzer).
+- Anordnung links (Gruppe rechts), mittig oder als **Leiste unten**: waagerechtes Menü über einer Zierlinie, auf der ein Doppel-Diamant unter den gewählten Eintrag gleitet; Titel rechts, links oder mittig.
+- **Foundry-Oberfläche sichtbar lassen** (wahlweise): Die Startseite liegt dann in der Spielfläche unter Werkzeugen, Seitenleiste und Hotbar. Fenster wie Charakterbögen öffnen sich darüber, die Startseite bleibt stehen, Esc gehört weiter Foundry. Die Ränder richten sich nach der tatsächlich belegten Fläche (auch beim Ein- und Ausklappen der Seitenleiste).
+- Titel mit kleiner Zeile darüber und Untertitel; Titelstil Goldglanz, Leuchten (gesperrt, mit wanderndem Lichtfleck) oder schlicht; Schriftstärke dünn, normal oder fett. Eigene Schriften (z. B. eine dünne Groteske) in Foundrys Einstellungen unter „Schriften“ hinzufügen, dann stehen sie hier zur Wahl.
+- Menüeinträge frei zusammenstellbar und sortierbar: Fortsetzen, eigener Charakter, Untermenü, Journal, Szene, Makro, Verweis, Einstellungen, Spiel verlassen. Eingerückte Einträge erscheinen erst nach Wahl ihres Untermenüs, darunter „Zurück (Home)“ (Esc oder Rücktaste führen ebenfalls zurück). Jeder Eintrag für alle, nur Spieler oder nur die Spielleitung. Journale öffnen sich lesbar direkt im Menü (Seitenliste und Text; Geheimnisblöcke sehen nur Besitzer).
 - Seitenleiste: Ankündigung (z. B. nächste Sitzung) und die Gruppe mit Charakterbild und Anwesenheit (aktualisiert sich, wenn jemand kommt oder geht).
 - Fußzeile mit wechselnden Tipps oder Zitaten wie auf einem Ladebildschirm.
 - Musik in Schleife (Playlist-Lautstärke, blendet beim Fortsetzen aus, Stummschalter), Klänge beim Auswählen und Bestätigen (Oberflächen-Lautstärke).
-- Bedienung mit Maus oder Tastatur: Pfeile oder W/S wählen, Enter bestätigt, Esc setzt fort bzw. schließt das Lesefeld. Foundry erhält die Tasten währenddessen nicht.
+- Standardbeschriftungen in Foundrys Sprache: Deutsch, Englisch, Französisch, Spanisch, Portugiesisch (Brasilien), Italienisch. Eigene Beschriftungen ersetzen sie.
+- Bedienung mit Maus oder Tastatur: Pfeile oder W/S wählen (bei der Leiste auch links/rechts), Enter bestätigt, Esc setzt fort bzw. schließt das Lesefeld. Foundry erhält die Tasten währenddessen nicht.
 - „Bewegung reduzieren“ des Betriebssystems schaltet Kamerafahrt, Partikel und Einblendungen ab.
 
 ## Einstellen

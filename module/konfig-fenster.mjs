@@ -1,5 +1,5 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, EFFEKTE, MODUL_ID, POSITIONEN, SICHTBAR, STANDARD, THEMEN, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { ARTEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen } from "./menue.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -28,7 +28,10 @@ export class KonfigFenster extends ApplicationV2 {
 
   async _renderHTML() {
     const k = this.entwurf;
-    const schriften = [...new Set([STANDARD.schrift, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), k.schrift])];
+    // Foundrys Schriften und die in Einstellungen › Schriften selbst hinzugefügten
+    let eigene = {};
+    try { eigene = game.settings.get("core", "fonts") ?? {}; } catch { /* ältere Fassungen */ }
+    const schriften = [...new Set([STANDARD.schrift, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), ...Object.keys(eigene && typeof eigene === "object" ? eigene : {}), k.schrift])];
     const pfad = (name, typ) => el("span", { class: "fhm-pfad" },
       el("input", { type: "text", name, value: k[name], placeholder: t(`Konfig.Platzhalter.${name}`) }),
       el("button", { type: "button", "data-datei": name, "data-typ": typ, title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import")));
@@ -39,12 +42,17 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.Akzent"), el("span", { class: "fhm-farbe" },
           el("input", { type: "text", name: "akzent", value: k.akzent, placeholder: THEMEN[k.thema].akzent, pattern: "#[0-9a-fA-F]{6}" }),
           el("input", { type: "color", "data-farbe": "akzent", value: k.akzent || THEMEN[k.thema].akzent })), t("Konfig.AkzentHinweis")),
-        zeile(t("Konfig.Schrift"), auswahl("schrift", schriften, k.schrift, (w) => w)),
+        zeile(t("Konfig.Schrift"), auswahl("schrift", schriften, k.schrift, (w) => w), t("Konfig.SchriftHinweis")),
+        zeile(t("Konfig.Gewicht"), auswahl("gewicht", GEWICHTE, k.gewicht, (w) => t(`Gewicht.${w}`))),
         zeile(t("Konfig.Hintergrund"), pfad("hintergrund", "imagevideo"), t("Konfig.HintergrundHinweis")),
         zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),
+        zeile(t("Konfig.Obertitel"), el("input", { type: "text", name: "obertitel", value: k.obertitel, placeholder: t("Konfig.Platzhalter.obertitel") })),
         zeile(t("Konfig.TitelText"), el("input", { type: "text", name: "titel", value: k.titel, placeholder: game.world?.title ?? "" })),
         zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
+        zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`))),
         zeile(t("Konfig.Position"), auswahl("position", POSITIONEN, k.position, (w) => t(`Position.${w}`))),
+        k.position === "leiste" ? zeile(t("Konfig.TitelAusrichtung"), auswahl("titelAusrichtung", AUSRICHTUNGEN, k.titelAusrichtung, (w) => t(`Ausrichtung.${w}`))) : null,
+        zeile(t("Konfig.Oberflaeche"), auswahl("oberflaeche", OBERFLAECHE, k.oberflaeche, (w) => t(`Oberflaeche.${w}`)), t("Konfig.OberflaecheHinweis")),
         zeile(t("Konfig.Effekt"), auswahl("effekt", EFFEKTE, k.effekt, (w) => t(`Effekt.${w}`))),
         zeile(t("Konfig.Kamerafahrt"), el("input", { type: "checkbox", name: "kamerafahrt", checked: k.kamerafahrt }), t("Konfig.KamerafahrtHinweis")),
         zeile(t("Konfig.Vignette"), el("input", { type: "range", name: "vignette", min: "0", max: "100", step: "5", value: String(k.vignette) }))),
@@ -61,7 +69,7 @@ export class KonfigFenster extends ApplicationV2 {
 
       el("fieldset", { class: "fhm-eintraege" }, el("legend", { text: t("Konfig.Eintraege") }),
         el("p", { class: "hint", text: t("Konfig.EintraegeHinweis") }),
-        el("ol", {}, k.eintraege.map((e, i) => el("li", { "data-zeile": String(i) },
+        el("ol", {}, k.eintraege.map((e, i) => el("li", { "data-zeile": String(i), class: e.ebene ? "fhm-eingerueckt" : null },
           el("input", { type: "checkbox", name: `e.${i}.aktiv`, checked: e.aktiv, title: t("Konfig.Aktiv"), "aria-label": t("Konfig.Aktiv") }),
           auswahl(`e.${i}.art`, Object.keys(ARTEN), e.art, (w) => t(`Art.${w}`)),
           el("input", { type: "text", name: `e.${i}.name`, value: e.name, placeholder: t(`Art.${e.art}`), "aria-label": t("Konfig.Name") }),
@@ -70,6 +78,7 @@ export class KonfigFenster extends ApplicationV2 {
             : el("span", { class: "fhm-ziel fhm-leer" }),
           auswahl(`e.${i}.sichtbar`, SICHTBAR, e.sichtbar, (w) => t(`Sichtbar.${w}`)),
           el("span", { class: "fhm-zeilenknoepfe" },
+            el("button", { type: "button", "data-zug": "ebene", "data-i": String(i), disabled: !this.#einrueckbar(i), title: t(e.ebene ? "Konfig.Ausruecken" : "Konfig.Einruecken"), "aria-label": t(e.ebene ? "Konfig.Ausruecken" : "Konfig.Einruecken") }, icon(e.ebene ? "fa-solid fa-outdent" : "fa-solid fa-indent")),
             el("button", { type: "button", "data-zug": "hoch", "data-i": String(i), disabled: i === 0, title: t("Konfig.Hoch"), "aria-label": t("Konfig.Hoch") }, icon("fa-solid fa-arrow-up")),
             el("button", { type: "button", "data-zug": "runter", "data-i": String(i), disabled: i === k.eintraege.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
             el("button", { type: "button", "data-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")))))),
@@ -88,6 +97,14 @@ export class KonfigFenster extends ApplicationV2 {
 
   _replaceHTML(inhalt, ziel) { ziel.replaceChildren(inhalt); }
 
+  /** Einrücken geht nur unter einem Untermenü (oder unter einem bereits eingerückten Eintrag). */
+  #einrueckbar(i) {
+    const e = this.entwurf.eintraege;
+    if (e[i].ebene === 1) return true;
+    if (e[i].art === "untermenue" || i === 0) return false;
+    return e[i - 1].art === "untermenue" || e[i - 1].ebene === 1;
+  }
+
   // Das Formularelement bleibt über alle Neuzeichnungen bestehen: Ereignisse nur einmal anbinden.
   _onFirstRender(...args) {
     super._onFirstRender?.(...args);
@@ -99,7 +116,7 @@ export class KonfigFenster extends ApplicationV2 {
       if (ev.target.dataset.farbe) form.elements.akzent.value = ev.target.value;
       if (n === "akzent" && /^#[0-9a-f]{6}$/i.test(ev.target.value)) form.querySelector("[data-farbe]").value = ev.target.value;
       // Art geändert: Zielfeld erscheint oder verschwindet
-      if (/^e\.\d+\.art$/.test(n) || n === "thema") { this.entwurf = this.lesen(); this.render(); }
+      if (/^e\.\d+\.art$/.test(n) || n === "thema" || n === "position") { this.entwurf = this.lesen(); this.render(); }
     });
     // Journal, Szene oder Makro aus der Seitenleiste auf das Zielfeld ziehen
     form.addEventListener("dragover", (ev) => { if (ev.target.closest?.(".fhm-ziel")) ev.preventDefault(); });
@@ -116,7 +133,9 @@ export class KonfigFenster extends ApplicationV2 {
     const f = this.element.elements;
     const wert = (n) => f[n]?.value ?? "";
     const k = {
-      thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"),
+      thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"),
+      obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"),
+      titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
       hintergrund: wert("hintergrund").trim(), logo: wert("logo").trim(), titel: wert("titel").trim(), untertitel: wert("untertitel").trim(),
       position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
       musik: wert("musik").trim(), klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
@@ -124,7 +143,7 @@ export class KonfigFenster extends ApplicationV2 {
       anzeigen: wert("anzeigen"), einmalProSitzung: f.einmalProSitzung.checked,
       eintraege: this.entwurf.eintraege.map((_, i) => ({
         aktiv: f[`e.${i}.aktiv`].checked, art: wert(`e.${i}.art`), name: wert(`e.${i}.name`).trim(),
-        ziel: wert(`e.${i}.ziel`), sichtbar: wert(`e.${i}.sichtbar`),
+        ziel: wert(`e.${i}.ziel`), sichtbar: wert(`e.${i}.sichtbar`), ebene: this.entwurf.eintraege[i].ebene,
       })),
     };
     return vervollstaendigen(k);
@@ -140,8 +159,9 @@ export class KonfigFenster extends ApplicationV2 {
     }
     if (b.dataset.zug) {
       const k = this.lesen(), i = Number(b.dataset.i), e = k.eintraege;
-      if (b.dataset.zug === "neu") e.push({ art: "journal", name: "", ziel: "", sichtbar: "alle", aktiv: true });
+      if (b.dataset.zug === "neu") e.push({ art: "journal", name: "", ziel: "", sichtbar: "alle", aktiv: true, ebene: 0 });
       if (b.dataset.zug === "weg") e.splice(i, 1);
+      if (b.dataset.zug === "ebene") e[i].ebene = e[i].ebene ? 0 : 1;
       if (b.dataset.zug === "hoch" && i > 0) [e[i - 1], e[i]] = [e[i], e[i - 1]];
       if (b.dataset.zug === "runter" && i < e.length - 1) [e[i + 1], e[i]] = [e[i], e[i + 1]];
       this.entwurf = k;

@@ -11,13 +11,18 @@ export const THEMEN = {
 };
 
 export const EFFEKTE = ["glut", "staub", "nebel", "gluehwuermchen", "schnee", "keine"];
-export const POSITIONEN = ["links", "mitte"];
+export const POSITIONEN = ["links", "mitte", "leiste"];
+export const TITELSTILE = ["glanz", "leuchten", "schlicht"];
+export const AUSRICHTUNGEN = ["links", "mitte", "rechts"];
+export const GEWICHTE = ["300", "400", "700"];
+export const OBERFLAECHE = ["verdecken", "sichtbar"];
 export const SICHTBAR = ["alle", "spieler", "sl"];
 
 /** Eintragsarten. ziel: welche Angabe die Art braucht (UUID oder Adresse). */
 export const ARTEN = {
   fortsetzen: { icon: "fa-solid fa-play", ziel: null },
   charakter: { icon: "fa-solid fa-user-shield", ziel: null },
+  untermenue: { icon: "fa-solid fa-folder-open", ziel: null },
   journal: { icon: "fa-solid fa-book-open", ziel: "uuid" },
   szene: { icon: "fa-solid fa-map", ziel: "uuid" },
   makro: { icon: "fa-solid fa-wand-sparkles", ziel: "uuid" },
@@ -31,6 +36,11 @@ export const STANDARD = {
   thema: "gold",
   akzent: "",
   schrift: "Modesto Condensed",
+  gewicht: "400",           // Schriftstärke für Titel und Menü (300 für dünne Schriften)
+  oberflaeche: "verdecken", // verdecken: Vollbild über allem; sichtbar: unter Foundrys Bedienelementen
+  obertitel: "",            // kleine Zeile über dem Titel
+  titelStil: "glanz",
+  titelAusrichtung: "rechts", // nur bei der Leiste
   hintergrund: "",          // leer: Weltbild aus der Einrichtung, sonst eingebaute Berglandschaft
   logo: "",
   titel: "",                // leer: Name der Welt
@@ -65,6 +75,11 @@ export function vervollstaendigen(roh) {
   if (!EFFEKTE.includes(k.effekt)) k.effekt = STANDARD.effekt;
   if (!POSITIONEN.includes(k.position)) k.position = STANDARD.position;
   if (![...SICHTBAR, "aus"].includes(k.anzeigen)) k.anzeigen = STANDARD.anzeigen;
+  if (!TITELSTILE.includes(k.titelStil)) k.titelStil = STANDARD.titelStil;
+  if (!AUSRICHTUNGEN.includes(k.titelAusrichtung)) k.titelAusrichtung = STANDARD.titelAusrichtung;
+  if (!OBERFLAECHE.includes(k.oberflaeche)) k.oberflaeche = STANDARD.oberflaeche;
+  k.gewicht = String(k.gewicht);
+  if (!GEWICHTE.includes(k.gewicht)) k.gewicht = STANDARD.gewicht;
   k.vignette = Math.min(100, Math.max(0, Number(k.vignette) || 0));
   if (!/^#[0-9a-f]{6}$/i.test(k.akzent)) k.akzent = "";
   if (!Array.isArray(k.eintraege)) k.eintraege = kopie(STANDARD.eintraege);
@@ -73,7 +88,15 @@ export function vervollstaendigen(roh) {
     .map((e) => ({
       art: e.art, name: String(e.name ?? ""), ziel: String(e.ziel ?? "").trim(),
       sichtbar: SICHTBAR.includes(e.sichtbar) ? e.sichtbar : "alle", aktiv: e.aktiv !== false,
+      ebene: e.ebene === 1 ? 1 : 0,
     }));
+  // Untereinträge gehören zum nächsten Untermenü darüber; Untermenüs selbst sind nie eingerückt
+  let elter = false;
+  for (const e of k.eintraege) {
+    if (e.art === "untermenue") { e.ebene = 0; elter = true; }
+    else if (e.ebene === 1 && !elter) e.ebene = 0;
+    else if (e.ebene === 0) elter = false;
+  }
   return k;
 }
 
