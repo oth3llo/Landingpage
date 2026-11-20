@@ -1110,10 +1110,13 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 
 /* Pixelschrift für Titel und Menü: Versalien und weite Sperrung machen Pixelglyphen schwer lesbar (Z/2, C/O),
    daher gemischte Schreibung, enge Sperrung, ganze Schriftstärken */
-#fantasy-hauptmenue.fhm-pixelschrift :is(.fhm-titel, .fhm-obertitel, .fhm-untertitel, .fhm-eintrag, .fhm-heim, .fhm-ebenentitel, .fhm-panelkopf h2) {
+#fantasy-hauptmenue.fhm-pixel-titel :is(.fhm-titel, .fhm-panelkopf h2),
+#fantasy-hauptmenue.fhm-pixel-ober .fhm-obertitel,
+#fantasy-hauptmenue.fhm-pixel-unter .fhm-untertitel,
+#fantasy-hauptmenue.fhm-pixel-menue :is(.fhm-eintrag, .fhm-heim, .fhm-ebenentitel) {
   text-transform: none !important; letter-spacing: 0.02em !important; margin-right: 0 !important; font-synthesis: none;
 }
-#fantasy-hauptmenue.fhm-pixelschrift .fhm-titel { line-height: 1.05; }
+#fantasy-hauptmenue.fhm-pixel-titel .fhm-titel { line-height: 1.05; }
 
 /* Grad bzw. Stufe als Zahl im Siegel (keine eigene Zeile). Ist das Siegel der Grafik geprägt, deckt eine glatte
    Wachsfläche die Innenfläche ab; Rand bzw. Goldring der Grafik bleiben sichtbar. */
@@ -1153,6 +1156,8 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 /* Midgard: LP und AP sind in der Grafik zwei getrennte Felder (Lücke 45 px), daher Spaltenabstand statt Trennlinie */
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-karte-fuss > .fhm-werte { column-gap: 5.3%; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-wert + .fhm-wert { box-shadow: none; }
+
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-wert-offen b { color: #e6d3a8; opacity: 0.8; }
 
 /* Schließen-X als Siegel */
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-zu { border-radius: 50%; transform: none; color: #e9c877; background: var(--fhm-nacht); border: 1px solid var(--fhm-blattgold); }
@@ -1264,3 +1269,15 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 .fhm-schriften .fhm-schriftprobe-text { margin: 2px 0; font-size: 1.1rem; }
 .fhm-schriften .fhm-schriften-importiert button { width: 34px; height: 34px; padding: 0; }
 .fhm-konfig .fhm-google-knopf { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; white-space: nowrap; width: auto; }
+
+/* Getrennte Schriften: Zeile über dem Titel, Untertitel, Menü (Vorgabe jeweils wie der Titel) */
+#fantasy-hauptmenue .fhm-obertitel { font-family: var(--fhm-schrift-ober, var(--fhm-schrift)); }
+#fantasy-hauptmenue .fhm-untertitel { font-family: var(--fhm-schrift-unter, var(--fhm-schrift)); }
+#fantasy-hauptmenue :is(.fhm-eintrag, .fhm-heim, .fhm-ebenentitel) { font-family: var(--fhm-schrift-menue, var(--fhm-schrift)); }
+
+/* Einstellungsfenster: Reiter */
+.fhm-konfig .fhm-reiter { display: flex; flex-wrap: wrap; gap: 4px; position: sticky; top: -8px; z-index: 2; padding: 6px 0; background: inherit; border-bottom: 1px solid rgba(127, 127, 127, 0.35); }
+.fhm-konfig .fhm-reiter button { flex: 1 1 auto; width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; white-space: nowrap; }
+.fhm-konfig .fhm-reiter button[aria-selected="true"] { background: var(--color-warm-2, #b5651d); color: #fff; border-color: transparent; }
+.fhm-konfig .fhm-reiterseite { display: flex; flex-direction: column; gap: 12px; }
+.fhm-konfig .fhm-reiterseite[hidden] { display: none; }

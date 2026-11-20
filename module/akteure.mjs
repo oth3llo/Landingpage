@@ -39,7 +39,9 @@ export function steckbrief(a) {
   const zahl = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
   const vorrat = (v) => (v && zahl(v.max) > 0 ? { wert: zahl(v.value ?? v.wert) ?? 0, max: zahl(v.max) } : null);
   const hp = vorrat(s.attributes?.hp);
-  const lp = vorrat(s.lp), ap = vorrat(s.ap);
+  // Midgard: LP/AP auch ohne Höchstwert zeigen (frisch angelegte Abenteurer, Erschaffung läuft noch)
+  const vorratOffen = (v) => (v && typeof v === "object" ? { wert: zahl(v.wert ?? v.value), max: zahl(v.max) > 0 ? zahl(v.max) : null } : null);
+  const lp = vorratOffen(s.lp), ap = vorratOffen(s.ap);
   return {
     stufe: zahl(s.details?.level?.value ?? a.level ?? s.grad ?? s.level),
     abstammung: a.ancestry?.name || art("ancestry") || (typeof s.rasse === "string" ? s.rasse : ""),

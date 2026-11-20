@@ -36,6 +36,7 @@ export function schriften(k) {
   const eigen = (name, rueckfall) => (name ? `"${name.replace(/"/g, "")}", ${rueckfall}` : rueckfall);
   return {
     titel: eigen(k.schrift, p.titel), lese: eigen(k.leseSchrift, p.lese), marke: p.marke,
+    ober: eigen(k.schriftOber || k.schrift, p.titel), unter: eigen(k.schriftUnter || k.schrift, p.titel), menue: eigen(k.schriftMenue || k.schrift, p.titel),
     karteName: eigen(k.kartenSchrift, p.karteName), karteText: eigen(k.kartenSchrift, p.karteText),
   };
 }

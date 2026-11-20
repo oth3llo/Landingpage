@@ -23,7 +23,7 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
   - Schriften: Alegreya und Alegreya SC liegen dem Modul bei (SIL Open Font License, `schriften/OFL-Alegreya.txt`).
   - Gemalte Kartenrahmen je Stil: `grafiken/midgard/karte.webp` und `grafiken/pathfinder/karte.webp` (Porträt hinter dem Fenster, Grad bzw. Stufe als Zahl im Siegel (geprägte Siegel der Grafik werden mit glatter Wachsfläche abgedeckt), Rasse/Typ bzw. Abstammung/Klasse darunter, LP/AP bzw. TP in der roten Platte, Knöpfe auf den blauen Platten). Maße je Grafik in `styles/hauptmenue.css`, siehe `grafiken/midgard/LIESMICH.md`.
   - Pixelschrift Pixelify Sans (SIL OFL, liegt bei): auf den Midgard-Karten, und für Titel und Menü wählbar („Schrift für Titel und Menü“). Mit Pixelschrift entfallen Versalien und weite Sperrung, damit sie lesbar bleibt.
-  - Lesbarkeit der Karten: Kartentexte nie unter 10 px, LP und AP (Midgard) bzw. TP (PF2e) als Wertfelder in der roten Platte, knappe Werte (≤ ¼) rötlich mit „!“, ab fünf Charakteren zwei gleich lange Reihen; Karten mindestens 230 px breit, reicht die Höhe nicht, scrollt der Bereich.
+  - Lesbarkeit der Karten: Kartentexte nie unter 10 px, LP und AP (Midgard) bzw. TP (PF2e) als Wertfelder in der roten Platte, knappe Werte (≤ ¼) rötlich mit „!“, alle Karten in einer Reihe, solange sie mit mindestens 230 px nebeneinander passen, sonst gleichmäßig verteilt (3 + 3 statt 4 + 2); reicht die Höhe nicht, scrollt der Bereich. LP/AP ohne Höchstwert erscheinen als „–“.
   - Belwe: Ist in Foundrys Schriftverwaltung eine Schrift namens „Belwe“ angelegt, nimmt der Midgard-Stil sie für Titel und Leiste. Sie liegt dem Modul nicht bei (kommerzielle Schrift).
 - **Grundidee:** Spieler können jederzeit in die Welt, solange der Server läuft, und von der Startseite aus Journale, Lore, Handouts und Charaktere ansehen. Bögen und Journale öffnen sich als Foundry-Fenster **über** der Startseite; verlassen wird sie nur über „Fortsetzen“ (oder indem man eine Szene betrachtet). Esc bleibt bei Foundry und schließt dort Fenster.
 - **Gruppe:** Im Fenster Charaktere und NSCs per Ziehen aus der Akteur-Seitenleiste festlegen (oder „Spielercharaktere übernehmen“). Ohne Festlegung: die PF2e-Gruppe bzw. die den Spielern zugewiesenen Charaktere, nie Konten ohne Charakter. Sie erscheinen im Gruppenkasten und im Menüeintrag „Die Gruppe“ als Untermenü; ein Klick öffnet den Bogen (ohne Leserecht nur das Bild).
@@ -49,6 +49,8 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 - „Bewegung reduzieren“ des Betriebssystems schaltet Kamerafahrt, Partikel und Einblendungen ab.
 
 ## Einstellen
+
+Das Fenster „Hauptmenü gestalten“ ist in Reiter gegliedert: Start (Vorlage, Stil, Farben, wann es erscheint), Bild & Akte, Titel & Schrift (je eine Schrift für Titel, Zeile darüber, Untertitel, Menü, Karten und Fließtext), Menü & Inhalte, Gruppe & Personen, Ton.
 
 Spieleinstellungen › Moduleinstellungen › Fantasy-Hauptmenü › **Hauptmenü gestalten** (nur Spielleitung). Dort auch:
 

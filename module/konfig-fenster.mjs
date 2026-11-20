@@ -9,6 +9,8 @@ import { SchriftenFenster, importierteNamen } from "./schriftimport.mjs";
 const { ApplicationV2 } = foundry.applications.api;
 const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
 
+const REITER_ICON = { start: "fa-solid fa-flag", bild: "fa-solid fa-image", titel: "fa-solid fa-font", menue: "fa-solid fa-bars", gruppe: "fa-solid fa-users", ton: "fa-solid fa-music" };
+
 const auswahl = (name, werte, aktuell, beschriften) => el("select", { name },
   werte.map((w) => el("option", { value: w, selected: w === aktuell, text: beschriften(w) })));
 
@@ -29,6 +31,7 @@ export class KonfigFenster extends ApplicationV2 {
   };
 
   entwurf = konfigurationLesen();
+  reiter = "start";
 
   async _renderHTML() {
     const k = this.entwurf;
@@ -38,8 +41,9 @@ export class KonfigFenster extends ApplicationV2 {
     // Mitgelieferte Schriften zuerst (Pixelify Sans: gut lesbare Pixelschrift), dann Foundrys und eigene
     const MITGELIEFERT = ["Pixelify Sans", "Alegreya SC", "Alegreya"];
     const google = importierteNamen();
-    const schriften = [...new Set(["", ...MITGELIEFERT, ...google, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), ...Object.keys(eigene && typeof eigene === "object" ? eigene : {}), k.schrift, k.kartenSchrift, k.leseSchrift].filter((w) => w !== undefined))];
+    const schriften = [...new Set(["", ...MITGELIEFERT, ...google, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), ...Object.keys(eigene && typeof eigene === "object" ? eigene : {}), k.schrift, k.schriftOber, k.schriftUnter, k.schriftMenue, k.kartenSchrift, k.leseSchrift].filter((w) => w !== undefined))];
     const schriftName = (w) => (!w ? t("Konfig.SchriftAuto") : w === "Pixelify Sans" ? t("Konfig.SchriftPixel") : MITGELIEFERT.includes(w) ? `${w} (${t("Konfig.SchriftMitgeliefert")})` : google.includes(w) ? `${w} (Google Fonts)` : w);
+    const schriftNameWie = (w) => (!w ? t("Konfig.SchriftWieTitel") : schriftName(w));
     const googleKnopf = () => el("button", { type: "button", "data-knopf": "schriften", class: "fhm-google-knopf", title: t("Schriften.MenueKnopf") }, icon("fa-brands fa-google"), el("span", { text: t("Schriften.Kurz") }));
     const pfad = (name, typ) => el("span", { class: "fhm-pfad" },
       el("input", { type: "text", name, value: k[name], placeholder: t(`Konfig.Platzhalter.${name}`) }),
@@ -48,37 +52,39 @@ export class KonfigFenster extends ApplicationV2 {
     const akteur = (uuid) => { try { return globalThis.fromUuidSync?.(uuid) ?? null; } catch { return null; } };
     const automatisch = k.gruppe.length ? [] : gruppenAkteure(k);
     return el("div", { class: "fhm-konfig-inhalt" },
+      el("nav", { class: "fhm-reiter", role: "tablist" }, ["start", "bild", "titel", "menue", "gruppe", "ton"].map((r) => el("button", {
+        type: "button", role: "tab", "data-reiter-knopf": r, "aria-selected": String(this.reiter === r) }, icon(REITER_ICON[r]), el("span", { text: t(`Konfig.Reiter.${r}`) })))),
+      el("section", { class: "fhm-reiterseite", "data-reiter": "start", hidden: this.reiter !== "start" },
       el("div", { class: "fhm-vorlage" },
         el("label", { text: t("Konfig.Vorlage") }),
         auswahl("vorlage", VORLAGEN, "kino", (w) => t(`Vorlage.${w}`)),
         el("button", { type: "button", "data-knopf": "vorlage" }, icon("fa-solid fa-wand-magic-sparkles"), el("span", { text: t("Konfig.VorlageAnwenden") })),
         el("p", { class: "hint", text: t("Konfig.VorlageHinweis") })),
-      el("fieldset", {}, el("legend", { text: t("Konfig.Darstellung") }),
+      el("fieldset", {}, el("legend", { text: t("Konfig.StilFarben") }),
         zeile(t("Konfig.Stil"), auswahl("stil", STILE, k.stil, (w) => (w === "auto" ? t("StilName.auto", { stil: t(`StilName.${stilVon({ stil: "auto" })}`), system: game.system?.title ?? "–" }) : t(`StilName.${w}`))), t("Konfig.StilHinweis")),
         zeile(t("Konfig.Thema"), auswahl("thema", Object.keys(THEMEN), k.thema, (w) => t(`Thema.${w}`))),
         zeile(t("Konfig.Akzent"), el("span", { class: "fhm-farbe" },
           el("input", { type: "text", name: "akzent", value: k.akzent, placeholder: THEMEN[k.thema].akzent, pattern: "#[0-9a-fA-F]{6}" }),
-          el("input", { type: "color", "data-farbe": "akzent", value: k.akzent || THEMEN[k.thema].akzent })), t("Konfig.AkzentHinweis")),
-        zeile(t("Konfig.Schrift"), el("span", { class: "fhm-farbe" }, auswahl("schrift", schriften, k.schrift, schriftName), googleKnopf()), t("Konfig.SchriftHinweis")),
-        zeile(t("Konfig.Gewicht"), auswahl("gewicht", GEWICHTE, k.gewicht, (w) => t(`Gewicht.${w}`))),
-        zeile(t("Konfig.KartenSchrift"), auswahl("kartenSchrift", schriften, k.kartenSchrift, schriftName)),
-        zeile(t("Konfig.LeseSchrift"), auswahl("leseSchrift", schriften, k.leseSchrift, schriftName), t("Konfig.LeseSchriftHinweis")),
+          el("input", { type: "color", "data-farbe": "akzent", value: k.akzent || THEMEN[k.thema].akzent })), t("Konfig.AkzentHinweis"))),
+      el("fieldset", {}, el("legend", { text: t("Konfig.Anzeige") }),
+        zeile(t("Konfig.Anzeigen"), auswahl("anzeigen", [...SICHTBAR, "aus"], k.anzeigen, (w) => t(`Anzeigen.${w}`))),
+        zeile(t("Konfig.PauseZeigen"), auswahl("pauseZeigen", ["spieler", "alle", "aus"], k.pauseZeigen, (w) => t(`Pause.${w}`)), t("Konfig.PauseZeigenHinweis")),
+        zeile(t("Konfig.PauseSchliessen"), el("input", { type: "checkbox", name: "pauseSchliessen", checked: k.pauseSchliessen })),
+        zeile(t("Konfig.EinmalProSitzung"), el("input", { type: "checkbox", name: "einmalProSitzung", checked: k.einmalProSitzung }), t("Konfig.EinmalHinweis")),
+        zeile(t("Konfig.Ausgenommen"), el("span", { class: "fhm-nutzerliste" }, game.users.filter((u) => !u.isGM).map((u) => el("label", {},
+          el("input", { type: "checkbox", name: "ausgenommen", value: u.id, checked: k.ausgenommen.includes(u.id) }), el("span", { text: u.name })))), t("Konfig.AusgenommenHinweis")))),
+      el("section", { class: "fhm-reiterseite", "data-reiter": "bild", hidden: this.reiter !== "bild" },
+      el("fieldset", {}, el("legend", { text: t("Konfig.HintergrundEffekte") }),
         zeile(t("Konfig.Hintergrund"), pfad("hintergrund", "imagevideo"), t("Konfig.HintergrundHinweis")),
-        zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),
-        zeile(t("Konfig.Obertitel"), el("input", { type: "text", name: "obertitel", value: k.obertitel, placeholder: t("Konfig.Platzhalter.obertitel") })),
-        zeile(t("Konfig.TitelText"), el("input", { type: "text", name: "titel", value: k.titel, placeholder: game.world?.title ?? "" })),
-        zeile(t("Konfig.TitelAusAkt"), el("input", { type: "checkbox", name: "titelAusAkt", checked: k.titelAusAkt }), t("Konfig.TitelAusAktHinweis")),
-        zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
-        zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`))),
+        zeile(t("Konfig.Effekt"), auswahl("effekt", EFFEKTE, k.effekt, (w) => t(`Effekt.${w}`))),
+        zeile(t("Konfig.Kamerafahrt"), el("input", { type: "checkbox", name: "kamerafahrt", checked: k.kamerafahrt }), t("Konfig.KamerafahrtHinweis")),
+        zeile(t("Konfig.Vignette"), el("input", { type: "range", name: "vignette", min: "0", max: "100", step: "5", value: String(k.vignette) }))),
+      el("fieldset", {}, el("legend", { text: t("Konfig.Anordnung") }),
         zeile(t("Konfig.Position"), auswahl("position", POSITIONEN, k.position, (w) => t(`Position.${w}`))),
         k.position === "leiste" ? zeile(t("Konfig.TitelAusrichtung"), el("span", { class: "fhm-farbe" },
           auswahl("titelAusrichtung", AUSRICHTUNGEN, k.titelAusrichtung, (w) => t(`Ausrichtung.${w}`)),
           auswahl("titelHoehe", HOEHEN, k.titelHoehe, (w) => t(`Hoehe.${w}`))), t("Konfig.TitelAusrichtungHinweis")) : null,
-        zeile(t("Konfig.Oberflaeche"), auswahl("oberflaeche", OBERFLAECHE, k.oberflaeche, (w) => t(`Oberflaeche.${w}`)), t("Konfig.OberflaecheHinweis")),
-        zeile(t("Konfig.Effekt"), auswahl("effekt", EFFEKTE, k.effekt, (w) => t(`Effekt.${w}`))),
-        zeile(t("Konfig.Kamerafahrt"), el("input", { type: "checkbox", name: "kamerafahrt", checked: k.kamerafahrt }), t("Konfig.KamerafahrtHinweis")),
-        zeile(t("Konfig.Vignette"), el("input", { type: "range", name: "vignette", min: "0", max: "100", step: "5", value: String(k.vignette) }))),
-
+        zeile(t("Konfig.Oberflaeche"), auswahl("oberflaeche", OBERFLAECHE, k.oberflaeche, (w) => t(`Oberflaeche.${w}`)), t("Konfig.OberflaecheHinweis"))),
       el("fieldset", { class: "fhm-akte" }, el("legend", { text: t("Konfig.Akte") }),
         el("p", { class: "hint", text: t("Konfig.AkteHinweis") }),
         el("label", { class: "fhm-kein-akt" }, el("input", { type: "radio", name: "aktuellerAkt", value: "-1", checked: k.aktuellerAkt === -1 }), el("span", { text: t("Konfig.KeinAkt") })),
@@ -94,59 +100,24 @@ export class KonfigFenster extends ApplicationV2 {
             el("button", { type: "button", "data-akt-zug": "hoch", "data-i": String(i), disabled: i === 0, title: t("Konfig.Hoch"), "aria-label": t("Konfig.Hoch") }, icon("fa-solid fa-arrow-up")),
             el("button", { type: "button", "data-akt-zug": "runter", "data-i": String(i), disabled: i === k.akte.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
             el("button", { type: "button", "data-akt-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")))))),
-        el("button", { type: "button", "data-akt-zug": "neu" }, icon("fa-solid fa-plus"), el("span", { text: t("Konfig.AktNeu") }))),
-
-      el("fieldset", {}, el("legend", { text: t("Konfig.Ton") }),
-        zeile(t("Konfig.Musik"), pfad("musik", "audio"), t("Konfig.MusikHinweis")),
-        zeile(t("Konfig.KlangHover"), pfad("klangHover", "audio")),
-        zeile(t("Konfig.KlangKlick"), pfad("klangKlick", "audio"))),
-
-      el("fieldset", {}, el("legend", { text: t("Konfig.Inhalte") }),
-        zeile(t("Konfig.Ankuendigung"), el("textarea", { name: "ankuendigung", rows: "2", placeholder: t("Konfig.Platzhalter.ankuendigung") }, k.ankuendigung)),
-        zeile(t("Konfig.Tipps"), el("textarea", { name: "tipps", rows: "4", placeholder: t("Konfig.Platzhalter.tipps") }, k.tipps), t("Konfig.TippsHinweis")),
-        zeile(t("Konfig.JournalAnzeige"), auswahl("journalAnzeige", ["fenster", "menue"], k.journalAnzeige, (w) => t(`JournalAnzeige.${w}`)), t("Konfig.JournalAnzeigeHinweis"))),
-
-      el("fieldset", { class: "fhm-gruppenfeld" }, el("legend", { text: t("Konfig.GruppeTitel") }),
-        el("p", { class: "hint", text: t("Konfig.GruppeHinweis") }),
-        zeile(t("Konfig.GruppeZeigen"), el("input", { type: "checkbox", name: "gruppeZeigen", checked: k.gruppeZeigen })),
-        k.gruppe.length
-          ? el("ol", { class: "fhm-gruppenliste" }, k.gruppe.map((uuid, i) => {
-            const a = akteur(uuid);
-            return el("li", { "data-mitglied": String(i) },
-              el("img", { src: a?.img || "icons/svg/mystery-man.svg", alt: "" }),
-              el("span", { text: a?.name ?? `${uuid} (${t("Konfig.GruppeFehlt")})` }),
-              el("span", { class: "fhm-zeilenknoepfe" },
-                el("button", { type: "button", "data-gruppe-zug": "hoch", "data-i": String(i), disabled: i === 0, title: t("Konfig.Hoch"), "aria-label": t("Konfig.Hoch") }, icon("fa-solid fa-arrow-up")),
-                el("button", { type: "button", "data-gruppe-zug": "runter", "data-i": String(i), disabled: i === k.gruppe.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
-                el("button", { type: "button", "data-gruppe-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash"))));
-          }))
-          : el("p", { class: "hint", text: t("Konfig.GruppeLeer", { namen: automatisch.map((a) => a.name).join(", ") || "–" }) }),
-        el("div", { class: "fhm-ablage", "data-ablage": "gruppe", text: t("Konfig.GruppeAblegen") }),
-        el("div", { class: "fhm-knopfreihe" },
-          el("button", { type: "button", "data-gruppe-zug": "uebernehmen" }, icon("fa-solid fa-user-plus"), el("span", { text: t("Konfig.GruppeUebernehmen") })),
-          el("button", { type: "button", "data-knopf": "rechte" }, icon("fa-solid fa-user-lock"), el("span", { text: t("Konfig.GruppeRechte") }))),
-        el("p", { class: "hint", text: t("Konfig.GruppeRechteHinweis") })),
-
-      el("fieldset", { class: "fhm-personenfeld" }, el("legend", { text: t("Konfig.Personen") }),
-        el("p", { class: "hint", text: t("Konfig.PersonenHinweis") }),
-        zeile(t("Konfig.PersonenKategorien"), el("textarea", { name: "personenKategorien", rows: "3", placeholder: t("Bereich.KategorienStandard").split("|").join("\n") }, k.personenKategorien)),
-        k.personen.length ? el("ol", { class: "fhm-gruppenliste fhm-personenliste" }, k.personen.map((p, i) => {
-          const a = akteurHolen(p.uuid);
-          const kats = kategorien(k);
-          return el("li", { "data-person": String(i) },
-            el("img", { src: a?.img || "icons/svg/mystery-man.svg", alt: "" }),
-            el("span", { text: a?.name ?? `${p.uuid} (${t("Konfig.GruppeFehlt")})` }),
-            auswahl(`p.${i}.kategorie`, kats.map((_, n) => String(n)), String(Math.min(p.kategorie, kats.length - 1)), (n) => kats[Number(n)]),
-            auswahl(`p.${i}.status`, STATUS, p.status, (w) => t(`Bereich.Status.${w}`)),
-            auswahl(`p.${i}.beziehung`, BEZIEHUNGEN, p.beziehung, (w) => t(`Bereich.Beziehung.${w}`)),
-            el("label", { class: "fhm-sichtbar-schalter", title: t("Konfig.PersonSichtbar") }, el("input", { type: "checkbox", name: `p.${i}.sichtbar`, checked: p.sichtbar }), icon("fa-solid fa-eye")),
-            el("button", { type: "button", "data-person-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")));
-        })) : null,
-        el("div", { class: "fhm-ablage", "data-ablage": "personen", text: t("Konfig.PersonenAblegen") }),
-        zeile(t("Konfig.NotizJournal"), el("span", { class: "fhm-pfad" },
-          el("input", { type: "text", name: "notizJournal", value: k.notizJournal, class: "fhm-ziel", placeholder: t("Konfig.Platzhalter.uuid") }),
-          el("button", { type: "button", "data-knopf": "notizjournal", title: t("Konfig.NotizJournalAnlegen") }, icon("fa-solid fa-book-medical"), el("span", { text: t("Konfig.NotizJournalAnlegen") }))), t("Konfig.NotizJournalHinweis"))),
-
+        el("button", { type: "button", "data-akt-zug": "neu" }, icon("fa-solid fa-plus"), el("span", { text: t("Konfig.AktNeu") })))),
+      el("section", { class: "fhm-reiterseite", "data-reiter": "titel", hidden: this.reiter !== "titel" },
+      el("fieldset", {}, el("legend", { text: t("Konfig.Texte") }),
+        zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),
+        zeile(t("Konfig.Obertitel"), el("input", { type: "text", name: "obertitel", value: k.obertitel, placeholder: t("Konfig.Platzhalter.obertitel") })),
+        zeile(t("Konfig.TitelText"), el("input", { type: "text", name: "titel", value: k.titel, placeholder: game.world?.title ?? "" })),
+        zeile(t("Konfig.TitelAusAkt"), el("input", { type: "checkbox", name: "titelAusAkt", checked: k.titelAusAkt }), t("Konfig.TitelAusAktHinweis")),
+        zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
+        zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`)))),
+      el("fieldset", {}, el("legend", { text: t("Konfig.Schriften") }),
+        zeile(t("Konfig.SchriftTitel"), el("span", { class: "fhm-farbe" }, auswahl("schrift", schriften, k.schrift, schriftName), googleKnopf()), t("Konfig.SchriftHinweis")),
+        zeile(t("Konfig.SchriftOber"), auswahl("schriftOber", schriften, k.schriftOber, schriftNameWie)),
+        zeile(t("Konfig.SchriftUnter"), auswahl("schriftUnter", schriften, k.schriftUnter, schriftNameWie)),
+        zeile(t("Konfig.SchriftMenue"), auswahl("schriftMenue", schriften, k.schriftMenue, schriftNameWie)),
+        zeile(t("Konfig.KartenSchrift"), auswahl("kartenSchrift", schriften, k.kartenSchrift, schriftName)),
+        zeile(t("Konfig.LeseSchrift"), auswahl("leseSchrift", schriften, k.leseSchrift, schriftName), t("Konfig.LeseSchriftHinweis")),
+        zeile(t("Konfig.Gewicht"), auswahl("gewicht", GEWICHTE, k.gewicht, (w) => t(`Gewicht.${w}`))))),
+      el("section", { class: "fhm-reiterseite", "data-reiter": "menue", hidden: this.reiter !== "menue" },
       el("fieldset", { class: "fhm-eintraege" }, el("legend", { text: t("Konfig.Eintraege") }),
         el("p", { class: "hint", text: t("Konfig.EintraegeHinweis") }),
         el("ol", {}, k.eintraege.map((e, i) => el("li", { "data-zeile": String(i), class: e.ebene ? "fhm-eingerueckt" : null },
@@ -167,15 +138,55 @@ export class KonfigFenster extends ApplicationV2 {
             el("button", { type: "button", "data-zug": "runter", "data-i": String(i), disabled: i === k.eintraege.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
             el("button", { type: "button", "data-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")))))),
         el("button", { type: "button", "data-zug": "neu" }, icon("fa-solid fa-plus"), el("span", { text: t("Konfig.Neu") }))),
-
-      el("fieldset", {}, el("legend", { text: t("Konfig.Anzeige") }),
-        zeile(t("Konfig.Anzeigen"), auswahl("anzeigen", [...SICHTBAR, "aus"], k.anzeigen, (w) => t(`Anzeigen.${w}`))),
-        zeile(t("Konfig.PauseZeigen"), auswahl("pauseZeigen", ["spieler", "alle", "aus"], k.pauseZeigen, (w) => t(`Pause.${w}`)), t("Konfig.PauseZeigenHinweis")),
-        zeile(t("Konfig.PauseSchliessen"), el("input", { type: "checkbox", name: "pauseSchliessen", checked: k.pauseSchliessen })),
-        zeile(t("Konfig.EinmalProSitzung"), el("input", { type: "checkbox", name: "einmalProSitzung", checked: k.einmalProSitzung }), t("Konfig.EinmalHinweis")),
-        zeile(t("Konfig.Ausgenommen"), el("span", { class: "fhm-nutzerliste" }, game.users.filter((u) => !u.isGM).map((u) => el("label", {},
-          el("input", { type: "checkbox", name: "ausgenommen", value: u.id, checked: k.ausgenommen.includes(u.id) }), el("span", { text: u.name })))), t("Konfig.AusgenommenHinweis"))),
-
+      el("fieldset", {}, el("legend", { text: t("Konfig.Inhalte") }),
+        zeile(t("Konfig.Ankuendigung"), el("textarea", { name: "ankuendigung", rows: "2", placeholder: t("Konfig.Platzhalter.ankuendigung") }, k.ankuendigung)),
+        zeile(t("Konfig.Tipps"), el("textarea", { name: "tipps", rows: "4", placeholder: t("Konfig.Platzhalter.tipps") }, k.tipps), t("Konfig.TippsHinweis")),
+        zeile(t("Konfig.JournalAnzeige"), auswahl("journalAnzeige", ["fenster", "menue"], k.journalAnzeige, (w) => t(`JournalAnzeige.${w}`)), t("Konfig.JournalAnzeigeHinweis")))),
+      el("section", { class: "fhm-reiterseite", "data-reiter": "gruppe", hidden: this.reiter !== "gruppe" },
+      el("fieldset", { class: "fhm-gruppenfeld" }, el("legend", { text: t("Konfig.GruppeTitel") }),
+        el("p", { class: "hint", text: t("Konfig.GruppeHinweis") }),
+        zeile(t("Konfig.GruppeZeigen"), el("input", { type: "checkbox", name: "gruppeZeigen", checked: k.gruppeZeigen })),
+        k.gruppe.length
+          ? el("ol", { class: "fhm-gruppenliste" }, k.gruppe.map((uuid, i) => {
+            const a = akteur(uuid);
+            return el("li", { "data-mitglied": String(i) },
+              el("img", { src: a?.img || "icons/svg/mystery-man.svg", alt: "" }),
+              el("span", { text: a?.name ?? `${uuid} (${t("Konfig.GruppeFehlt")})` }),
+              el("span", { class: "fhm-zeilenknoepfe" },
+                el("button", { type: "button", "data-gruppe-zug": "hoch", "data-i": String(i), disabled: i === 0, title: t("Konfig.Hoch"), "aria-label": t("Konfig.Hoch") }, icon("fa-solid fa-arrow-up")),
+                el("button", { type: "button", "data-gruppe-zug": "runter", "data-i": String(i), disabled: i === k.gruppe.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
+                el("button", { type: "button", "data-gruppe-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash"))));
+          }))
+          : el("p", { class: "hint", text: t("Konfig.GruppeLeer", { namen: automatisch.map((a) => a.name).join(", ") || "–" }) }),
+        el("div", { class: "fhm-ablage", "data-ablage": "gruppe", text: t("Konfig.GruppeAblegen") }),
+        el("div", { class: "fhm-knopfreihe" },
+          el("button", { type: "button", "data-gruppe-zug": "uebernehmen" }, icon("fa-solid fa-user-plus"), el("span", { text: t("Konfig.GruppeUebernehmen") })),
+          el("button", { type: "button", "data-knopf": "rechte" }, icon("fa-solid fa-user-lock"), el("span", { text: t("Konfig.GruppeRechte") }))),
+        el("p", { class: "hint", text: t("Konfig.GruppeRechteHinweis") })),
+      el("fieldset", { class: "fhm-personenfeld" }, el("legend", { text: t("Konfig.Personen") }),
+        el("p", { class: "hint", text: t("Konfig.PersonenHinweis") }),
+        zeile(t("Konfig.PersonenKategorien"), el("textarea", { name: "personenKategorien", rows: "3", placeholder: t("Bereich.KategorienStandard").split("|").join("\n") }, k.personenKategorien)),
+        k.personen.length ? el("ol", { class: "fhm-gruppenliste fhm-personenliste" }, k.personen.map((p, i) => {
+          const a = akteurHolen(p.uuid);
+          const kats = kategorien(k);
+          return el("li", { "data-person": String(i) },
+            el("img", { src: a?.img || "icons/svg/mystery-man.svg", alt: "" }),
+            el("span", { text: a?.name ?? `${p.uuid} (${t("Konfig.GruppeFehlt")})` }),
+            auswahl(`p.${i}.kategorie`, kats.map((_, n) => String(n)), String(Math.min(p.kategorie, kats.length - 1)), (n) => kats[Number(n)]),
+            auswahl(`p.${i}.status`, STATUS, p.status, (w) => t(`Bereich.Status.${w}`)),
+            auswahl(`p.${i}.beziehung`, BEZIEHUNGEN, p.beziehung, (w) => t(`Bereich.Beziehung.${w}`)),
+            el("label", { class: "fhm-sichtbar-schalter", title: t("Konfig.PersonSichtbar") }, el("input", { type: "checkbox", name: `p.${i}.sichtbar`, checked: p.sichtbar }), icon("fa-solid fa-eye")),
+            el("button", { type: "button", "data-person-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")));
+        })) : null,
+        el("div", { class: "fhm-ablage", "data-ablage": "personen", text: t("Konfig.PersonenAblegen") }),
+        zeile(t("Konfig.NotizJournal"), el("span", { class: "fhm-pfad" },
+          el("input", { type: "text", name: "notizJournal", value: k.notizJournal, class: "fhm-ziel", placeholder: t("Konfig.Platzhalter.uuid") }),
+          el("button", { type: "button", "data-knopf": "notizjournal", title: t("Konfig.NotizJournalAnlegen") }, icon("fa-solid fa-book-medical"), el("span", { text: t("Konfig.NotizJournalAnlegen") }))), t("Konfig.NotizJournalHinweis")))),
+      el("section", { class: "fhm-reiterseite", "data-reiter": "ton", hidden: this.reiter !== "ton" },
+      el("fieldset", {}, el("legend", { text: t("Konfig.Ton") }),
+        zeile(t("Konfig.Musik"), pfad("musik", "audio"), t("Konfig.MusikHinweis")),
+        zeile(t("Konfig.KlangHover"), pfad("klangHover", "audio")),
+        zeile(t("Konfig.KlangKlick"), pfad("klangKlick", "audio")))),
       el("footer", { class: "form-footer fhm-konfig-fuss" },
         el("button", { type: "button", "data-knopf": "zuruecksetzen" }, icon("fa-solid fa-rotate-left"), el("span", { text: t("Konfig.Zuruecksetzen") })),
         el("button", { type: "button", "data-knopf": "vorschau" }, icon("fa-solid fa-eye"), el("span", { text: t("Konfig.Vorschau") })),
@@ -242,6 +253,7 @@ export class KonfigFenster extends ApplicationV2 {
     const wert = (n) => f[n]?.value ?? "";
     const k = {
       stil: wert("stil"), thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"), kartenSchrift: wert("kartenSchrift"), leseSchrift: wert("leseSchrift"),
+      schriftOber: wert("schriftOber"), schriftUnter: wert("schriftUnter"), schriftMenue: wert("schriftMenue"),
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"), titelAusAkt: f.titelAusAkt.checked,
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
       titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,
@@ -270,6 +282,13 @@ export class KonfigFenster extends ApplicationV2 {
   async #klick(ev) {
     const b = ev.target.closest("button");
     if (!b) return;
+    if (b.dataset.reiterKnopf) {
+      // Reiter wechseln ohne Neuzeichnen: alle Felder bleiben im Formular, Eingaben gehen nicht verloren
+      this.reiter = b.dataset.reiterKnopf;
+      for (const k of this.element.querySelectorAll("[data-reiter-knopf]")) k.setAttribute("aria-selected", String(k === b));
+      for (const sec of this.element.querySelectorAll(".fhm-reiterseite")) sec.hidden = sec.dataset.reiter !== this.reiter;
+      return;
+    }
     if (b.dataset.datei) {
       const feld = this.element.elements[b.dataset.datei];
       const FP = foundry.applications.apps?.FilePicker?.implementation ?? globalThis.FilePicker;

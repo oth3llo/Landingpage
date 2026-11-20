@@ -52,6 +52,9 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
 }
 
 // ------------------------------------------------------------ Browser
+// Im Einstellungsfenster alle Reiter zugleich zeigen (für Tests, die Felder aus mehreren Reitern bedienen)
+const alleReiter = (page) => page.addStyleTag({ content: "#fantasy-hauptmenue-konfig .fhm-reiterseite[hidden] { display: flex !important; }" });
+
 // Lage eines Kartentexts in Prozent der Karte und ob der Text ganz in seiner Fläche liegt
 const kartenLage = (page, sel) => page.$eval(".fhm-karte", (karte, sel) => {
   const k = karte.getBoundingClientRect(), e = karte.querySelector(sel), r = e.getBoundingClientRect();
@@ -457,7 +460,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(await fest.$eval("#fantasy-hauptmenue", (w) => w.classList.contains("fhm-stil-midgard") && w.style.getPropertyValue("--fhm-schrift").startsWith('"Signika"')), "Stil fest einstellbar, eigene Schrift geht vor");
   await fest.close();
   const pixel = await seite({ vorher: `game.system = { id: "pf2e" }; await game.settings.set("fantasy-hauptmenue", "konfiguration", { schrift: "Pixelify Sans", position: "leiste", titelStil: "leuchten", titel: "Kult der Asche" });` });
-  const px = await pixel.$eval("#fantasy-hauptmenue", (w) => { const t = w.querySelector(".fhm-titel"), e = w.querySelector(".fhm-eintrag"); return { klasse: w.classList.contains("fhm-pixelschrift"), schrift: getComputedStyle(t).fontFamily, gross: [getComputedStyle(t).textTransform, getComputedStyle(e).textTransform], sperr: parseFloat(getComputedStyle(t).letterSpacing) / parseFloat(getComputedStyle(t).fontSize) }; });
+  const px = await pixel.$eval("#fantasy-hauptmenue", (w) => { const t = w.querySelector(".fhm-titel"), e = w.querySelector(".fhm-eintrag"); return { klasse: w.classList.contains("fhm-pixel-titel") && w.classList.contains("fhm-pixel-menue"), schrift: getComputedStyle(t).fontFamily, gross: [getComputedStyle(t).textTransform, getComputedStyle(e).textTransform], sperr: parseFloat(getComputedStyle(t).letterSpacing) / parseFloat(getComputedStyle(t).fontSize) }; });
   pruefe(px.klasse && px.schrift.startsWith('"Pixelify Sans"') && px.gross.join() === "none,none" && px.sperr <= 0.03, "Pixelschrift für Titel und Menü: ohne Versalien, enge Sperrung");
   await pixel.close();
 }
@@ -481,6 +484,30 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(await page.$$eval(".fhm-wert.fhm-knapp", (l) => l.length) === 6, "AP von 5/20 als knapp markiert (Farbe und Zeichen)");
   pruefe(kleinste >= 10, `kein Kartentext unter 10 px (${kleinste.toFixed(1)} px)`);
   if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-sechs-karten.png") });
+  await page.close();
+}
+
+// --- Fünf Charaktere bei normaler Fenstergröße in einer Reihe; LP/AP ohne Höchstwert
+{
+  const vorher = `
+    game.system = { id: "midgard5-cmt", title: "Midgard 5" };
+    const m = (i, lpmax) => ({ id: "f" + i, uuid: "Actor.f" + i, documentName: "Actor", name: "Held " + i, img: "icons/svg/mystery-man.svg", ownership: { a: 3 },
+      testUserPermission: () => true, sheet: { render() {} }, items: { find: () => null }, system: { grad: 1, rasse: "Mensch", typName: "", lp: { wert: 0, max: lpmax }, ap: { wert: 0, max: 0 } } });
+    const liste = Object.fromEntries([1, 2, 3, 4, 5].map((i) => ["Actor.f" + i, m(i, i === 1 ? 14 : 0)]));
+    const altS = window.fromUuidSync; window.fromUuidSync = (u) => liste[u] ?? altS(u);
+    await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", gruppe: Object.keys(liste), eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }] });`;
+  const page = await seite({ vorher, breite: 1920, hoehe: 1080 });
+  await page.click('.fhm-eintrag[data-art="gruppe"]');
+  await page.waitForSelector(".fhm-karte");
+  await page.waitForTimeout(1200);
+  const tops = await page.$$eval(".fhm-karte", (l) => new Set(l.map((k) => k.offsetTop)).size);
+  pruefe(tops === 1, "fünf Charaktere auf 1920 × 1080 in einer Reihe");
+  const werte = await page.$$eval(".fhm-karte:nth-child(2) .fhm-wert", (l) => l.map((f) => f.textContent).join(" | "));
+  pruefe(werte === "LP– | AP–", `ohne Höchstwert steht „–“ in den LP/AP-Feldern statt nichts (${werte})`);
+  pruefe(await page.$eval(".fhm-karte:nth-child(1) .fhm-wert-lp", (f) => f.textContent === "LP0/14" && f.classList.contains("fhm-knapp")), "mit Höchstwert: Wert und Markierung");
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.waitForTimeout(400);
+  pruefe(await page.$$eval(".fhm-karte", (l) => new Set(l.map((k) => k.offsetTop)).size) === 2, "schmaleres Fenster: Karten verteilen sich auf zwei Reihen");
   await page.close();
 }
 
@@ -588,6 +615,20 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 
   await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
   await page.waitForSelector("#fantasy-hauptmenue-konfig .fhm-konfig-inhalt");
+  await alleReiter(page);
+  pruefe(await page.$$eval("#fantasy-hauptmenue-konfig [data-reiter-knopf]", (l) => l.map((b) => b.dataset.reiterKnopf).join()) === "start,bild,titel,menue,gruppe,ton", "Einstellungen in sechs Reitern");
+  await page.addStyleTag({ content: "#fantasy-hauptmenue-konfig .fhm-reiterseite[hidden] { display: none !important; }" });
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="schriftMenue"]', (e) => e.offsetParent === null), "Felder anderer Reiter sind verborgen");
+  await page.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="titel"]');
+  const sichtbar = await page.$eval('#fantasy-hauptmenue-konfig select[name="schriftMenue"]', (e) => e.offsetParent !== null);
+  await page.fill('#fantasy-hauptmenue-konfig input[name="untertitel"]', "Reitertest");
+  await page.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="start"]');
+  const weg = await page.$eval('#fantasy-hauptmenue-konfig input[name="untertitel"]', (e) => e.offsetParent === null);
+  await page.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="titel"]');
+  pruefe(sichtbar && weg && (await page.$eval('#fantasy-hauptmenue-konfig input[name="untertitel"]', (e) => e.value)) === "Reitertest", "Reiterwechsel zeigt die Felder, Eingaben bleiben erhalten");
+  pruefe(await page.$$eval('#fantasy-hauptmenue-konfig select[name="schriftOber"] option, #fantasy-hauptmenue-konfig select[name="schriftUnter"] option', (l) => l.some((o) => o.value === "" && o.textContent === "wie der Titel")), "Überschrift, Untertitel, Menü: Vorgabe „wie der Titel“");
+  await page.fill('#fantasy-hauptmenue-konfig input[name="untertitel"]', "");
+  await page.addStyleTag({ content: "#fantasy-hauptmenue-konfig .fhm-reiterseite[hidden] { display: flex !important; }" });
   pruefe(await page.$eval("#fantasy-hauptmenue-konfig", (f) => f.tagName === "FORM" && f.querySelectorAll(".fhm-eintraege li").length === 5), "Fenster mit fünf Vorgabe-Einträgen");
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="anzeigen"]', (s) => s.value) === "spieler", "gespeicherter Wert vorbelegt");
   await page.click('#fantasy-hauptmenue-konfig [data-zug="neu"]');
@@ -693,6 +734,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   if (FOTOS) {
     await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
     await page.waitForSelector("#fantasy-hauptmenue-konfig .fhm-konfig-inhalt");
+  await alleReiter(page);
   }
   await page.close();
 }
@@ -736,7 +778,8 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 
   // Auswahl im Gestaltungsfenster, Wirkung auf die Startseite
   await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
-  await page.waitForSelector('#fantasy-hauptmenue-konfig select[name="leseSchrift"]');
+  await page.waitForSelector('#fantasy-hauptmenue-konfig select[name="leseSchrift"]', { state: "attached" });
+  await alleReiter(page);
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="kartenSchrift"]', (s) => [...s.options].some((o) => o.value === "Cinzel" && o.textContent.includes("Google Fonts"))), "importierte Schriften in den Auswahlen (Titel, Karten, Fließtext)");
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="leseSchrift"]', "Cinzel");
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="kartenSchrift"]', "MedievalSharp");

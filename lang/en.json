@@ -190,7 +190,25 @@
       "SchriftMitgeliefert": "bundled",
       "KartenSchrift": "Font for cards",
       "LeseSchrift": "Font for body text",
-      "LeseSchriftHinweis": "Reader, notes, announcement and tips."
+      "LeseSchriftHinweis": "Reader, notes, announcement and tips.",
+      "SchriftTitel": "Font for the title",
+      "SchriftOber": "Font for the line above the title",
+      "SchriftUnter": "Font for the subtitle",
+      "SchriftMenue": "Font for the menu",
+      "SchriftWieTitel": "same as title",
+      "StilFarben": "Style and colours",
+      "HintergrundEffekte": "Background and effects",
+      "Anordnung": "Layout",
+      "Texte": "Title texts",
+      "Schriften": "Fonts",
+      "Reiter": {
+        "start": "Start",
+        "bild": "Image & acts",
+        "titel": "Title & fonts",
+        "menue": "Menu & content",
+        "gruppe": "Party & people",
+        "ton": "Sound"
+      }
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -285,7 +303,8 @@
       "AP": "AP",
       "LPKurz": "LP",
       "APKurz": "AP",
-      "TPKurz": "HP"
+      "TPKurz": "HP",
+      "NochKeinWert": "no value yet"
     },
     "Schliessen": "Close landing page",
     "BereichSchliessen": "Close area",

@@ -3,7 +3,7 @@ import { ARTEN, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, ver
 import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
 import { akteurOeffnen, besitzer, gruppenAkteure } from "./akteure.mjs";
-import { BEREICHE, bereichKlick, bereichZeichnen, leserSchliessen } from "./bereiche.mjs";
+import { BEREICHE, bereichKlick, bereichZeichnen, kartenRaster, leserSchliessen } from "./bereiche.mjs";
 import { PROFILE, begriff, schriften, stilVon } from "./stile.mjs";
 
 export { el };
@@ -125,12 +125,12 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   const f = farben(k);
   const baum = sichtbareEintraege(k);
   const sichtbar = k.oberflaeche === "sichtbar";
-  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", PROFILE[stilVon(k)].siegelAbdecken ? "fhm-siegel-abdecken" : "", /pixel/i.test(k.schrift) ? "fhm-pixelschrift" : "", wenigBewegung() ? "fhm-ruhig" : ""];
+  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", PROFILE[stilVon(k)].siegelAbdecken ? "fhm-siegel-abdecken" : "", ...[["titel", k.schrift], ["ober", k.schriftOber || k.schrift], ["unter", k.schriftUnter || k.schrift], ["menue", k.schriftMenue || k.schrift]].map(([teil, s]) => (/pixel/i.test(s) ? `fhm-pixel-${teil}` : "")), wenigBewegung() ? "fhm-ruhig" : ""];
   const sch = schriften(k);
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
     role: sichtbar ? "region" : "dialog", "aria-modal": sichtbar ? null : "true", "aria-label": k.titel || game.world?.title || "",
-    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, "--fhm-schrift": sch.titel, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-karte-name": sch.karteName, "--fhm-karte-text": sch.karteText, "--fhm-gewicht": k.gewicht, "--fhm-vignette": String(k.vignette / 100) },
+    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, "--fhm-schrift": sch.titel, "--fhm-schrift-ober": sch.ober, "--fhm-schrift-unter": sch.unter, "--fhm-schrift-menue": sch.menue, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-karte-name": sch.karteName, "--fhm-karte-text": sch.karteText, "--fhm-gewicht": k.gewicht, "--fhm-vignette": String(k.vignette / 100) },
   },
   hintergrund(k, f),
   k.effekt === "nebel" ? el("div", { class: "fhm-nebel", "aria-hidden": "true" }, el("i"), el("i")) : null,
@@ -159,7 +159,7 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   document.body.classList.add("fhm-ohne-oberflaeche");
   titelEinpassen(wurzel);
   leisteEinpassen(wurzel);
-  const passen = () => { titelEinpassen(wurzel); leisteEinpassen(wurzel); };
+  const passen = () => { titelEinpassen(wurzel); leisteEinpassen(wurzel); if (offen?.bereich?.art === "gruppe") kartenRaster(wurzel.querySelector(".fhm-panel")); };
   window.addEventListener("resize", passen);
   offen.stopp.push(() => window.removeEventListener("resize", passen));
   document.fonts?.ready?.then(passen); // Schrift kann später laden und breiter sein
@@ -273,6 +273,7 @@ async function bereichNeu(neuEingeblendet = false) {
   panel.className = `fhm-panel fhm-panel-frei fhm-bereich fhm-bereich-${e.art}${neuEingeblendet ? " fhm-einblenden" : ""}`;
   panel.replaceChildren(inhalt);
   panel.hidden = false;
+  if (e.art === "gruppe") kartenRaster(panel);
   wurzel.classList.add("fhm-liest", "fhm-im-bereich");
   const i = offen.liste.indexOf(e);
   for (const b of wurzel.querySelectorAll(".fhm-eintrag")) b.classList.toggle("fhm-aktiv", Number(b.dataset.index) === i);

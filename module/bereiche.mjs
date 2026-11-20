@@ -39,7 +39,8 @@ function gruppeBereich({ k }) {
   const kulisse = wirksam(k).hintergrund || game.world?.background || "";
   const fensterStil = kulisse ? { "--fhm-fenster-bild": `url("${kulisse.replace(/"/g, "%22")}")` } : null;
   if (!akteure.length) return leer(t("Bereich.GruppeLeer"));
-  const n = akteure.length, reihe = n > 4 ? Math.ceil(n / 2) : n;
+  // Reihe zunächst mit allen Karten; kartenRaster() passt sie nach dem Einfügen an die verfügbare Breite an
+  const n = akteure.length, reihe = n;
   return el("div", { class: "fhm-karten", style: { "--fhm-anzahl": String(n), "--fhm-reihe": String(reihe), "--fhm-zeilen": String(Math.ceil(n / reihe)) } }, akteure.map((a, i) => {
     const s = steckbrief(a);
     const spieler = besitzer(a);
@@ -58,14 +59,15 @@ function gruppeBereich({ k }) {
           // Werte als Felder (Kartengrafik); die Leisten darunter dienen dem CSS-Rahmen ohne Grafik
           s.balken.length ? el("div", { class: `fhm-werte fhm-werte-${s.balken.length}` }, s.balken.map((v) => {
             const name = begriff(k, `Bereich.${v.art.toUpperCase()}`), kurz = begriff(k, `Bereich.${v.art.toUpperCase()}Kurz`);
+            if (v.max === null) return el("div", { class: `fhm-wert fhm-wert-${v.art} fhm-wert-offen`, title: `${name}: ${t("Bereich.NochKeinWert")}` }, el("span", { text: kurz }), el("b", { text: "–" }));
             return el("div", { class: `fhm-wert fhm-wert-${v.art}${v.wert <= v.max / 4 ? " fhm-knapp" : ""}`, title: `${name} ${v.wert}/${v.max}` },
-              el("span", { text: kurz }), el("b", {}, String(v.wert), el("small", { text: `/${v.max}` })));
+              el("span", { text: kurz }), el("b", {}, String(v.wert ?? 0), el("small", { text: `/${v.max}` })));
           })) : null,
           s.balken.map((v) => {
             const name = begriff(k, `Bereich.${v.art.toUpperCase()}`);
             return el("div", { class: `fhm-tp fhm-balken-${v.art}`, title: `${name} ${v.wert}/${v.max}` },
-              el("i", { style: { width: `${Math.max(0, Math.min(100, (v.wert / v.max) * 100))}%` } }),
-              el("span", { text: v.art === "tp" ? `${v.wert} / ${v.max}` : `${name} ${v.wert} / ${v.max}` }));
+              el("i", { style: { width: `${v.max ? Math.max(0, Math.min(100, ((v.wert ?? 0) / v.max) * 100)) : 0}%` } }),
+              el("span", { text: v.max === null ? `${name} –` : v.art === "tp" ? `${v.wert} / ${v.max}` : `${name} ${v.wert} / ${v.max}` }));
           }),
           el("div", { class: "fhm-karte-knoepfe" },
             el("button", { type: "button", "data-bereich-aktion": "bogen", "data-uuid": a.uuid },
@@ -334,4 +336,19 @@ export async function bereichKlick(ev, { wurzel, k, zustand, neu }) {
     default: return false;
   }
   return true;
+}
+
+/**
+ * Kartenraster an die Breite anpassen: alle Karten in eine Reihe, wenn sie mit mindestens 230 px nebeneinander passen;
+ * sonst gleichmäßig auf Reihen verteilen (z. B. 3 + 3 statt 4 + 2).
+ */
+export function kartenRaster(behaelter) {
+  const karten = behaelter?.querySelector(".fhm-karten");
+  if (!karten) return;
+  const n = karten.children.length, LUECKE = 24, MIN = 230;
+  const breite = karten.clientWidth || behaelter.clientWidth;
+  const passt = Math.max(1, Math.floor((breite + LUECKE) / (MIN + LUECKE)));
+  const zeilen = Math.ceil(n / passt), reihe = Math.ceil(n / zeilen);
+  karten.style.setProperty("--fhm-reihe", String(reihe));
+  karten.style.setProperty("--fhm-zeilen", String(zeilen));
 }

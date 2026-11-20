@@ -50,6 +50,9 @@ export const STANDARD = {
   akzent: "",
   stil: "auto",
   schrift: "",              // leer: passend zum Stil (Pathfinder: Modesto Condensed, Midgard: Alegreya SC)
+  schriftOber: "",          // Zeile über dem Titel; leer: wie der Titel
+  schriftUnter: "",         // Untertitel; leer: wie der Titel
+  schriftMenue: "",         // Menüeinträge der Leiste; leer: wie der Titel
   kartenSchrift: "",        // leer: passend zum Stil (Midgard: Pixelify Sans)
   leseSchrift: "",          // Fließtext (Lesefenster, Notizen, Tipps); leer: passend zum Stil
   gewicht: "400",           // Schriftstärke für Titel und Menü (300 für dünne Schriften)
@@ -109,6 +112,7 @@ export function vervollstaendigen(roh) {
   if (!STILE.includes(k.stil)) k.stil = STANDARD.stil;
   k.schrift = String(k.schrift ?? "");
   k.kartenSchrift = String(k.kartenSchrift ?? "");
+  for (const f of ["schriftOber", "schriftUnter", "schriftMenue"]) k[f] = String(k[f] ?? "");
   k.leseSchrift = String(k.leseSchrift ?? "");
   if (!EFFEKTE.includes(k.effekt)) k.effekt = STANDARD.effekt;
   if (!POSITIONEN.includes(k.position)) k.position = STANDARD.position;

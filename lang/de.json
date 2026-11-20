@@ -190,7 +190,25 @@
       "SchriftMitgeliefert": "mitgeliefert",
       "KartenSchrift": "Schrift für Karten",
       "LeseSchrift": "Schrift für Fließtext",
-      "LeseSchriftHinweis": "Lesefenster, Notizen, Ankündigung und Tipps."
+      "LeseSchriftHinweis": "Lesefenster, Notizen, Ankündigung und Tipps.",
+      "SchriftTitel": "Schrift für den Titel",
+      "SchriftOber": "Schrift für die Zeile über dem Titel",
+      "SchriftUnter": "Schrift für den Untertitel",
+      "SchriftMenue": "Schrift für das Menü",
+      "SchriftWieTitel": "wie der Titel",
+      "StilFarben": "Stil und Farben",
+      "HintergrundEffekte": "Hintergrund und Effekte",
+      "Anordnung": "Anordnung",
+      "Texte": "Titeltexte",
+      "Schriften": "Schriften",
+      "Reiter": {
+        "start": "Start",
+        "bild": "Bild & Akte",
+        "titel": "Titel & Schrift",
+        "menue": "Menü & Inhalte",
+        "gruppe": "Gruppe & Personen",
+        "ton": "Ton"
+      }
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -285,7 +303,8 @@
       "AP": "AP",
       "LPKurz": "LP",
       "APKurz": "AP",
-      "TPKurz": "TP"
+      "TPKurz": "TP",
+      "NochKeinWert": "noch kein Wert eingetragen"
     },
     "Schliessen": "Startseite schließen",
     "BereichSchliessen": "Bereich schließen",
