@@ -9,7 +9,9 @@
       "makro": "Esegui macro",
       "url": "Apri collegamento",
       "einstellungen": "Impostazioni",
-      "abmelden": "Esci dal gioco"
+      "abmelden": "Esci dal gioco",
+      "gruppe": "Il gruppo",
+      "akteur": "Mostra attore"
     },
     "Gruppe": "Il gruppo",
     "Online": "presente",
@@ -32,6 +34,7 @@
       "UeberspringenHinweis": "Solo per questo browser. Maiusc+M lo apre comunque.",
       "Taste": "Apri o chiudi il menu principale",
       "TasteHinweis": "Mostra la schermata iniziale in qualsiasi momento."
-    }
+    },
+    "NSC": "PNG"
   }
 }

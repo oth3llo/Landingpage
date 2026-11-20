@@ -1,6 +1,6 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
-import { el, istOffen, oeffnen } from "./menue.mjs";
+import { ARTEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { el, gruppenAkteure, istOffen, oeffnen } from "./menue.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
@@ -36,7 +36,14 @@ export class KonfigFenster extends ApplicationV2 {
       el("input", { type: "text", name, value: k[name], placeholder: t(`Konfig.Platzhalter.${name}`) }),
       el("button", { type: "button", "data-datei": name, "data-typ": typ, title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import")));
 
+    const akteur = (uuid) => { try { return globalThis.fromUuidSync?.(uuid) ?? null; } catch { return null; } };
+    const automatisch = k.gruppe.length ? [] : gruppenAkteure(k);
     return el("div", { class: "fhm-konfig-inhalt" },
+      el("div", { class: "fhm-vorlage" },
+        el("label", { text: t("Konfig.Vorlage") }),
+        auswahl("vorlage", VORLAGEN, "kino", (w) => t(`Vorlage.${w}`)),
+        el("button", { type: "button", "data-knopf": "vorlage" }, icon("fa-solid fa-wand-magic-sparkles"), el("span", { text: t("Konfig.VorlageAnwenden") })),
+        el("p", { class: "hint", text: t("Konfig.VorlageHinweis") })),
       el("fieldset", {}, el("legend", { text: t("Konfig.Darstellung") }),
         zeile(t("Konfig.Thema"), auswahl("thema", Object.keys(THEMEN), k.thema, (w) => t(`Thema.${w}`))),
         zeile(t("Konfig.Akzent"), el("span", { class: "fhm-farbe" },
@@ -85,7 +92,25 @@ export class KonfigFenster extends ApplicationV2 {
       el("fieldset", {}, el("legend", { text: t("Konfig.Inhalte") }),
         zeile(t("Konfig.Ankuendigung"), el("textarea", { name: "ankuendigung", rows: "2", placeholder: t("Konfig.Platzhalter.ankuendigung") }, k.ankuendigung)),
         zeile(t("Konfig.Tipps"), el("textarea", { name: "tipps", rows: "4", placeholder: t("Konfig.Platzhalter.tipps") }, k.tipps), t("Konfig.TippsHinweis")),
-        zeile(t("Konfig.GruppeZeigen"), el("input", { type: "checkbox", name: "gruppeZeigen", checked: k.gruppeZeigen }))),
+        zeile(t("Konfig.JournalAnzeige"), auswahl("journalAnzeige", ["fenster", "menue"], k.journalAnzeige, (w) => t(`JournalAnzeige.${w}`)), t("Konfig.JournalAnzeigeHinweis"))),
+
+      el("fieldset", { class: "fhm-gruppenfeld" }, el("legend", { text: t("Konfig.GruppeTitel") }),
+        el("p", { class: "hint", text: t("Konfig.GruppeHinweis") }),
+        zeile(t("Konfig.GruppeZeigen"), el("input", { type: "checkbox", name: "gruppeZeigen", checked: k.gruppeZeigen })),
+        k.gruppe.length
+          ? el("ol", { class: "fhm-gruppenliste" }, k.gruppe.map((uuid, i) => {
+            const a = akteur(uuid);
+            return el("li", { "data-mitglied": String(i) },
+              el("img", { src: a?.img || "icons/svg/mystery-man.svg", alt: "" }),
+              el("span", { text: a?.name ?? `${uuid} (${t("Konfig.GruppeFehlt")})` }),
+              el("span", { class: "fhm-zeilenknoepfe" },
+                el("button", { type: "button", "data-gruppe-zug": "hoch", "data-i": String(i), disabled: i === 0, title: t("Konfig.Hoch"), "aria-label": t("Konfig.Hoch") }, icon("fa-solid fa-arrow-up")),
+                el("button", { type: "button", "data-gruppe-zug": "runter", "data-i": String(i), disabled: i === k.gruppe.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
+                el("button", { type: "button", "data-gruppe-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash"))));
+          }))
+          : el("p", { class: "hint", text: t("Konfig.GruppeLeer", { namen: automatisch.map((a) => a.name).join(", ") || "–" }) }),
+        el("div", { class: "fhm-ablage", "data-ablage": "gruppe", text: t("Konfig.GruppeAblegen") }),
+        el("button", { type: "button", "data-gruppe-zug": "uebernehmen" }, icon("fa-solid fa-user-plus"), el("span", { text: t("Konfig.GruppeUebernehmen") }))),
 
       el("fieldset", { class: "fhm-eintraege" }, el("legend", { text: t("Konfig.Eintraege") }),
         el("p", { class: "hint", text: t("Konfig.EintraegeHinweis") }),
@@ -106,7 +131,9 @@ export class KonfigFenster extends ApplicationV2 {
 
       el("fieldset", {}, el("legend", { text: t("Konfig.Anzeige") }),
         zeile(t("Konfig.Anzeigen"), auswahl("anzeigen", [...SICHTBAR, "aus"], k.anzeigen, (w) => t(`Anzeigen.${w}`))),
-        zeile(t("Konfig.EinmalProSitzung"), el("input", { type: "checkbox", name: "einmalProSitzung", checked: k.einmalProSitzung }), t("Konfig.EinmalHinweis"))),
+        zeile(t("Konfig.EinmalProSitzung"), el("input", { type: "checkbox", name: "einmalProSitzung", checked: k.einmalProSitzung }), t("Konfig.EinmalHinweis")),
+        zeile(t("Konfig.Ausgenommen"), el("span", { class: "fhm-nutzerliste" }, game.users.filter((u) => !u.isGM).map((u) => el("label", {},
+          el("input", { type: "checkbox", name: "ausgenommen", value: u.id, checked: k.ausgenommen.includes(u.id) }), el("span", { text: u.name })))), t("Konfig.AusgenommenHinweis"))),
 
       el("footer", { class: "form-footer fhm-konfig-fuss" },
         el("button", { type: "button", "data-knopf": "zuruecksetzen" }, icon("fa-solid fa-rotate-left"), el("span", { text: t("Konfig.Zuruecksetzen") })),
@@ -139,12 +166,27 @@ export class KonfigFenster extends ApplicationV2 {
       if (/^e\.\d+\.art$/.test(n) || n === "thema" || n === "position") { this.entwurf = this.lesen(); this.render(); }
     });
     // Journal, Szene oder Makro aus der Seitenleiste auf das Zielfeld ziehen
-    form.addEventListener("dragover", (ev) => { if (ev.target.closest?.(".fhm-ziel")) ev.preventDefault(); });
-    form.addEventListener("drop", (ev) => {
-      const feld = ev.target.closest?.("input.fhm-ziel");
-      if (!feld) return;
+    form.addEventListener("dragover", (ev) => {
+      if (!ev.target.closest?.(".fhm-ziel, [data-ablage]")) return;
       ev.preventDefault();
-      try { const d = JSON.parse(ev.dataTransfer.getData("text/plain")); if (d.uuid) feld.value = d.uuid; } catch { /* kein Foundry-Dokument */ }
+      ev.target.closest("[data-ablage]")?.classList.add("fhm-drueber");
+    });
+    form.addEventListener("dragleave", (ev) => ev.target.closest?.("[data-ablage]")?.classList.remove("fhm-drueber"));
+    form.addEventListener("drop", (ev) => {
+      const ablage = ev.target.closest?.("[data-ablage]");
+      const feld = ev.target.closest?.("input.fhm-ziel");
+      if (!ablage && !feld) return;
+      ev.preventDefault();
+      let d = null;
+      try { d = JSON.parse(ev.dataTransfer.getData("text/plain")); } catch { return; /* kein Foundry-Dokument */ }
+      if (feld && d?.uuid) feld.value = d.uuid;
+      if (ablage && d?.uuid) {
+        if (d.type !== "Actor") return ui.notifications?.warn(t("Konfig.NurAkteure"));
+        const k = this.lesen();
+        if (!k.gruppe.includes(d.uuid)) k.gruppe.push(d.uuid);
+        this.entwurf = vervollstaendigen(k);
+        this.render();
+      }
     });
   }
 
@@ -161,6 +203,8 @@ export class KonfigFenster extends ApplicationV2 {
       position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
       musik: wert("musik").trim(), klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
+      gruppe: this.entwurf.gruppe, journalAnzeige: wert("journalAnzeige"),
+      ausgenommen: [...this.element.querySelectorAll('input[name="ausgenommen"]:checked')].map((c) => c.value),
       anzeigen: wert("anzeigen"), einmalProSitzung: f.einmalProSitzung.checked,
       akte: this.entwurf.akte.map((_, i) => ({ name: wert(`a.${i}.name`), bild: wert(`a.${i}.bild`), akzent: wert(`a.${i}.akzent`).trim() })),
       aktuellerAkt: Number(this.element.querySelector('input[name="aktuellerAkt"]:checked')?.value ?? -1),
@@ -179,6 +223,16 @@ export class KonfigFenster extends ApplicationV2 {
       const feld = this.element.elements[b.dataset.datei];
       const FP = foundry.applications.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
       return new FP({ type: b.dataset.typ, current: feld.value, callback: (p) => { feld.value = p; } }).render(true);
+    }
+    if (b.dataset.gruppeZug) {
+      const k = this.lesen(), i = Number(b.dataset.i), g = k.gruppe;
+      if (b.dataset.gruppeZug === "weg") g.splice(i, 1);
+      if (b.dataset.gruppeZug === "hoch" && i > 0) [g[i - 1], g[i]] = [g[i], g[i - 1]];
+      if (b.dataset.gruppeZug === "runter" && i < g.length - 1) [g[i + 1], g[i]] = [g[i], g[i + 1]];
+      // Spielercharaktere (bzw. PF2e-Gruppe) als Ausgangspunkt übernehmen, danach frei ergänzen
+      if (b.dataset.gruppeZug === "uebernehmen") for (const a of gruppenAkteure({ ...k, gruppe: [] })) if (!g.includes(a.uuid)) g.push(a.uuid);
+      this.entwurf = vervollstaendigen(k);
+      return this.render();
     }
     if (b.dataset.aktZug) {
       const k = this.lesen(), i = Number(b.dataset.i), a = k.akte, aktuell = a[k.aktuellerAkt];
@@ -212,6 +266,10 @@ export class KonfigFenster extends ApplicationV2 {
         game.socket.emit(`module.${MODUL_ID}`, { aktion: "zeigen" });
         ui.notifications?.info(t("Konfig.AnAlleGesendet"));
         return;
+      case "vorlage":
+        this.entwurf = vorlageAnwenden(this.lesen(), this.element.elements.vorlage.value, game.world?.id);
+        ui.notifications?.info(t("Konfig.VorlageAngewendet"));
+        return this.render();
       case "zuruecksetzen":
         this.entwurf = vervollstaendigen(STANDARD);
         return this.render();

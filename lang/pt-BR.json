@@ -9,7 +9,9 @@
       "makro": "Executar macro",
       "url": "Abrir link",
       "einstellungen": "Configurações",
-      "abmelden": "Sair do jogo"
+      "abmelden": "Sair do jogo",
+      "gruppe": "O grupo",
+      "akteur": "Ver ator"
     },
     "Gruppe": "O grupo",
     "Online": "presente",
@@ -32,6 +34,7 @@
       "UeberspringenHinweis": "Apenas neste navegador. Shift+M ainda o abre.",
       "Taste": "Abrir ou fechar o menu principal",
       "TasteHinweis": "Mostra a tela inicial a qualquer momento."
-    }
+    },
+    "NSC": "PdM"
   }
 }

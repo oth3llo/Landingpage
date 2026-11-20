@@ -24,6 +24,8 @@ export const ARTEN = {
   fortsetzen: { icon: "fa-solid fa-play", ziel: null },
   charakter: { icon: "fa-solid fa-user-shield", ziel: null },
   untermenue: { icon: "fa-solid fa-folder-open", ziel: null },
+  gruppe: { icon: "fa-solid fa-users", ziel: null },          // Untermenü mit den Gruppenmitgliedern
+  akteur: { icon: "fa-solid fa-user", ziel: "uuid" },
   journal: { icon: "fa-solid fa-book-open", ziel: "uuid" },
   szene: { icon: "fa-solid fa-map", ziel: "uuid" },
   makro: { icon: "fa-solid fa-wand-sparkles", ziel: "uuid" },
@@ -60,6 +62,9 @@ export const STANDARD = {
   ankuendigung: "",
   tipps: "",
   gruppeZeigen: true,
+  gruppe: [],               // UUIDs der Akteure (Charaktere und NSCs); leer: PF2e-Gruppe bzw. zugewiesene Spielercharaktere
+  journalAnzeige: "fenster", // fenster: Foundrys Journalfenster über der Startseite; menue: Lesefeld im Menü
+  ausgenommen: [],          // Benutzer-IDs, denen die Startseite nie von selbst erscheint (z. B. Anzeigekonten)
   anzeigen: "alle",         // wem das Menü beim Betreten der Welt erscheint: alle, spieler, sl, aus
   einmalProSitzung: false,  // nach Neuladen im selben Tab nicht erneut zeigen
   eintraege: [
@@ -85,6 +90,10 @@ export function vervollstaendigen(roh) {
   if (!OBERFLAECHE.includes(k.oberflaeche)) k.oberflaeche = STANDARD.oberflaeche;
   if (!HOEHEN.includes(k.titelHoehe)) k.titelHoehe = STANDARD.titelHoehe;
   k.titelAusAkt = k.titelAusAkt === true;
+  const uuids = (l) => (Array.isArray(l) ? [...new Set(l.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim()))] : []);
+  k.gruppe = uuids(k.gruppe);
+  k.ausgenommen = uuids(k.ausgenommen);
+  if (!["fenster", "menue"].includes(k.journalAnzeige)) k.journalAnzeige = STANDARD.journalAnzeige;
   k.gewicht = String(k.gewicht);
   if (!GEWICHTE.includes(k.gewicht)) k.gewicht = STANDARD.gewicht;
   k.vignette = Math.min(100, Math.max(0, Number(k.vignette) || 0));
@@ -157,3 +166,29 @@ export const istVideo = (pfad) => /\.(webm|mp4|m4v|ogv)(\?.*)?$/i.test(pfad ?? "
 
 /** Tipps: eine Zeile je Tipp, Leerzeilen zählen nicht. */
 export const tippsAus = (text) => String(text ?? "").split(/\r?\n/).map((z) => z.trim()).filter(Boolean);
+
+/** Vorlagen für das Einstellungsfenster. Menüeinträge bleiben erhalten; fehlt ein Gruppen-Eintrag, kommt er hinzu. */
+export const VORLAGEN = ["kino", "zda"];
+
+const ZDA_AKTE = [
+  ["Höllenritterhügel", "#e05a4a"], ["Kult der Asche", "#c9d98a"], ["Morgen muss brennen", "#e0654f"],
+  ["Feuer der Spukstadt", "#8fd0ff"], ["Gegen die Scharlachrote Triade", "#f0c070"], ["Gebrochene Versprechen", "#ff7a3c"],
+];
+
+export function vorlageAnwenden(roh, name, weltId = "welt") {
+  const k = vervollstaendigen(roh);
+  Object.assign(k, {
+    position: "leiste", oberflaeche: "sichtbar", titelStil: "leuchten", titelAusrichtung: "rechts", titelHoehe: "oben",
+    effekt: "glut", vignette: 45, kamerafahrt: true, gruppeZeigen: false, journalAnzeige: "fenster",
+  });
+  if (name === "zda") {
+    k.akte = ZDA_AKTE.map(([n, akzent], i) => ({ name: n, akzent, bild: k.akte[i]?.bild || `worlds/${weltId}/zeit-der-asche/akt${i + 1}.webp` }));
+    if (k.aktuellerAkt < 0) k.aktuellerAkt = 0;
+    Object.assign(k, { thema: "gold", akzent: "", titel: "", titelAusAkt: true, obertitel: "Zeit der Asche · Kapitel {nr}", untertitel: "" });
+  }
+  if (!k.eintraege.some((e) => e.art === "gruppe")) {
+    const nach = k.eintraege.findIndex((e) => e.art === "fortsetzen");
+    k.eintraege.splice(nach + 1, 0, { art: "gruppe", name: "", ziel: "", sichtbar: "alle", aktiv: true, ebene: 0 });
+  }
+  return vervollstaendigen(k);
+}

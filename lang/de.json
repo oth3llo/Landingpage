@@ -9,7 +9,9 @@
       "url": "Verweis öffnen",
       "einstellungen": "Einstellungen",
       "abmelden": "Spiel verlassen",
-      "untermenue": "Untermenü"
+      "untermenue": "Untermenü",
+      "gruppe": "Die Gruppe",
+      "akteur": "Akteur anzeigen"
     },
     "Gruppe": "Die Gruppe",
     "Online": "anwesend",
@@ -61,7 +63,7 @@
       "Ueberspringen": "Hauptmenü beim Start überspringen",
       "UeberspringenHinweis": "Nur für diesen Browser. Mit Umschalt+M lässt es sich weiterhin öffnen.",
       "Taste": "Hauptmenü öffnen oder schließen",
-      "TasteHinweis": "Zeigt den Startbildschirm jederzeit wieder an."
+      "TasteHinweis": "Öffnet die Startseite jederzeit. Schließen kann damit nur die Spielleitung; Spieler verlassen sie über „Fortsetzen“."
     },
     "Konfig": {
       "Titel": "Hauptmenü gestalten",
@@ -142,7 +144,22 @@
       "AktNeu": "Akt hinzufügen",
       "TitelAusrichtungHinweis": "Ausrichtung und Höhe des Titels. „Oben“ hält die Bildmitte frei, wenn dort das Motiv liegt.",
       "TitelAusAkt": "Titel aus dem Akt",
-      "TitelAusAktHinweis": "Der Name des laufenden Akts wird zum großen Titel. In Zeile über dem Titel und Untertitel stehen {nr} bzw. {roem} für die Nummer des Akts, z. B. „Zeit der Asche · Kapitel {nr}“."
+      "TitelAusAktHinweis": "Der Name des laufenden Akts wird zum großen Titel. In Zeile über dem Titel und Untertitel stehen {nr} bzw. {roem} für die Nummer des Akts, z. B. „Zeit der Asche · Kapitel {nr}“.",
+      "Vorlage": "Vorlage",
+      "VorlageAnwenden": "Anwenden",
+      "VorlageHinweis": "Setzt Anordnung, Titel und Oberfläche wie besprochen (Leiste unten, Titel oben rechts, Foundry-Oberfläche sichtbar). „Zeit der Asche“ trägt zusätzlich die sechs Kapitel ein; vorhandene Aktbilder bleiben. Menüeinträge bleiben erhalten. Erst „Speichern“ übernimmt es.",
+      "VorlageAngewendet": "Vorlage eingetragen. Prüfen, dann speichern.",
+      "GruppeTitel": "Gruppe",
+      "GruppeHinweis": "Wer im Gruppenkasten und im Menüeintrag „Die Gruppe“ erscheint. Ein Klick auf ein Mitglied öffnet dessen Bogen über der Startseite (ohne Leserecht nur das Bild).",
+      "GruppeLeer": "Noch niemand festgelegt. Automatisch erscheinen: {namen}",
+      "GruppeAblegen": "Charaktere oder NSCs aus der Akteur-Seitenleiste hierher ziehen",
+      "GruppeUebernehmen": "Spielercharaktere übernehmen",
+      "GruppeFehlt": "nicht gefunden",
+      "NurAkteure": "Hier lassen sich nur Akteure ablegen.",
+      "JournalAnzeige": "Journale öffnen",
+      "JournalAnzeigeHinweis": "Das Foundry-Fenster zeigt alle Seitenarten (auch PDFs und Videos); das Lesefeld passt optisch zur Startseite, zeigt aber nur Text und Bilder.",
+      "Ausgenommen": "Nie von selbst zeigen für",
+      "AusgenommenHinweis": "Für Anzeigekonten wie Spielbrett oder Bildschirm am Tisch. Per Taste oder Makro lässt es sich dort trotzdem öffnen."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -167,6 +184,15 @@
     "Hoehe": {
       "oben": "oben",
       "mitte": "mittig"
+    },
+    "NSC": "NSC",
+    "JournalAnzeige": {
+      "fenster": "als Foundry-Fenster über der Startseite",
+      "menue": "als Lesefeld im Menü"
+    },
+    "Vorlage": {
+      "kino": "Kino-Leiste (wie im Vorbild)",
+      "zda": "Zeit der Asche (PF2e)"
     }
   }
 }

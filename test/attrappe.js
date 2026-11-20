@@ -17,7 +17,16 @@
   const lookup = (k) => k.split(".").reduce((o, t) => o?.[t], sprache);
 
   const nutzer = (id, name, isGM, character = null, active = true, color = "#c33") => ({ id, name, isGM, character, active, avatar: "icons/svg/mystery-man.svg", color: { css: color } });
-  const held = { name: "Ailinn Sturmfeder", img: "icons/svg/mystery-man.svg", sheet: { render: () => window.__geoeffnet.push("bogen") } };
+  // Akteure: besitzer = Benutzer-IDs mit Besitzrecht, lesen = weitere Benutzer mit Leserecht
+  const akteur = (id, name, besitzer = [], lesen = []) => ({
+    id, uuid: `Actor.${id}`, documentName: "Actor", name, img: "icons/svg/mystery-man.svg",
+    testUserPermission(u, stufe) { return u.isGM || besitzer.includes(u.id) || (stufe !== "OWNER" && lesen.includes(u.id)); },
+    sheet: { render: () => window.__geoeffnet.push(`bogen:${id}`) },
+  });
+  const held = akteur("ailinn", "Ailinn Sturmfeder", ["a"]);
+  const borin = akteur("borin", "Borin Eisenfaust", ["b"]);
+  const haendler = akteur("haendler", "Händler Ostrich", [], ["a", "b", "c"]);
+  const schurke = akteur("schurke", "Die Maske", []);
 
   window.CONFIG = { fontDefinitions: { "Modesto Condensed": {}, Amiri: {}, Signika: {} } };
   window.ui = { notifications: { info: (m) => (window.__meldungen ??= []).push(m), warn: (m) => (window.__meldungen ??= []).push(m) } };
@@ -29,8 +38,12 @@
     "JournalEntry.chronik": journal,
     "Scene.karte": { documentName: "Scene", view: () => window.__geoeffnet.push("szene") },
     "Macro.wurf": { documentName: "Macro", execute: () => window.__geoeffnet.push("makro") },
+    "JournalEntry.chronik.JournalEntryPage.p2": null,
   };
+  for (const a of [held, borin, haendler, schurke]) dokumente[a.uuid] = a;
+  dokumente["JournalEntry.chronik.JournalEntryPage.p2"] = { documentName: "JournalEntryPage", id: "p2", parent: { sheet: { render: (_, o) => window.__geoeffnet.push(`journal:${o?.pageId}`) } } };
   window.fromUuid = async (u) => dokumente[u] ?? null;
+  window.fromUuidSync = (u) => dokumente[u] ?? null;
 
   class ApplicationV2 {
     static DEFAULT_OPTIONS = {};
@@ -56,7 +69,10 @@
   window.foundry = {
     applications: {
       api: { ApplicationV2 },
-      apps: { FilePicker: { implementation: class { constructor(o) { window.__dateiwahl = o; } render() { return this; } } } },
+      apps: {
+        FilePicker: { implementation: class { constructor(o) { window.__dateiwahl = o; } render() { return this; } } },
+        ImagePopout: class { constructor(o) { this.o = o; } render() { window.__geoeffnet.push(`bild:${this.o.window?.title}`); return this; } },
+      },
       settings: { SettingsConfig: class { render() { window.__geoeffnet.push("einstellungen"); } } },
       ux: { TextEditor: { implementation: { enrichHTML: async (h) => h } } },
     },
@@ -83,7 +99,8 @@
     modules: new Map([["fantasy-hauptmenue", { id: "fantasy-hauptmenue" }]]),
     logOut() { window.__abgemeldet = true; },
   };
-  game.users = [nutzer("sl", "Spielleitung", true), nutzer("a", "Jana", false, held, true, "#3a8"), nutzer("b", "Tom", false, { name: "Borin Eisenfaust", img: "icons/svg/mystery-man.svg" }, false, "#58c"), nutzer("c", "Mia", false, null, true, "#c84")];
+  game.users = [nutzer("sl", "Spielleitung", true), nutzer("a", "Jana", false, held, true, "#3a8"), nutzer("b", "Tom", false, borin, false, "#58c"), nutzer("c", "Mia", false, null, true, "#c84"), nutzer("tisch", "Spielbrett", false, null, true, "#888")];
+  game.actors = { party: null };
   game.user = game.users[1];
   window.__held = held;
 

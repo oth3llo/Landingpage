@@ -38,9 +38,35 @@ export function sichtbareEintraege(k, nutzer = game.user) {
     if (e.ebene === 1) { if (menue && darfSehen(e, nutzer)) menue.kinder.push(e); continue; }
     menue = null;
     if (!darfSehen(e, nutzer)) continue;
-    if (e.art === "untermenue") { menue = { ...e, kinder: [] }; oben.push(menue); } else oben.push(e);
+    if (e.art === "untermenue") { menue = { ...e, kinder: [] }; oben.push(menue); }
+    else if (e.art === "gruppe") oben.push({ ...e, kinder: gruppenAkteure(k).map((a) => ({ art: "akteur", name: a.name, ziel: a.uuid, sichtbar: "alle", aktiv: true, ebene: 1 })) });
+    else oben.push(e);
   }
-  return oben.filter((e) => e.art !== "untermenue" || e.kinder.length);
+  return oben.filter((e) => !["untermenue", "gruppe"].includes(e.art) || e.kinder.length);
+}
+
+/**
+ * Mitglieder der Gruppe: die im Fenster festgelegten Akteure; ohne Festlegung die PF2e-Gruppe
+ * (game.actors.party) und sonst die den Spielern zugewiesenen Charaktere. Benutzerkonten ohne
+ * Charakter (etwa Anzeigekonten) erscheinen nie.
+ */
+export function gruppenAkteure(k) {
+  const holen = (uuid) => { try { return globalThis.fromUuidSync?.(uuid) ?? null; } catch { return null; } };
+  if (k.gruppe.length) return k.gruppe.map(holen).filter((a) => a?.documentName === "Actor");
+  const pf2e = game.actors?.party?.members;
+  if (pf2e && [...pf2e].length) return [...pf2e];
+  return [...new Set(game.users.filter((u) => !u.isGM && u.character).map((u) => u.character))];
+}
+
+/** Besitzende Spieler eines Akteurs (ohne Spielleitung). */
+const besitzer = (a) => game.users.filter((u) => !u.isGM && (a.testUserPermission?.(u, "OWNER") || u.character === a));
+
+/** Bogen über der Startseite öffnen; ohne Leserecht nur das Bild. */
+function akteurOeffnen(a) {
+  if (!a) return;
+  if (a.testUserPermission?.(game.user, "LIMITED") ?? true) return a.sheet?.render(true);
+  const Popout = foundry.applications?.apps?.ImagePopout ?? globalThis.ImagePopout;
+  if (Popout) new Popout({ src: a.img, uuid: a.uuid, window: { title: a.name } }).render(true);
 }
 
 const beschriftung = (e) => e.name || t(`Art.${e.art}`);
@@ -92,15 +118,21 @@ function kopf(k) {
     el("div", { class: "fhm-zier", "aria-hidden": "true" }, el("span"), el("i"), el("span")));
 }
 
-function gruppe() {
-  const spieler = game.users.filter((u) => !u.isGM);
-  if (!spieler.length) return null;
+function gruppe(k) {
+  const akteure = gruppenAkteure(k);
+  if (!akteure.length) return null;
   return el("section", { class: "fhm-gruppe", "aria-label": t("Gruppe") },
     el("h2", { text: t("Gruppe") }),
-    el("ul", {}, spieler.map((u) => el("li", { class: u.active ? "fhm-da" : "fhm-fort", title: u.active ? t("Online") : t("Offline") },
-      el("img", { src: u.character?.img || u.avatar || "icons/svg/mystery-man.svg", alt: "" }),
-      el("span", { class: "fhm-name" }, el("b", { text: u.character?.name || u.name }), u.character ? el("small", { text: u.name }) : null),
-      el("i", { class: "fhm-status", style: { "--fhm-farbe": u.color?.css ?? String(u.color ?? "#888") }, "aria-hidden": "true" })))));
+    el("ul", {}, akteure.map((a) => {
+      const spieler = besitzer(a);
+      const da = spieler.some((u) => u.active);
+      const farbe = spieler.find((u) => u.active)?.color ?? spieler[0]?.color;
+      return el("li", { class: spieler.length ? (da ? "fhm-da" : "fhm-fort") : "fhm-nsc" },
+        el("button", { type: "button", class: "fhm-mitglied", "data-akteur": a.uuid, title: spieler.length ? (da ? t("Online") : t("Offline")) : t("NSC") },
+          el("img", { src: a.img || "icons/svg/mystery-man.svg", alt: "" }),
+          el("span", { class: "fhm-name" }, el("b", { text: a.name }), el("small", { text: spieler.length ? spieler.map((u) => u.name).join(", ") : t("NSC") })),
+          spieler.length ? el("i", { class: "fhm-status", style: { "--fhm-farbe": farbe?.css ?? String(farbe ?? "#888") }, "aria-hidden": "true" }) : null));
+    })));
 }
 
 function tippElement(k) {
@@ -115,8 +147,7 @@ function fuss(k) {
     el("span", { class: "fhm-info", text: [game.world?.title, sys].filter(Boolean).join(" · ") }),
     tippEl,
     el("span", { class: "fhm-tasten" },
-      k.musik ? el("button", { type: "button", class: "fhm-ton", "data-aktion": "ton", title: t("Stumm"), "aria-label": t("Stumm") }, icon("fa-solid fa-volume-high")) : null,
-      el("kbd", { text: "Esc" }), el("span", { text: t("Fortsetzen") })));
+      k.musik ? el("button", { type: "button", class: "fhm-ton", "data-aktion": "ton", title: t("Stumm"), "aria-label": t("Stumm") }, icon("fa-solid fa-volume-high")) : null));
 }
 
 /** Öffnet das Menü. vorschau: Konfiguration aus dem Fenster statt aus der Einstellung. */
@@ -147,7 +178,7 @@ export async function oeffnen(vorschau = null) {
         sichtbar ? tippElement(k) : null)),
     el("aside", { class: "fhm-seite" },
       k.ankuendigung ? el("section", { class: "fhm-ankuendigung" }, el("h2", { text: t("Ankuendigung") }), el("p", { text: k.ankuendigung })) : null,
-      k.gruppeZeigen ? gruppe() : null),
+      k.gruppeZeigen ? gruppe(k) : null),
     el("section", { class: "fhm-panel", hidden: true, "aria-live": "polite" })),
   fuss(k));
 
@@ -163,9 +194,10 @@ export async function oeffnen(vorschau = null) {
 
   // Bedienung
   wurzel.addEventListener("click", (ev) => {
-    const knopf = ev.target.closest("[data-index], [data-aktion]");
+    const knopf = ev.target.closest("[data-index], [data-aktion], [data-akteur]");
     if (!knopf) return;
     if (knopf.dataset.aktion) return aktion(knopf.dataset.aktion, knopf);
+    if (knopf.dataset.akteur) { klang(offen?.k.klangKlick); return akteurOeffnen(globalThis.fromUuidSync?.(knopf.dataset.akteur)); }
     ausfuehren(offen?.liste[Number(knopf.dataset.index)]);
   });
   wurzel.addEventListener("pointerover", (ev) => { const b = ev.target.closest(".fhm-eintrag"); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); });
@@ -194,7 +226,7 @@ export async function oeffnen(vorschau = null) {
 
   // Gruppe aktuell halten
   if (k.gruppeZeigen) {
-    const neu = () => { const alt = wurzel.querySelector(".fhm-gruppe"); const g = gruppe(); if (alt && g) alt.replaceWith(g); };
+    const neu = () => { const alt = wurzel.querySelector(".fhm-gruppe"); const g = gruppe(k); if (alt && g) alt.replaceWith(g); };
     const id = Hooks.on("userConnected", neu);
     offen.stopp.push(() => Hooks.off("userConnected", id));
   }
@@ -279,9 +311,12 @@ function zeigerSetzen(knopf) {
  */
 function einhaengen(wurzel, sichtbar) {
   const oberflaeche = document.getElementById("interface");
-  if (!sichtbar || !oberflaeche) { document.body.append(wurzel); return; }
+  if (!oberflaeche) { document.body.append(wurzel); return; }
   const z = getComputedStyle(oberflaeche).zIndex;
   wurzel.style.zIndex = z === "auto" ? "0" : z;
+  // Gleiche Stapelhöhe wie #interface: davor eingefügt liegt die Startseite unter der Oberfläche, dahinter
+  // verdeckt sie sie. Foundrys Fenster kommen später ans Ende von body und liegen so in beiden Fällen darüber.
+  if (!sichtbar) { oberflaeche.after(wurzel); return; }
   oberflaeche.before(wurzel);
   const messen = () => {
     const b = window.innerWidth, h = window.innerHeight;
@@ -319,10 +354,9 @@ export async function schliessen() {
 function tastatur(ev) {
   if (!offen) return;
   const w = offen.wurzel;
-  const sichtbar = offen.k.oberflaeche === "sichtbar";
   const innen = w.contains(ev.target);
-  // Bei sichtbarer Oberfläche gehört die Tastatur Foundry, solange der Fokus nicht im Menü liegt
-  if (sichtbar && !innen) return;
+  // Die Tastatur gehört Foundry, solange der Fokus nicht im Menü liegt (z. B. in einem geöffneten Bogen)
+  if (!innen) return;
   const halt = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
   const knoepfe = [...w.querySelectorAll(".fhm-eintrag")];
   const imPanel = !w.querySelector(".fhm-panel").hidden;
@@ -330,8 +364,7 @@ function tastatur(ev) {
   if (ev.key === "Escape" || (ev.key === "Backspace" && (offen.ebene || imPanel))) {
     if (imPanel) { halt(); return panelSchliessen(); }
     if (offen.ebene) { halt(); return ebeneWechseln(null); }
-    if (ev.key === "Escape" && !sichtbar) { halt(); return schliessen(); }
-    return;
+    return; // Verlassen nur über „Fortsetzen“; Esc bleibt bei Foundry (schließt dort Fenster)
   }
   const leiste = offen.k.position === "leiste";
   const vor = leiste ? ["ArrowRight", "d", "ArrowDown", "s"] : ["ArrowDown", "s"];
@@ -342,7 +375,7 @@ function tastatur(ev) {
     knoepfe[n]?.focus({ preventScroll: true });
     return;
   }
-  if (innen || (!sichtbar && ev.target === document.body)) ev.stopImmediatePropagation();
+  ev.stopImmediatePropagation();
 }
 
 function aktion(name, knopf) {
@@ -353,7 +386,7 @@ function aktion(name, knopf) {
   }
   if (name === "zurueck") panelSchliessen();
   if (name === "heim") ebeneWechseln(null);
-  if (name === "journalOeffnen") { const doc = offen?.journal; platzMachen().then(() => doc?.sheet.render(true)); }
+  if (name === "journalOeffnen") offen?.journal?.sheet.render(true);
 }
 
 async function ausfuehren(e) {
@@ -361,14 +394,14 @@ async function ausfuehren(e) {
   klang(offen?.k.klangKlick);
   switch (e.art) {
     case "fortsetzen": return schliessen();
-    case "untermenue": return ebeneWechseln(e);
-    case "charakter": { const a = game.user.character; await platzMachen(); return a?.sheet.render(true); }
-    case "journal": return journalZeigen(e);
+    case "untermenue": case "gruppe": return ebeneWechseln(e);
+    case "charakter": return akteurOeffnen(game.user.character);
+    case "akteur": { const a = await fromUuid(e.ziel); return a ? akteurOeffnen(a) : fehlt(e); }
+    case "journal": return offen?.k.journalAnzeige === "menue" ? journalZeigen(e) : journalFenster(e);
     case "szene": { const s = await fromUuid(e.ziel); if (!s) return fehlt(e); await schliessen(); return s.view(); }
-    case "makro": { const m = await fromUuid(e.ziel); if (!m) return fehlt(e); await platzMachen(); return m.execute(); }
+    case "makro": { const m = await fromUuid(e.ziel); return m ? m.execute() : fehlt(e); }
     case "url": return window.open(e.ziel, "_blank", "noopener");
     case "einstellungen": {
-      await platzMachen();
       const fenster = game.settings.sheet ?? new foundry.applications.settings.SettingsConfig();
       return fenster.render(true);
     }
@@ -376,8 +409,13 @@ async function ausfuehren(e) {
   }
 }
 
-/** Vor dem Öffnen eines Fensters: Vollbild schließen; bei sichtbarer Oberfläche erscheint das Fenster darüber. */
-async function platzMachen() { if (offen?.k.oberflaeche !== "sichtbar") await schliessen(); }
+/** Journal als Foundry-Fenster über der Startseite (alle Seitenarten, Verweise, PDFs). */
+async function journalFenster(e) {
+  const doc = await fromUuid(e.ziel);
+  if (!doc) return fehlt(e);
+  if (doc.documentName === "JournalEntryPage") return doc.parent?.sheet.render(true, { pageId: doc.id });
+  return doc.sheet?.render(true);
+}
 
 function fehlt(e) { ui.notifications?.warn(t("ZielFehlt", { name: beschriftung(e) })); }
 

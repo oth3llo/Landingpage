@@ -91,7 +91,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(!!(await page.$(".fhm-hintergrund svg.fhm-landschaft")), "ohne Bild: eingebaute Landschaft");
   pruefe(!!(await page.$(".fhm-kamerafahrt")), "Kamerafahrt eingeschaltet");
   const gruppe = await page.$$eval(".fhm-gruppe li", (l) => l.map((li) => `${li.querySelector("b").textContent}:${li.className}`));
-  pruefe(gruppe.join("|") === "Ailinn Sturmfeder:fhm-da|Borin Eisenfaust:fhm-fort|Mia:fhm-da", "Gruppe: Charaktername, Anwesenheit");
+  pruefe(gruppe.join("|") === "Ailinn Sturmfeder:fhm-da|Borin Eisenfaust:fhm-fort", "Gruppe ohne Festlegung: nur zugewiesene Charaktere, keine Konten wie Spielbrett");
   pruefe(await page.$eval(".fhm-info", (e) => e.textContent) === "Die Sturmwacht · Midgard 5 0.9.7", "Fußzeile mit Welt und System");
   pruefe(!(await page.$(".fhm-ton")) && (await page.evaluate(() => window.__toene.length)) === 0, "ohne Musik kein Tonknopf und kein Ton");
 
@@ -108,20 +108,27 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.hover('.fhm-eintrag[data-art="charakter"]');
   pruefe(await page.evaluate(() => document.activeElement.dataset.art) === "charakter", "Darüberfahren wählt aus");
   await page.keyboard.press("Enter");
-  pruefe(await zu(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen"))), "Charakter: Menü schließt, Bogen öffnet");
+  await page.waitForTimeout(800);
+  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen:ailinn"))), "Charakter: Bogen öffnet über der Startseite, die offen bleibt");
 
-  // Wieder öffnen über die Taste, Esc schließt und erreicht Foundry nicht
-  await page.evaluate(() => { window.__escFoundry = 0; window.addEventListener("keydown", (e) => { if (e.key === "Escape") window.__escFoundry++; }); window.__tasten["fantasy-hauptmenue.umschalten"].onDown(); });
-  pruefe(await offen(page), "Umschalt+M öffnet erneut");
-  await page.waitForTimeout(100);
+  // Esc verlässt die Startseite nicht, sondern bleibt bei Foundry; Umschalt+M schließt für Spieler nicht
+  await page.evaluate(() => { window.__escFoundry = 0; window.addEventListener("keydown", (e) => { if (e.key === "Escape") window.__escFoundry++; }); });
   await page.keyboard.press("Escape");
-  pruefe(await zu(page) && (await page.evaluate(() => window.__escFoundry)) === 0, "Esc schließt, Foundry sieht die Taste nicht");
+  await page.waitForTimeout(800);
+  pruefe(await offen(page) && (await page.evaluate(() => window.__escFoundry)) === 1, "Esc schließt die Startseite nicht und erreicht Foundry");
+  await page.evaluate(() => window.__tasten["fantasy-hauptmenue.umschalten"].onDown());
+  await page.waitForTimeout(800);
+  pruefe(await offen(page), "Umschalt+M schließt für Spieler nicht");
 
-  // Einstellungen und Abmelden
-  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.oeffnen());
+  // Einstellungen, Gruppenmitglied, Fortsetzen
   await page.click('.fhm-eintrag[data-art="einstellungen"]');
-  pruefe(await zu(page) && (await page.evaluate(() => window.__geoeffnet.includes("einstellungen"))), "Einstellungen öffnen Foundrys Einstellungsfenster");
-  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.oeffnen());
+  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("einstellungen"))), "Einstellungen öffnen über der Startseite");
+  await page.click('.fhm-mitglied[data-akteur="Actor.borin"]');
+  pruefe(await page.evaluate(() => window.__geoeffnet.includes("bild:Borin Eisenfaust")), "Klick auf fremden Charakter ohne Leserecht: nur das Bild");
+  await page.click('.fhm-eintrag[data-art="fortsetzen"]');
+  pruefe(await zu(page), "nur „Fortsetzen“ verlässt die Startseite");
+  await page.evaluate(() => window.__tasten["fantasy-hauptmenue.umschalten"].onDown());
+  pruefe(await offen(page), "Umschalt+M öffnet erneut");
   await page.click('.fhm-eintrag[data-art="abmelden"]');
   pruefe(await page.evaluate(() => window.__abgemeldet), "Spiel verlassen meldet ab");
 
@@ -136,7 +143,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 // --- Spieler, eingerichtetes Menü: Journal, Video, Musik, Tipps, mittig
 {
   const k = {
-    ...STANDARD, thema: "karmesin", position: "mitte", effekt: "gluehwuermchen", hintergrund: "welt/hallen.webm", musik: "musik/thema.ogg",
+    ...STANDARD, journalAnzeige: "menue", thema: "karmesin", position: "mitte", effekt: "gluehwuermchen", hintergrund: "welt/hallen.webm", musik: "musik/thema.ogg",
     untertitel: "Ein Midgard-Abenteuer", ankuendigung: "Nächste Sitzung: Freitag, 19 Uhr\nTreffpunkt: Corrinis", tipps: "Ein Zwerg vergisst nie eine Schuld.\nRast an einem Feuer, wenn du kannst.",
     eintraege: [...STANDARD.eintraege.map((e) => (e.art === "journal" ? { ...e, ziel: "JournalEntry.chronik" } : e)), { art: "szene", name: "Weltkarte", ziel: "Scene.karte", sichtbar: "sl", aktiv: true }],
   };
@@ -165,8 +172,40 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.click('.fhm-eintrag[data-art="journal"]');
   await page.waitForSelector(".fhm-panel:not([hidden])");
   await page.click('[data-aktion="journalOeffnen"]');
-  pruefe(await zu(page) && (await page.evaluate(() => window.__geoeffnet.includes("journal"))), "„Im Journal öffnen“ schließt das Menü und öffnet das Journal");
+  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("journal"))), "„Im Journal öffnen“ öffnet das Journal über der Startseite");
   await page.close();
+}
+
+// --- Gruppe aus Akteuren, Gruppen-Untermenü, Journal als Fenster, Vollbild unter Foundrys Fenstern
+{
+  const k = { ...STANDARD, gruppe: ["Actor.ailinn", "Actor.haendler", "Actor.schurke", "Actor.gibtsnicht"],
+    eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }, { art: "journal", ziel: "JournalEntry.chronik.JournalEntryPage.p2" }, { art: "akteur", name: "Gegenspieler", ziel: "Actor.schurke" }] };
+  const page = await seite({ vorher: `window.__oberflaecheBauen(); await game.settings.set("fantasy-hauptmenue", "konfiguration", ${JSON.stringify(k)});` });
+  const lage = await page.evaluate(() => { const w = document.getElementById("fantasy-hauptmenue"); return [w.previousElementSibling?.id, w.style.zIndex]; });
+  pruefe(lage[0] === "interface" && lage[1] === "30", "Vollbild: direkt hinter #interface, gleiche Stapelhöhe (Fenster liegen darüber)");
+  const mitglieder = await page.$$eval(".fhm-gruppe li", (l) => l.map((li) => `${li.querySelector("b").textContent}:${li.className}:${li.querySelector("small").textContent}`));
+  pruefe(mitglieder.join("|") === "Ailinn Sturmfeder:fhm-da:Jana|Händler Ostrich:fhm-nsc:NSC|Die Maske:fhm-nsc:NSC", "Gruppe aus festgelegten Akteuren in Reihenfolge, NSCs gekennzeichnet, Unbekanntes entfällt");
+  await page.waitForTimeout(2600);
+  await page.click('.fhm-mitglied[data-akteur="Actor.schurke"]');
+  pruefe(await page.evaluate(() => window.__geoeffnet.includes("bild:Die Maske") && !window.__geoeffnet.includes("bogen:schurke")), "ohne Leserecht nur das Bild");
+  await page.click('.fhm-mitglied[data-akteur="Actor.haendler"]');
+  pruefe(await page.evaluate(() => window.__geoeffnet.includes("bogen:haendler")), "mit Leserecht der Bogen des NSC");
+  await page.click('.fhm-eintrag[data-art="gruppe"]');
+  pruefe((await eintraege(page)).join() === "akteur,akteur,akteur" && (await page.$$eval(".fhm-eintrag .fhm-text", (l) => l.map((e) => e.textContent).join("|"))) === "Ailinn Sturmfeder|Händler Ostrich|Die Maske", "Eintrag „Die Gruppe“: Untermenü mit den Mitgliedern");
+  await page.click('.fhm-eintrag[data-index="0"]');
+  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen:ailinn"))), "Mitglied im Untermenü öffnet den Bogen");
+  await page.click(".fhm-heim");
+  await page.click('.fhm-eintrag[data-art="journal"]');
+  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("journal:p2"))) && (await page.$eval(".fhm-panel", (p) => p.hidden)), "Journal als Foundry-Fenster auf der verknüpften Seite, kein Lesefeld");
+  await page.click('.fhm-eintrag[data-art="akteur"]');
+  pruefe(await page.evaluate(() => window.__geoeffnet.filter((x) => x === "bild:Die Maske").length === 2), "Eintrag „Akteur anzeigen“ beachtet die Rechte");
+  await page.close();
+
+  const p2 = await seite({ vorher: `game.user = game.users.find((u) => u.id === "tisch"); await game.settings.set("fantasy-hauptmenue", "konfiguration", { ausgenommen: ["tisch"] });` });
+  pruefe(!(await offen(p2)), "Anzeigekonto: Startseite erscheint nicht von selbst");
+  await p2.evaluate(() => window.__socket.hoerer["module.fantasy-hauptmenue"]({ aktion: "zeigen" }));
+  pruefe(!(await offen(p2)), "… auch nicht über „allen zeigen“");
+  await p2.close();
 }
 
 // --- Leiste unten, Foundry-Oberfläche sichtbar, Untermenü
@@ -219,7 +258,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe((await eintraege(page)).length === 5 && (await page.evaluate(() => window.__escFoundry)) === 1, "Esc im Untermenü führt zurück, ohne Foundry zu erreichen");
   await page.click('.fhm-eintrag[data-index="0"]');
   await page.click('.fhm-eintrag[data-art="charakter"]');
-  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen"))), "sichtbar: Bogen öffnet über der Startseite, die offen bleibt");
+  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen:ailinn"))), "sichtbar: Bogen öffnet über der Startseite, die offen bleibt");
   await page.click(".fhm-heim");
   pruefe((await eintraege(page)).length === 5, "„Zurück (Home)“ führt zur obersten Ebene");
   await page.click('.fhm-eintrag[data-art="szene"]');
@@ -291,12 +330,33 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.evaluate(async () => (await import("/modules/fantasy-hauptmenue/module/menue.mjs")).schliessen());
   await zu(page);
 
+  // Gruppe: übernehmen, ablegen, entfernen; Anzeigekonto ausnehmen
+  await page.click('#fantasy-hauptmenue-konfig [data-gruppe-zug="uebernehmen"]');
+  pruefe(await page.$$eval("#fantasy-hauptmenue-konfig .fhm-gruppenliste li", (l) => l.map((li) => li.textContent).join("|")) === "Ailinn Sturmfeder|Borin Eisenfaust", "Spielercharaktere übernehmen");
+  await page.evaluate(() => {
+    const ziel = document.querySelector('#fantasy-hauptmenue-konfig [data-ablage="gruppe"]');
+    const dt = new DataTransfer(); dt.setData("text/plain", JSON.stringify({ type: "Actor", uuid: "Actor.haendler" }));
+    ziel.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt }));
+  });
+  await page.waitForSelector('#fantasy-hauptmenue-konfig .fhm-gruppenliste li[data-mitglied="2"]');
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig li[data-mitglied="2"]', (li) => li.textContent) === "Händler Ostrich", "NSC per Ablegen hinzugefügt");
+  await page.click('#fantasy-hauptmenue-konfig [data-gruppe-zug="weg"][data-i="1"]');
+  await page.check('#fantasy-hauptmenue-konfig input[name="ausgenommen"][value="tisch"]');
+  // Vorlage „Zeit der Asche“
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="vorlage"]', "zda");
+  await page.click('#fantasy-hauptmenue-konfig [data-knopf="vorlage"]');
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig input[name="a.5.name"]', (i) => i.value) === "Gebrochene Versprechen" && (await page.$eval('#fantasy-hauptmenue-konfig input[name="a.0.bild"]', (i) => i.value)) === "welt/akt2.jpg", "Vorlage trägt die Kapitel ein, vorhandene Aktbilder bleiben");
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="position"]', (e) => e.value) === "leiste" && (await page.$eval('#fantasy-hauptmenue-konfig select[name="oberflaeche"]', (e) => e.value)) === "sichtbar" && (await page.$eval('#fantasy-hauptmenue-konfig input[name="titelAusAkt"]', (e) => e.checked)), "Vorlage: Leiste, sichtbare Oberfläche, Titel aus dem Akt");
+  pruefe(await page.$$eval('#fantasy-hauptmenue-konfig select[name$=".art"]', (l) => l.map((s) => s.value).includes("gruppe")), "Vorlage ergänzt den Eintrag „Die Gruppe“");
+
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="alle"]');
   const gespeichert = await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration"));
-  pruefe(gespeichert.anzeigen === "alle" && gespeichert.effekt === "schnee" && gespeichert.akzent === "#ff8800" && gespeichert.eintraege[4].ziel === "https://example.org/regeln", "„Speichern und allen zeigen“ speichert");
-  pruefe(gespeichert.akte.map((a) => a.name).join() === "Akt II,Akt I" && gespeichert.aktuellerAkt === 0, "Akte und laufender Akt gespeichert");
+  // Die Vorlage hat Effekt, Akzentfarbe und Titelausrichtung gesetzt und „Die Gruppe“ nach „Fortsetzen“ eingefügt
+  pruefe(gespeichert.anzeigen === "alle" && gespeichert.effekt === "glut" && gespeichert.akzent === "" && gespeichert.eintraege[5].ziel === "https://example.org/regeln" && gespeichert.eintraege[1].art === "gruppe", "„Speichern und allen zeigen“ speichert");
+  pruefe(gespeichert.akte[0].name === "Höllenritterhügel" && gespeichert.akte[0].bild === "welt/akt2.jpg", "Akte aus der Vorlage gespeichert");
+  pruefe(gespeichert.gruppe.join() === "Actor.ailinn,Actor.haendler" && gespeichert.ausgenommen.join() === "tisch", "Gruppe und ausgenommene Konten gespeichert");
   pruefe(await page.evaluate(async () => { const n = await game.modules.get("fantasy-hauptmenue").api.aktSetzen(2); return n === 2 && game.settings.get("fantasy-hauptmenue", "konfiguration").aktuellerAkt === 1; }), "aktSetzen(2) per Makro");
-  pruefe(gespeichert.position === "leiste" && gespeichert.titelAusrichtung === "links" && gespeichert.oberflaeche === "sichtbar" && gespeichert.eintraege[2].art === "untermenue" && gespeichert.eintraege[3].ebene === 1, "… mit Leiste, Ausrichtung, Oberfläche und Einrückung");
+  pruefe(gespeichert.position === "leiste" && gespeichert.titelAusrichtung === "rechts" && gespeichert.oberflaeche === "sichtbar" && gespeichert.eintraege[3].art === "untermenue" && gespeichert.eintraege[4].ebene === 1, "… mit Leiste, Ausrichtung, Oberfläche und Einrückung");
   pruefe(await page.evaluate(() => window.__socket.gesendet.some(([n, d]) => n === "module.fantasy-hauptmenue" && d.aktion === "zeigen")), "… und sendet an alle");
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');
   pruefe(!(await page.$("#fantasy-hauptmenue-konfig")), "Speichern schließt das Fenster");

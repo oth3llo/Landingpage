@@ -9,7 +9,9 @@
       "makro": "Lancer la macro",
       "url": "Ouvrir le lien",
       "einstellungen": "Paramètres",
-      "abmelden": "Quitter la partie"
+      "abmelden": "Quitter la partie",
+      "gruppe": "Le groupe",
+      "akteur": "Voir l'acteur"
     },
     "Gruppe": "Le groupe",
     "Online": "présent",
@@ -32,6 +34,7 @@
       "UeberspringenHinweis": "Uniquement pour ce navigateur. Maj+M l'ouvre toujours.",
       "Taste": "Ouvrir ou fermer le menu principal",
       "TasteHinweis": "Affiche l'écran d'accueil à tout moment."
-    }
+    },
+    "NSC": "PNJ"
   }
 }

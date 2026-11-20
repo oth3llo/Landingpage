@@ -16,7 +16,11 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 - **Foundry-Oberfläche sichtbar lassen** (wahlweise): Die Startseite liegt dann in der Spielfläche unter Werkzeugen, Seitenleiste und Hotbar. Fenster wie Charakterbögen öffnen sich darüber, die Startseite bleibt stehen, Esc gehört weiter Foundry. Die Ränder richten sich nach der tatsächlich belegten Fläche (auch beim Ein- und Ausklappen der Seitenleiste).
 - Titel mit kleiner Zeile darüber und Untertitel; Titelstil Goldglanz, Leuchten (gesperrt, mit wanderndem Lichtfleck) oder schlicht; Schriftstärke dünn, normal oder fett. Eigene Schriften (z. B. eine dünne Groteske) in Foundrys Einstellungen unter „Schriften“ hinzufügen, dann stehen sie hier zur Wahl.
 - Menüeinträge frei zusammenstellbar und sortierbar: Fortsetzen, eigener Charakter, Untermenü, Journal, Szene, Makro, Verweis, Einstellungen, Spiel verlassen. Eingerückte Einträge erscheinen erst nach Wahl ihres Untermenüs, darunter „Zurück (Home)“ (Esc oder Rücktaste führen ebenfalls zurück). Jeder Eintrag für alle, nur Spieler oder nur die Spielleitung. Journale öffnen sich lesbar direkt im Menü (Seitenliste und Text; Geheimnisblöcke sehen nur Besitzer).
-- Seitenleiste: Ankündigung (z. B. nächste Sitzung) und die Gruppe mit Charakterbild und Anwesenheit (aktualisiert sich, wenn jemand kommt oder geht).
+- **Grundidee:** Spieler können jederzeit in die Welt, solange der Server läuft, und von der Startseite aus Journale, Lore, Handouts und Charaktere ansehen. Bögen und Journale öffnen sich als Foundry-Fenster **über** der Startseite; verlassen wird sie nur über „Fortsetzen“ (oder indem man eine Szene betrachtet). Esc bleibt bei Foundry und schließt dort Fenster.
+- **Gruppe:** Im Fenster Charaktere und NSCs per Ziehen aus der Akteur-Seitenleiste festlegen (oder „Spielercharaktere übernehmen“). Ohne Festlegung: die PF2e-Gruppe bzw. die den Spielern zugewiesenen Charaktere, nie Konten ohne Charakter. Sie erscheinen im Gruppenkasten und im Menüeintrag „Die Gruppe“ als Untermenü; ein Klick öffnet den Bogen (ohne Leserecht nur das Bild).
+- **Anzeigekonten** (Spielbrett, Tischbildschirm) lassen sich ausnehmen: Ihnen erscheint die Startseite nie von selbst.
+- **Vorlagen** im Fenster: „Kino-Leiste“ und „Zeit der Asche (PF2e)“ setzen Anordnung, Titel und Oberfläche mit einem Klick; Menüeinträge bleiben erhalten.
+- Seitenleiste: Ankündigung (z. B. nächste Sitzung) und die Gruppe mit Bild, Spielername und Anwesenheit.
 - Fußzeile mit wechselnden Tipps oder Zitaten wie auf einem Ladebildschirm.
 - Musik in Schleife (Playlist-Lautstärke, blendet beim Fortsetzen aus, Stummschalter), Klänge beim Auswählen und Bestätigen (Oberflächen-Lautstärke).
 - Standardbeschriftungen in Foundrys Sprache: Deutsch, Englisch, Französisch, Spanisch, Portugiesisch (Brasilien), Italienisch. Eigene Beschriftungen ersetzen sie.
@@ -46,6 +50,15 @@ Hooks: `fantasyHauptmenueGeoeffnet` (mit dem Wurzelelement) und `fantasyHauptmen
 ## Installieren
 
 `python3 foundry/hauptmenue/packen.py` erzeugt `foundry/fantasy-hauptmenue.zip`. Das ZIP so entpacken, dass `Data/modules/fantasy-hauptmenue/module.json` existiert, dann in der Welt unter „Module verwalten“ aktivieren. Für Installation und Updates über eine Manifest-URL fehlen in `module.json` noch `manifest` und `download`, sobald das Modul in einem öffentlichen Repo liegt.
+
+## Aktualisieren
+
+Ohne Manifest-Adresse kann Foundry das Modul nicht selbst aktualisieren. Von Hand:
+
+- Nur Code oder Stile geändert (der übliche Fall): Dateien in `Data/modules/fantasy-hauptmenue/` ersetzen, dann im Browser neu laden (F5, notfalls Strg+F5). Jeder Spieler bekommt die neue Fassung beim nächsten Laden. Kein Neustart von Foundry nötig.
+- `module.json` geändert (neue Version, neue Sprache, neue Dateien): zusätzlich die Welt einmal verlassen und neu starten („Zurück zur Einrichtung“), Foundry selbst muss nicht neu starten.
+
+Mit einer öffentlich erreichbaren `module.json` (Manifest) und einem ZIP je Version bietet Foundry Updates in der Einrichtung selbst an.
 
 ## Testen
 

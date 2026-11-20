@@ -18,14 +18,15 @@ Hooks.once("init", () => {
   game.keybindings.register(MODUL_ID, "umschalten", {
     name: "HAUPTMENUE.Einstellung.Taste", hint: "HAUPTMENUE.Einstellung.TasteHinweis",
     editable: [{ key: "KeyM", modifiers: ["Shift"] }],
-    onDown: () => { istOffen() ? schliessen() : oeffnen(); return true; },
+    // Spieler öffnen damit nur; verlassen geht für sie bewusst nur über „Fortsetzen“
+    onDown: () => { if (!istOffen()) oeffnen(); else if (game.user.isGM) schliessen(); return true; },
   });
 });
 
 Hooks.once("ready", () => {
   const modul = game.modules.get(MODUL_ID);
   if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle, aktSetzen };
-  game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen") oeffnen(); });
+  game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen" && !ausgenommen()) oeffnen(); });
   if (sollBeimStartZeigen()) {
     try { sessionStorage.setItem(SITZUNG, "1"); } catch { /* privates Fenster */ }
     oeffnen();
@@ -33,7 +34,7 @@ Hooks.once("ready", () => {
 });
 
 function sollBeimStartZeigen() {
-  if (game.settings.get(MODUL_ID, "ueberspringen")) return false;
+  if (game.settings.get(MODUL_ID, "ueberspringen") || ausgenommen()) return false;
   const k = konfigurationLesen();
   if (k.anzeigen === "aus") return false;
   if (k.anzeigen === "spieler" && game.user.isGM) return false;
@@ -41,6 +42,9 @@ function sollBeimStartZeigen() {
   if (k.einmalProSitzung) { try { if (sessionStorage.getItem(SITZUNG)) return false; } catch { /* privates Fenster */ } }
   return true;
 }
+
+/** Anzeigekonten u. Ä., denen die Startseite nie von selbst erscheint. */
+const ausgenommen = () => konfigurationLesen().ausgenommen.includes(game.user.id);
 
 /** Zeigt allen verbundenen Spielern das Menü (z. B. zu Sitzungsbeginn oder als Pausenbildschirm). */
 function anAlle() {

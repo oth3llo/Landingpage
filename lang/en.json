@@ -9,7 +9,9 @@
       "url": "Open Link",
       "einstellungen": "Settings",
       "abmelden": "Leave Game",
-      "untermenue": "Submenu"
+      "untermenue": "Submenu",
+      "gruppe": "The Party",
+      "akteur": "Show actor"
     },
     "Gruppe": "The Party",
     "Online": "online",
@@ -61,7 +63,7 @@
       "Ueberspringen": "Skip main menu on startup",
       "UeberspringenHinweis": "This browser only. Shift+M still opens it.",
       "Taste": "Open or close main menu",
-      "TasteHinweis": "Shows the start screen again at any time."
+      "TasteHinweis": "Opens the landing page at any time. Only the GM can close it this way; players leave via “Continue”."
     },
     "Konfig": {
       "Titel": "Design main menu",
@@ -142,7 +144,22 @@
       "AktNeu": "Add act",
       "TitelAusrichtungHinweis": "Horizontal position and height of the title. \"Top\" keeps the middle of the picture clear when the subject sits there.",
       "TitelAusAkt": "Title from act",
-      "TitelAusAktHinweis": "The current act's name becomes the large title. In the line above and the subtitle, {nr} and {roem} stand for the act number, e.g. \"Age of Ashes · Chapter {nr}\"."
+      "TitelAusAktHinweis": "The current act's name becomes the large title. In the line above and the subtitle, {nr} and {roem} stand for the act number, e.g. \"Age of Ashes · Chapter {nr}\".",
+      "Vorlage": "Preset",
+      "VorlageAnwenden": "Apply",
+      "VorlageHinweis": "Sets layout, title and interface (bar at the bottom, title top right, Foundry interface visible). “Age of Ashes” also fills in the six chapters; existing act images are kept. Menu entries are kept. Nothing changes until you save.",
+      "VorlageAngewendet": "Preset filled in. Check, then save.",
+      "GruppeTitel": "Party",
+      "GruppeHinweis": "Who appears in the party box and in the menu entry “The Party”. Clicking a member opens their sheet above the landing page (without permission only the portrait).",
+      "GruppeLeer": "Nobody set yet. Shown automatically: {namen}",
+      "GruppeAblegen": "Drag characters or NPCs from the actor sidebar here",
+      "GruppeUebernehmen": "Add player characters",
+      "GruppeFehlt": "not found",
+      "NurAkteure": "Only actors can be dropped here.",
+      "JournalAnzeige": "Open journals",
+      "JournalAnzeigeHinweis": "The Foundry window shows every page type (including PDFs and videos); the reading panel matches the landing page but shows only text and images.",
+      "Ausgenommen": "Never show automatically to",
+      "AusgenommenHinweis": "For display accounts such as a table screen. The key or a macro still opens it there."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -167,6 +184,15 @@
     "Hoehe": {
       "oben": "top",
       "mitte": "middle"
+    },
+    "NSC": "NPC",
+    "JournalAnzeige": {
+      "fenster": "as Foundry window above the landing page",
+      "menue": "as reading panel in the menu"
+    },
+    "Vorlage": {
+      "kino": "Cinema bar (as in the reference)",
+      "zda": "Age of Ashes (PF2e)"
     }
   }
 }
