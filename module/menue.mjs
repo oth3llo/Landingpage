@@ -4,7 +4,7 @@ import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
 import { akteurOeffnen, besitzer, gruppenAkteure } from "./akteure.mjs";
 import { BEREICHE, bereichKlick, bereichZeichnen, leserSchliessen } from "./bereiche.mjs";
-import { begriff, schriften, stilVon } from "./stile.mjs";
+import { PROFILE, begriff, schriften, stilVon } from "./stile.mjs";
 
 export { el };
 let offen = null; // { wurzel, k, stopp: [], musik, ... }
@@ -125,7 +125,7 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   const f = farben(k);
   const baum = sichtbareEintraege(k);
   const sichtbar = k.oberflaeche === "sichtbar";
-  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, wenigBewegung() ? "fhm-ruhig" : ""];
+  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", wenigBewegung() ? "fhm-ruhig" : ""];
   const sch = schriften(k);
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),

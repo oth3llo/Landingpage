@@ -52,7 +52,7 @@ function gruppeBereich({ k }) {
           spieler.length ? el("p", { class: `fhm-spieler ${da ? "fhm-da" : "fhm-fort"}` }, el("i", { class: "fhm-status", "aria-hidden": "true" }), el("span", { text: spieler.map((u) => u.name).join(", ") })) : null),
         el("div", { class: "fhm-karte-fuss" },
           s.stufe !== null ? el("div", { class: "fhm-siegelzeile" }, el("div", { class: "fhm-stufe", title: begriff(k, "Bereich.Stufe"), "data-titel": begriff(k, "Bereich.Stufe") }, el("span", { text: String(s.stufe) }))) : null,
-          s.stufe !== null ? el("p", { class: "fhm-stufe-titel", text: begriff(k, "Bereich.Stufe") }) : null,
+          s.stufe !== null ? el("p", { class: "fhm-stufe-titel" }, el("span", { text: begriff(k, "Bereich.Stufe") }), el("b", { text: ` ${s.stufe}` })) : null,
           el("p", { class: "fhm-herkunft", text: [s.abstammung, s.klasse].filter(Boolean).join(" · ") }),
           s.balken.map((v) => {
             const name = begriff(k, `Bereich.${v.art.toUpperCase()}`);

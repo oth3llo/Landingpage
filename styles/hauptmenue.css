@@ -930,6 +930,74 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-karte:hover { filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 10px rgba(232, 196, 108, 0.3)); }
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-karte:hover .fhm-karte-bild { transform: scale(1.04); }
 
+/* ================================================================ Midgard: gemalter Kartenrahmen (grafiken/midgard/karte.webp, 1024 × 1536)
+   Das Bild liegt über dem Porträt (Fenster transparent) und unter Text, Leisten und Knöpfen. Alle Flächen in
+   Prozent der Vorlage, Schriften in cqw der Kartenbreite: die Karte skaliert als Ganzes. */
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-stufe-titel b { display: none; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karten { container-type: size; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte {
+  aspect-ratio: 2 / 3; height: auto; max-height: none; container-type: inline-size;
+  width: min(calc((100cqw - (var(--fhm-anzahl) - 1) * 24px) / var(--fhm-anzahl)), calc(100cqh * 2 / 3), 360px);
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen { display: block; height: 100%; padding: 0; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen::before {
+  inset: 0; z-index: 2; border-radius: 0; box-shadow: none; pointer-events: none;
+  background: url("../grafiken/midgard/karte.webp") center / 100% 100% no-repeat;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen::after { content: none; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fuss { display: contents; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-siegelzeile { display: none; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen > *, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf > *, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fuss > * { position: absolute; z-index: 3; margin: 0; }
+/* Porträt hinter dem Rahmen, Landschaft dahinter */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster { left: 11.52%; top: 18.88%; width: 76.95%; height: 43.49%; z-index: 1; flex: none; border: 0; border-radius: 3%; box-shadow: none; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster::after { box-shadow: inset 0 0 6cqw rgba(0, 0, 0, 0.55); border-radius: 0; }
+/* Name im blauen Banner */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf h3 {
+  left: 7.23%; top: 6.51%; width: 85.55%; height: 5.86%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
+  font-size: 6.4cqw; line-height: 1; color: #f3e1b0; letter-spacing: 0.02em;
+  background: none; border: 0; box-shadow: none; clip-path: none; text-shadow: 0 0.3cqw 0 #000, 0 0 2cqw rgba(0, 0, 0, 0.7);
+}
+/* Spieler in der schmalen Leiste */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler {
+  left: 21.29%; top: 14.39%; width: 57.42%; height: 2.41%; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; padding: 0;
+  font-size: 3.5cqw; color: #e6d3a8; background: none; border: 0; text-shadow: 0 0.2cqw 0 #000;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler::after { content: none; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler .fhm-status { width: 1.6cqw; height: 1.6cqw; }
+/* Grad in der Platte unter dem Siegel */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel {
+  left: 25.20%; top: 68.10%; width: 49.22%; height: 2.41%; display: flex; align-items: center; justify-content: center; gap: 0.6em;
+  align-items: baseline; line-height: 1; padding-top: 0.6cqw;
+  font-size: 3.9cqw; letter-spacing: 0.06em; color: #e6d3a8; text-shadow: 0 0.2cqw 0 #000;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel::after { content: none; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel b { display: inline; line-height: 1; font-family: var(--fhm-schrift); font-size: 1.35em; color: #f3c46a; }
+/* Rasse und Typ */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-herkunft {
+  left: 10.16%; top: 72.46%; width: 79.69%; height: 4.56%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
+  font-size: 5cqw; color: #f0dfb4; text-shadow: 0 0.25cqw 0 #000; white-space: nowrap; overflow: hidden;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-herkunft::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-herkunft::after { content: none; }
+/* LP und AP in der roten Platte */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-tp { margin: 0; height: auto; background: rgba(0, 0, 0, 0.45); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6); }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-balken-lp { left: 10.94%; top: 79.36%; width: 78.12%; height: 1.69%; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-balken-ap { left: 10.94%; top: 81.51%; width: 78.12%; height: 1.69%; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-balken-tp { left: 10.94%; top: 79.95%; width: 78.12%; height: 2.60%; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-tp span { display: flex; align-items: center; justify-content: center; height: 100%; font: 700 2.9cqw/1 var(--fhm-tag-schrift); color: #fff; text-shadow: 0 0.2cqw 0 #000; }
+/* Knöpfe auf den blauen Platten: nur Beschriftung, Klickfläche und Schein */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe { left: 8.89%; top: 85.74%; width: 82.13%; height: 5.14%; display: grid; grid-template-columns: 1fr 1fr; gap: 3.2%; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe button {
+  height: 100%; padding: 0; gap: 0.5em; border: 0; border-radius: 0.6cqw; box-shadow: none; filter: none;
+  background: none; font-size: 4cqw; color: #f3e1b0; text-shadow: 0 0.25cqw 0 #000; transition: background 0.2s, box-shadow 0.2s, color 0.2s;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe button:hover, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe button:focus-visible {
+  transform: none; filter: none; color: #fff; background: rgba(255, 220, 150, 0.12); box-shadow: inset 0 0 2.5cqw rgba(255, 210, 120, 0.45); outline: none;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte:hover .fhm-karte-bild { transform: scale(1.04); }
+@media (max-width: 900px) {
+  #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte { width: min(260px, 80vw); }
+}
+
 /* Schließen-X als Siegel */
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-zu { border-radius: 50%; transform: none; color: #e9c877; background: var(--fhm-nacht); border: 1px solid var(--fhm-blattgold); }
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-zu i { transform: none; }

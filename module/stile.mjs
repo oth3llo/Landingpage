@@ -13,6 +13,7 @@ export const PROFILE = {
     titel: '"Belwe", "Belwe Medium BT", "Belwe Lt BT", "Alegreya SC", "Alegreya", "Palatino Linotype", Georgia, serif',
     lese: '"Alegreya", "Palatino Linotype", Georgia, serif',
     marke: '"Alegreya SC", "Alegreya", Georgia, serif',
+    kartengrafik: true, // grafiken/midgard/karte.webp: gemalter Kartenrahmen statt CSS-Rahmen
   },
 };
 

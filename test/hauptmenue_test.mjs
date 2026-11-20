@@ -396,6 +396,18 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(karte.grad === "Grad 4" && karte.herkunft === "Mensch · Barde" && karte.leisten === "LP 11 / 14 | AP 20 / 31", "Midgard-Karte: Grad, Rasse und Typ, LP und AP");
   const schriftGeladen = await page.evaluate(async () => { await document.fonts.load('700 20px "Alegreya SC"'); return document.fonts.check('700 20px "Alegreya SC"'); });
   pruefe(schriftGeladen, "mitgelieferte Schrift Alegreya SC lädt");
+  await page.waitForTimeout(1200); // Einblenden (mit Kippung) abwarten
+  const rahmen = await page.evaluate(async () => {
+    const innen = document.querySelector(".fhm-karte-innen");
+    const bild = getComputedStyle(innen, "::before").backgroundImage;
+    const url = bild.match(/url\("?([^")]+)"?\)/)?.[1];
+    const antwort = url ? await fetch(url) : null;
+    const k = document.querySelector(".fhm-karte").getBoundingClientRect();
+    return { grafik: document.getElementById("fantasy-hauptmenue").classList.contains("fhm-kartengrafik"), url, ok: antwort?.ok, verhaeltnis: k.width / k.height };
+  });
+  pruefe(rahmen.grafik && rahmen.url?.endsWith("grafiken/midgard/karte.webp") && rahmen.ok, "Midgard: gemalter Kartenrahmen wird geladen");
+  pruefe(Math.abs(rahmen.verhaeltnis - 2 / 3) < 0.01, `Karte im Seitenverhältnis 2:3 (${rahmen.verhaeltnis.toFixed(3)})`);
+  pruefe(await page.$eval(".fhm-stufe-titel", (p) => p.textContent) === "Grad 4", "Grad als „Grad 4“ in der Platte unter dem Siegel");
   await page.waitForTimeout(1200);
   if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-midgard-gruppe.png") });
   await page.close();
