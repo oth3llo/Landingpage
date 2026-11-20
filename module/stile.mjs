@@ -7,6 +7,9 @@ export const PROFILE = {
     titel: '"Modesto Condensed", "Amiri", serif',
     lese: '"Amiri", "Signika", Georgia, serif',
     marke: '"Signika", "Roboto", sans-serif',
+    kartengrafik: true, // grafiken/pathfinder/karte.webp
+    karteName: '"Modesto Condensed", "Amiri", serif',
+    karteText: '"Signika", "Roboto", sans-serif',
   },
   midgard: {
     // Belwe zuerst, falls in Foundrys Schriftverwaltung (oder auf dem Rechner) vorhanden; sie liegt dem Modul nicht bei
@@ -14,6 +17,9 @@ export const PROFILE = {
     lese: '"Alegreya", "Palatino Linotype", Georgia, serif',
     marke: '"Alegreya SC", "Alegreya", Georgia, serif',
     kartengrafik: true, // grafiken/midgard/karte.webp: gemalter Kartenrahmen statt CSS-Rahmen
+    // Pixelschriften passend zum Pixel-Rahmen (beide SIL OFL, liegen bei)
+    karteName: '"Jacquarda Bastarda 9", "Pixelify Sans", "Alegreya SC", serif',
+    karteText: '"Pixelify Sans", "Alegreya SC", sans-serif',
   },
 };
 
@@ -25,7 +31,7 @@ export function stilVon(k) {
 /** Schriften als CSS-Variablen; eine eigene Wahl im Fenster geht für Titel und Leiste vor. */
 export function schriften(k) {
   const p = PROFILE[stilVon(k)];
-  return { titel: k.schrift ? `"${k.schrift}", ${p.titel}` : p.titel, lese: p.lese, marke: p.marke };
+  return { titel: k.schrift ? `"${k.schrift}", ${p.titel}` : p.titel, lese: p.lese, marke: p.marke, karteName: p.karteName, karteText: p.karteText };
 }
 
 /** Begriff je Stil: zuerst HAUPTMENUE.Stil.<stil>.<schluessel>, sonst der allgemeine. */

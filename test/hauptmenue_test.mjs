@@ -52,6 +52,13 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
 }
 
 // ------------------------------------------------------------ Browser
+// Lage eines Kartentexts in Prozent der Karte und ob der Text ganz in seiner Fläche liegt
+const kartenLage = (page, sel) => page.$eval(".fhm-karte", (karte, sel) => {
+  const k = karte.getBoundingClientRect(), e = karte.querySelector(sel), r = e.getBoundingClientRect();
+  const bereich = document.createRange(); bereich.selectNodeContents(e); const t = bereich.getBoundingClientRect();
+  return { oben: (r.top - k.top) / k.height * 100, unten: (r.bottom - k.top) / k.height * 100, text: e.textContent, drin: t.top >= r.top - 1 && t.bottom <= r.bottom + 1 && t.left >= r.left - 1 && t.right <= r.right + 1 };
+}, sel);
+
 const browser = await chromium.launch();
 const fehler = [];
 
@@ -229,6 +236,13 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const karten = await page.$$eval(".fhm-karte", (l) => l.map((c) => [c.querySelector("h3").textContent, c.querySelector(".fhm-stufe span")?.textContent, c.querySelector(".fhm-herkunft").textContent, c.querySelector(".fhm-tp span")?.textContent, c.classList.contains("fhm-eigen")].join("|")));
   pruefe(karten.join(" / ") === "Ailinn Sturmfeder|6|Elfe · Klerikerin|54 / 78|true / Borin Eisenfaust|6|Zwerg · Kämpfer|90 / 90|false", "Gruppe: Karten mit Stufe, Abstammung, Klasse, Trefferpunkten; eigener Charakter erkannt");
   pruefe(new Set(await page.$$eval(".fhm-menue li", (l) => l.map((li) => li.offsetTop))).size === 1, "Leiste bleibt bei sechs Einträgen einzeilig");
+  await page.waitForTimeout(900);
+  const stufe = await kartenLage(page, ".fhm-stufe-titel"), herkunftP = await kartenLage(page, ".fhm-herkunft");
+  pruefe(stufe.text === "Stufe 6" && Math.abs(stufe.oben - 1042 / 15.36) < 0.5 && Math.abs(stufe.unten - 1082 / 15.36) < 0.5 && stufe.drin, `Pathfinder: „Stufe 6“ in der Platte unter dem Siegel (${stufe.oben.toFixed(1)}–${stufe.unten.toFixed(1)} %)`);
+  const fensterP = await kartenLage(page, ".fhm-karte-fenster");
+  pruefe(Math.abs(fensterP.oben - 289 / 15.36) < 0.5 && Math.abs(fensterP.unten - 957 / 15.36) < 0.5, `Porträt sitzt im Fenster des Rahmens (${fensterP.oben.toFixed(1)}–${fensterP.unten.toFixed(1)} %)`);
+  pruefe(herkunftP.text === "Elfe · Klerikerin" && Math.abs(herkunftP.oben - 1112 / 15.36) < 0.5 && herkunftP.drin, "Pathfinder: Abstammung und Klasse in der breiten Platte darunter");
+  pruefe(await page.evaluate(async () => { const b = getComputedStyle(document.querySelector(".fhm-karte-innen"), "::before").backgroundImage; const u = b.match(/url\("?([^")]+)"?\)/)?.[1]; return !!u && u.endsWith("grafiken/pathfinder/karte.webp") && (await fetch(u)).ok; }), "Pathfinder: gemalter Kartenrahmen wird geladen");
   pruefe(await page.$eval(".fhm-eintrag.fhm-aktiv", (b) => b.dataset.art) === "gruppe" && !(await page.$eval(".fhm-heim", (b) => b.hidden)), "aktiver Eintrag markiert, „Zurück (Home)“ sichtbar");
   pruefe(await page.$$eval(".fhm-karte-knoepfe button[data-bereich-aktion=bogen] span", (l) => l.map((e) => e.textContent).join()) === "Bearbeiten,Bogen", "eigener Bogen „Bearbeiten“, fremder „Bogen“");
   await page.waitForTimeout(1200);
@@ -407,7 +421,10 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   });
   pruefe(rahmen.grafik && rahmen.url?.endsWith("grafiken/midgard/karte.webp") && rahmen.ok, "Midgard: gemalter Kartenrahmen wird geladen");
   pruefe(Math.abs(rahmen.verhaeltnis - 2 / 3) < 0.01, `Karte im Seitenverhältnis 2:3 (${rahmen.verhaeltnis.toFixed(3)})`);
-  pruefe(await page.$eval(".fhm-stufe-titel", (p) => p.textContent) === "Grad 4", "Grad als „Grad 4“ in der Platte unter dem Siegel");
+  const grad = await kartenLage(page, ".fhm-stufe-titel"), herkunftM = await kartenLage(page, ".fhm-herkunft");
+  pruefe(grad.text === "Grad 4" && Math.abs(grad.oben - 1046 / 15.36) < 0.5 && Math.abs(grad.unten - 1083 / 15.36) < 0.5 && grad.drin, `Midgard: „Grad 4“ in der Platte unter dem Siegel (${grad.oben.toFixed(1)}–${grad.unten.toFixed(1)} %)`);
+  pruefe(herkunftM.text === "Mensch · Barde" && Math.abs(herkunftM.oben - 1113 / 15.36) < 0.5 && herkunftM.drin, "Midgard: Rasse und Typ in der breiten Platte darunter");
+  pruefe(await page.$eval(".fhm-karte-kopf h3", (h) => getComputedStyle(h).fontFamily.startsWith('"Jacquarda Bastarda 9"')) && (await page.evaluate(async () => { await document.fonts.load('20px "Jacquarda Bastarda 9"'); await document.fonts.load('20px "Pixelify Sans"'); return document.fonts.check('20px "Jacquarda Bastarda 9"') && document.fonts.check('20px "Pixelify Sans"'); })), "Midgard-Karten: Pixelschriften geladen");
   await page.waitForTimeout(1200);
   if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-midgard-gruppe.png") });
   await page.close();

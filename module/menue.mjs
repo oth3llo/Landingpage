@@ -130,7 +130,7 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
     role: sichtbar ? "region" : "dialog", "aria-modal": sichtbar ? null : "true", "aria-label": k.titel || game.world?.title || "",
-    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, "--fhm-schrift": sch.titel, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-gewicht": k.gewicht, "--fhm-vignette": String(k.vignette / 100) },
+    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, "--fhm-schrift": sch.titel, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-karte-name": sch.karteName, "--fhm-karte-text": sch.karteText, "--fhm-gewicht": k.gewicht, "--fhm-vignette": String(k.vignette / 100) },
   },
   hintergrund(k, f),
   k.effekt === "nebel" ? el("div", { class: "fhm-nebel", "aria-hidden": "true" }, el("i"), el("i")) : null,
