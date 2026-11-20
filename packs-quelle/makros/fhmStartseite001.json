@@ -1,0 +1,15 @@
+{
+  "_id": "fhmStartseite001",
+  "_key": "!macros!fhmStartseite001",
+  "name": "Startseite öffnen oder schließen",
+  "type": "script",
+  "scope": "global",
+  "command": "// Fantasy-Hauptmenü: Startseite jederzeit von Hand öffnen (oder wieder schließen).\nconst api = game.modules.get(\"fantasy-hauptmenue\")?.api;\nif (!api) return ui.notifications.warn(\"Das Modul „Fantasy-Hauptmenü“ ist nicht aktiv.\");\nif (api.istOffen()) api.schliessen();\nelse api.oeffnen();",
+  "img": "icons/svg/house.svg",
+  "folder": null,
+  "sort": 100000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {}
+}

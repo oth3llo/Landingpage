@@ -1,0 +1,15 @@
+{
+  "_id": "fhmAllenZeigen01",
+  "_key": "!macros!fhmAllenZeigen01",
+  "name": "Startseite allen zeigen (Spielleitung)",
+  "type": "script",
+  "scope": "global",
+  "command": "// Fantasy-Hauptmenü: holt die Startseite bei allen verbundenen Spielern auf den Schirm (nur Spielleitung).\nconst api = game.modules.get(\"fantasy-hauptmenue\")?.api;\nif (!api) return ui.notifications.warn(\"Das Modul „Fantasy-Hauptmenü“ ist nicht aktiv.\");\napi.anAlle();",
+  "img": "icons/svg/eye.svg",
+  "folder": null,
+  "sort": 200000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {}
+}

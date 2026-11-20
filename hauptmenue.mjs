@@ -1,6 +1,6 @@
 // Fantasy-Hauptmenü: Startbildschirm im Stil moderner Fantasy-Rollenspiele für Foundry VTT.
 import { MODUL_ID, STANDARD, konfigurationLesen, t } from "./module/konfiguration.mjs";
-import { istOffen, oeffnen, schliessen } from "./module/menue.mjs";
+import { istOffen, oeffnen, oeffnungsgrund, schliessen } from "./module/menue.mjs";
 import { KonfigFenster } from "./module/konfig-fenster.mjs";
 
 const SITZUNG = `${MODUL_ID}.gezeigt`;
@@ -29,8 +29,16 @@ Hooks.once("ready", () => {
   game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen" && !ausgenommen()) oeffnen(); });
   if (sollBeimStartZeigen()) {
     try { sessionStorage.setItem(SITZUNG, "1"); } catch { /* privates Fenster */ }
-    oeffnen();
+    oeffnen(null, { grund: "start" });
   }
+  // Pause: Startseite zeigen; endet die Pause, schließt sich eine dadurch geöffnete Startseite wieder
+  Hooks.on("pauseGame", (pausiert) => {
+    const k = konfigurationLesen();
+    if (pausiert) {
+      if (k.pauseZeigen === "aus" || (k.pauseZeigen === "spieler" && game.user.isGM) || ausgenommen()) return;
+      oeffnen(null, { grund: "pause" });
+    } else if (k.pauseSchliessen && istOffen() && oeffnungsgrund() === "pause") schliessen();
+  });
 });
 
 function sollBeimStartZeigen() {

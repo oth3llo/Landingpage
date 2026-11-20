@@ -9,7 +9,7 @@ import zipfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 ZIEL = os.path.join(HIER, "..", "fantasy-hauptmenue.zip")
-TEILE = ["module.json", "hauptmenue.mjs", "module", "styles", "lang", "beispiele", "README.md"]
+TEILE = ["module.json", "hauptmenue.mjs", "module", "styles", "lang", "packs", "beispiele", "README.md"]
 
 with zipfile.ZipFile(ZIEL, "w", zipfile.ZIP_DEFLATED) as z:
     for teil in TEILE:

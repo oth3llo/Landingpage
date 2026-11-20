@@ -53,6 +53,7 @@
       testUserPermission(u) { return u.isGM || !nurSL; },
       getFlag(m, k) { return this.flags[m]?.[k]; },
       async setFlag(m, k, v) { (this.flags[m] ??= {})[k] = v; return this; },
+      async update(d) { for (const [k, v] of Object.entries(d)) setzePfad(this, k, v); return this; },
       sheet: { render: () => window.__geoeffnet.push(`seite:${id}`) },
     };
     dokumente[p.uuid] = p;
@@ -77,6 +78,8 @@
     ["q2", "Warbal finden", "<p>Der Goblinhäuptling ist verschwunden.</p>", 2, false, { "fantasy-hauptmenue": { status: "erledigt" } }],
     ["q3", "Ohne Status", "<p>Alter Eintrag.</p>", 3],
   ], true);
+  journalBauen("notizen", "Gruppennotizen", [], true);
+  window.JournalEntry = { create: async (d) => { window.__journalAngelegt = d; return journalBauen("neuesjournal", d.name, [], d.ownership?.default === 3); } };
   for (const a of [held, borin, haendler, schurke]) dokumente[a.uuid] = a;
   window.fromUuid = async (u) => dokumente[u] ?? null;
   window.fromUuidSync = (u) => dokumente[u] ?? null;

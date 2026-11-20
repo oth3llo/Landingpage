@@ -74,6 +74,9 @@ export const STANDARD = {
   ausgenommen: [],          // Benutzer-IDs, denen die Startseite nie von selbst erscheint (z. B. Anzeigekonten)
   personen: [],             // wichtige Personen: { uuid, kategorie, status, beziehung, sichtbar }
   personenKategorien: "",   // eine Kategorie je Zeile; leer: Vorgabe der Sprache
+  notizJournal: "",         // Journal für gemeinsame Notizen zu NSCs (gehört allen Spielern)
+  pauseZeigen: "spieler",   // bei Pause zeigen: spieler, alle, aus
+  pauseSchliessen: true,    // eine durch die Pause geöffnete Startseite schließt sich, wenn die Pause endet
   anzeigen: "alle",         // wem das Menü beim Betreten der Welt erscheint: alle, spieler, sl, aus
   einmalProSitzung: false,  // nach Neuladen im selben Tab nicht erneut zeigen
   eintraege: [
@@ -104,6 +107,9 @@ export function vervollstaendigen(roh) {
   k.ausgenommen = uuids(k.ausgenommen);
   if (!["fenster", "menue"].includes(k.journalAnzeige)) k.journalAnzeige = STANDARD.journalAnzeige;
   k.personenKategorien = String(k.personenKategorien ?? "");
+  k.notizJournal = String(k.notizJournal ?? "").trim();
+  if (!["spieler", "alle", "aus"].includes(k.pauseZeigen)) k.pauseZeigen = STANDARD.pauseZeigen;
+  k.pauseSchliessen = k.pauseSchliessen !== false;
   const gesehen = new Set();
   k.personen = (Array.isArray(k.personen) ? k.personen : []).filter((p) => p && typeof p.uuid === "string" && p.uuid && !gesehen.has(p.uuid) && gesehen.add(p.uuid)).map((p) => ({
     uuid: p.uuid, kategorie: Math.max(0, Math.floor(Number(p.kategorie) || 0)),

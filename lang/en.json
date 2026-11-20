@@ -174,7 +174,14 @@
       "PersonenHinweis": "Drag NPCs from the actor sidebar here. New entries start hidden from players (eye). Status and relation can also be clicked directly on the landing page.",
       "PersonenKategorien": "Categories (one per line)",
       "PersonSichtbar": "visible to players",
-      "PersonenAblegen": "Drop NPCs here"
+      "PersonenAblegen": "Drop NPCs here",
+      "NotizJournal": "Party notes journal",
+      "NotizJournalAnlegen": "Create",
+      "NotizJournalHinweis": "Shared notes about NPCs (one page per NPC). Must be owned by all players; “Create” sets it up that way. Notes about player characters stay personal.",
+      "NotizJournalAngelegt": "Journal “Party notes” created. Remember to save.",
+      "PauseZeigen": "Show on pause",
+      "PauseZeigenHinweis": "When the GM pauses the game, the landing page opens.",
+      "PauseSchliessen": "Close again after the pause"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -256,7 +263,21 @@
       "NotizSpeichert": "Saving …",
       "NotizGespeichert": "Saved.",
       "NotizBrowser": "Saved in this browser only.",
-      "NotizFehler": "Could not save."
+      "NotizFehler": "Could not save.",
+      "GruppenNotizen": "Party notes",
+      "GruppenNotizenName": "Party notes",
+      "GruppenNotizHinweis": "Every player sees and edits these notes; saved as you type.",
+      "GruppenNotizNurLesen": "Read only: you do not own the party notes journal.",
+      "GruppenNotizKeinJournal": "The GM has not set a party notes journal yet.",
+      "GruppenNotizPlatzhalter": "What does the party know about this person?",
+      "GruppenNotizGespeichert": "Saved for the party."
+    },
+    "Schliessen": "Close landing page",
+    "BereichSchliessen": "Close area",
+    "Pause": {
+      "spieler": "players",
+      "alle": "everyone (GM too)",
+      "aus": "nobody"
     }
   }
 }

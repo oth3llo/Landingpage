@@ -1,7 +1,7 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
 import { ARTEN, BEZIEHUNGEN, STATUS, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen } from "./menue.mjs";
-import { akteurHolen, gruppenAkteure, gruppenRechteSetzen } from "./akteure.mjs";
+import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
 import { kategorien } from "./bereiche.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -132,7 +132,10 @@ export class KonfigFenster extends ApplicationV2 {
             el("label", { class: "fhm-sichtbar-schalter", title: t("Konfig.PersonSichtbar") }, el("input", { type: "checkbox", name: `p.${i}.sichtbar`, checked: p.sichtbar }), icon("fa-solid fa-eye")),
             el("button", { type: "button", "data-person-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")));
         })) : null,
-        el("div", { class: "fhm-ablage", "data-ablage": "personen", text: t("Konfig.PersonenAblegen") })),
+        el("div", { class: "fhm-ablage", "data-ablage": "personen", text: t("Konfig.PersonenAblegen") }),
+        zeile(t("Konfig.NotizJournal"), el("span", { class: "fhm-pfad" },
+          el("input", { type: "text", name: "notizJournal", value: k.notizJournal, class: "fhm-ziel", placeholder: t("Konfig.Platzhalter.uuid") }),
+          el("button", { type: "button", "data-knopf": "notizjournal", title: t("Konfig.NotizJournalAnlegen") }, icon("fa-solid fa-book-medical"), el("span", { text: t("Konfig.NotizJournalAnlegen") }))), t("Konfig.NotizJournalHinweis"))),
 
       el("fieldset", { class: "fhm-eintraege" }, el("legend", { text: t("Konfig.Eintraege") }),
         el("p", { class: "hint", text: t("Konfig.EintraegeHinweis") }),
@@ -157,6 +160,8 @@ export class KonfigFenster extends ApplicationV2 {
 
       el("fieldset", {}, el("legend", { text: t("Konfig.Anzeige") }),
         zeile(t("Konfig.Anzeigen"), auswahl("anzeigen", [...SICHTBAR, "aus"], k.anzeigen, (w) => t(`Anzeigen.${w}`))),
+        zeile(t("Konfig.PauseZeigen"), auswahl("pauseZeigen", ["spieler", "alle", "aus"], k.pauseZeigen, (w) => t(`Pause.${w}`)), t("Konfig.PauseZeigenHinweis")),
+        zeile(t("Konfig.PauseSchliessen"), el("input", { type: "checkbox", name: "pauseSchliessen", checked: k.pauseSchliessen })),
         zeile(t("Konfig.EinmalProSitzung"), el("input", { type: "checkbox", name: "einmalProSitzung", checked: k.einmalProSitzung }), t("Konfig.EinmalHinweis")),
         zeile(t("Konfig.Ausgenommen"), el("span", { class: "fhm-nutzerliste" }, game.users.filter((u) => !u.isGM).map((u) => el("label", {},
           el("input", { type: "checkbox", name: "ausgenommen", value: u.id, checked: k.ausgenommen.includes(u.id) }), el("span", { text: u.name })))), t("Konfig.AusgenommenHinweis"))),
@@ -235,7 +240,8 @@ export class KonfigFenster extends ApplicationV2 {
       musik: wert("musik").trim(), klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
       gruppe: this.entwurf.gruppe, journalAnzeige: wert("journalAnzeige"),
-      personenKategorien: wert("personenKategorien"),
+      personenKategorien: wert("personenKategorien"), notizJournal: wert("notizJournal").trim(),
+      pauseZeigen: wert("pauseZeigen"), pauseSchliessen: f.pauseSchliessen.checked,
       personen: this.entwurf.personen.map((p, i) => ({
         uuid: p.uuid, kategorie: Number(wert(`p.${i}.kategorie`) || 0), status: wert(`p.${i}.status`), beziehung: wert(`p.${i}.beziehung`), sichtbar: f[`p.${i}.sichtbar`]?.checked ?? p.sichtbar,
       })),
@@ -307,6 +313,11 @@ export class KonfigFenster extends ApplicationV2 {
         game.socket.emit(`module.${MODUL_ID}`, { aktion: "zeigen" });
         ui.notifications?.info(t("Konfig.AnAlleGesendet"));
         return;
+      case "notizjournal": {
+        const j = await gruppenNotizJournalAnlegen(t("Bereich.GruppenNotizenName"));
+        if (j?.uuid) { this.element.elements.notizJournal.value = j.uuid; ui.notifications?.info(t("Konfig.NotizJournalAngelegt")); }
+        return;
+      }
       case "rechte": {
         const akteure = gruppenAkteure(this.lesen());
         const Dialog = foundry.applications?.api?.DialogV2;

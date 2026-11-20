@@ -1,7 +1,7 @@
 // Prüft das Fantasy-Hauptmenü gegen eine Foundry-Attrappe (Playwright).
 // Aufruf:  node foundry/hauptmenue/test/hauptmenue_test.mjs [Ordner für Bildschirmfotos]
 import { createRequire } from "node:module";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { vervollstaendigen, STANDARD, tippsAus, istVideo, wirksam, farben } from "../module/konfiguration.mjs";
@@ -39,6 +39,15 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
   pruefe(wirksam(vervollstaendigen({ titelAusAkt: true, akte, aktuellerAkt: 0 })).untertitel === "", "Aktname nicht doppelt als Untertitel");
   pruefe(wirksam(vervollstaendigen({ titel: "Welt", titelAusAkt: true, obertitel: "Teil {nr}", akte: [] })).titel === "Welt" && wirksam(vervollstaendigen({ obertitel: "Teil {nr}" })).obertitel === "Teil", "ohne Akt: eigener Titel, Platzhalter leer");
   pruefe(vervollstaendigen({ position: "leiste", gewicht: 300, oberflaeche: "quatsch" }).gewicht === "300" && vervollstaendigen({ oberflaeche: "quatsch" }).oberflaeche === "verdecken", "Schriftstärke als Text, unbekannte Oberfläche fällt zurück");
+}
+
+{
+  const m = JSON.parse(readFileSync(join(MODUL, "module.json"), "utf8"));
+  const pack = m.packs?.find((p) => p.name === "makros");
+  pruefe(pack?.type === "Macro" && existsSync(join(MODUL, pack.path, "CURRENT")), "Makro-Kompendium im Manifest und gebaut");
+  const quellen = readdirSync(join(MODUL, "packs-quelle", "makros")).map((f) => JSON.parse(readFileSync(join(MODUL, "packs-quelle", "makros", f), "utf8")));
+  pruefe(quellen.length === 3 && quellen.every((q) => q._id.length === 16 && q._key === `!macros!${q._id}` && q.type === "script"), "Makroquellen gültig (IDs, Schlüssel, Skript)");
+  pruefe(quellen.every((q) => { try { new Function(`return (async () => { ${q.command} })`); return true; } catch { return false; } }), "Makrocode ist gültiges JavaScript");
 }
 
 // ------------------------------------------------------------ Browser
@@ -207,6 +216,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 {
   const k = { ...STANDARD, position: "leiste", oberflaeche: "sichtbar", gruppeZeigen: false, gruppe: ["Actor.ailinn", "Actor.borin"],
     personen: [{ uuid: "Actor.haendler", kategorie: 0, status: "lebt", beziehung: "freundlich", sichtbar: true }, { uuid: "Actor.schurke", kategorie: 1, status: "unbekannt", beziehung: "feindlich", sichtbar: false }],
+    notizJournal: "JournalEntry.notizen",
     eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }, { art: "spalten", ziel: "JournalEntry.konzepte JournalEntry.orgs JournalEntry.ereignisse" }, { art: "karte", ziel: "/icons/karte.svg" }, { art: "personen" }, { art: "auftraege", ziel: "JournalEntry.quests" }] };
   const vorher = `window.__oberflaecheBauen(); await game.settings.set("fantasy-hauptmenue", "konfiguration", ${JSON.stringify(k)});`;
   const page = await seite({ vorher, breite: 1920, hoehe: 1080 });
@@ -284,7 +294,15 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(await page.$eval(".fhm-person .fhm-zeichen.fhm-status-lebt", (b) => b.disabled) && (await page.$$(".fhm-person [data-bereich-aktion=person-sichtbar]")).length === 0, "Spieler können Status nicht ändern");
   await page.click(".fhm-person-bild");
   await page.waitForSelector(".fhm-leser .fhm-person-daten");
-  pruefe(await page.$eval(".fhm-leser .fhm-person-daten", (u) => u.textContent) === "lebtfreundlich" && !!(await page.$(".fhm-leser textarea.fhm-notiz")), "Personendetail: Status, Beziehung, eigene Notizen");
+  pruefe(await page.$eval(".fhm-leser .fhm-person-daten", (u) => u.textContent) === "lebtfreundlich" && (await page.$eval(".fhm-leser .fhm-notizblock h3", (h) => h.textContent)) === "Notizen der Gruppe", "Personendetail: Status, Beziehung, Notizen der Gruppe (NSC)");
+  await page.fill(".fhm-leser textarea.fhm-gruppennotiz", "Verkauft gestohlene Ware.\nNicht trauen.");
+  await page.waitForFunction(() => document.querySelector(".fhm-notiz-stand")?.textContent === "Für die Gruppe gespeichert.");
+  const gn = await page.evaluate(async () => { const j = await fromUuid("JournalEntry.notizen"); const p = j.pages[0]; return [j.pages.length, p.name, p.flags["fantasy-hauptmenue"].akteur, p.flags["fantasy-hauptmenue"].notiz, p.text.content]; });
+  pruefe(gn[0] === 1 && gn[1] === "Händler Ostrich" && gn[2] === "Actor.haendler" && gn[3] === "Verkauft gestohlene Ware.\nNicht trauen." && gn[4] === "<p>Verkauft gestohlene Ware.</p><p>Nicht trauen.</p>", "Gruppennotiz als Journalseite je NSC (mit lesbarem Text)");
+  await page.fill(".fhm-leser textarea.fhm-gruppennotiz", "Verkauft gestohlene Ware.");
+  await page.waitForFunction(async () => (await fromUuid("JournalEntry.notizen")).pages[0].flags["fantasy-hauptmenue"].notiz === "Verkauft gestohlene Ware.");
+  pruefe(await page.evaluate(async () => (await fromUuid("JournalEntry.notizen")).pages.length) === 1, "weitere Änderung aktualisiert dieselbe Seite");
+  pruefe(await page.evaluate(() => !game.user.flags["fantasy-hauptmenue"]?.notizen?.Actor_haendler), "NSC-Notiz landet nicht am Benutzer");
   await page.click(".fhm-leser-zu");
 
   // Quests
@@ -303,10 +321,30 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 
   await page.click(".fhm-heim");
   pruefe(await page.$eval(".fhm-panel", (p) => p.hidden) && !(await page.$(".fhm-eintrag.fhm-aktiv")) && (await offen(page)), "„Zurück (Home)“ schließt den Bereich");
+  await page.click('.fhm-eintrag[data-art="gruppe"]');
+  pruefe(await page.$eval(".fhm-zu", (b) => b.title) === "Bereich schließen", "X beschriftet: Bereich schließen");
+  await page.click(".fhm-zu");
+  pruefe(await page.$eval(".fhm-panel", (p) => p.hidden) && (await offen(page)) && (await page.$eval(".fhm-zu", (b) => b.title)) === "Startseite schließen", "X schließt zuerst den Bereich");
+  await page.click(".fhm-zu");
+  pruefe(await zu(page), "X schließt dann die Startseite");
+
+  // Pause: Startseite springt auf und schließt sich nach der Pause wieder
+  await page.evaluate(() => Hooks.callAll("pauseGame", true, {}));
+  pruefe(await offen(page), "Pause öffnet die Startseite (Spieler)");
+  await page.evaluate(() => Hooks.callAll("pauseGame", false, {}));
+  pruefe(await zu(page), "Ende der Pause schließt eine durch die Pause geöffnete Startseite");
+  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.oeffnen());
+  await page.evaluate(() => Hooks.callAll("pauseGame", false, {}));
+  await page.waitForTimeout(900);
+  pruefe(await offen(page), "von Hand geöffnete Startseite bleibt nach Pausenende offen");
   await page.close();
 
   // Spielleitung: verborgene Personen sehen, Status per Klick ändern
   const sl = await seite({ vorher: `game.user = game.users[0]; ${vorher}`, breite: 1920, hoehe: 1080 });
+  await sl.evaluate(async () => { const m = await import("/modules/fantasy-hauptmenue/module/menue.mjs"); await m.schliessen(); Hooks.callAll("pauseGame", true, {}); });
+  await sl.waitForTimeout(300);
+  pruefe(!(await offen(sl)), "Pause: Spielleitung bekommt die Startseite standardmäßig nicht");
+  await sl.evaluate(() => game.modules.get("fantasy-hauptmenue").api.oeffnen());
   await sl.click('.fhm-eintrag[data-art="personen"]');
   await sl.waitForSelector(".fhm-person");
   pruefe((await sl.$$eval(".fhm-personen-kategorien button", (l) => l.length)) === 2, "Spielleitung sieht auch Kategorien mit verborgenen Personen");
@@ -469,6 +507,11 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.waitForSelector('#fantasy-hauptmenue-konfig li[data-person="0"]');
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="p.0.beziehung"]', "feindlich");
   pruefe(!(await page.$eval('#fantasy-hauptmenue-konfig input[name="p.0.sichtbar"]', (c) => c.checked)), "neue Person zunächst verborgen");
+  await page.click('#fantasy-hauptmenue-konfig [data-knopf="notizjournal"]');
+  await page.waitForFunction(() => document.querySelector('#fantasy-hauptmenue-konfig input[name="notizJournal"]').value === "JournalEntry.neuesjournal");
+  pruefe(await page.evaluate(() => window.__journalAngelegt?.ownership?.default === 3), "Gruppennotiz-Journal angelegt, alle Spieler Besitzer");
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="pauseZeigen"]', "alle");
+  await page.uncheck('#fantasy-hauptmenue-konfig input[name="pauseSchliessen"]');
   // Vorlage „Zeit der Asche“
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="vorlage"]', "zda");
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="vorlage"]');
@@ -484,6 +527,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
     && arten.slice(0, 6).join() === "fortsetzen,gruppe,spalten,karte,personen,auftraege", "„Speichern und allen zeigen“ speichert, Vorlage ergänzt die Bereiche nach „Fortsetzen“");
   pruefe(gespeichert.akte[0].name === "Höllenritterhügel" && gespeichert.akte[0].bild === "welt/akt2.jpg", "Akte aus der Vorlage gespeichert");
   pruefe(gespeichert.gruppe.join() === "Actor.ailinn,Actor.haendler" && gespeichert.ausgenommen.join() === "tisch", "Gruppe und ausgenommene Konten gespeichert");
+  pruefe(gespeichert.notizJournal === "JournalEntry.neuesjournal" && gespeichert.pauseZeigen === "alle" && gespeichert.pauseSchliessen === false, "Gruppennotiz-Journal und Pause-Einstellungen gespeichert");
   pruefe(gespeichert.personen.length === 1 && gespeichert.personen[0].beziehung === "feindlich" && gespeichert.personen[0].sichtbar === false, "wichtige Personen gespeichert");
   pruefe(await page.evaluate(async () => { const n = await game.modules.get("fantasy-hauptmenue").api.aktSetzen(2); return n === 2 && game.settings.get("fantasy-hauptmenue", "konfiguration").aktuellerAkt === 1; }), "aktSetzen(2) per Makro");
   const um = arten.indexOf("untermenue");

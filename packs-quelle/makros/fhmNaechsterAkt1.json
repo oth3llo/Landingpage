@@ -1,0 +1,15 @@
+{
+  "_id": "fhmNaechsterAkt1",
+  "_key": "!macros!fhmNaechsterAkt1",
+  "name": "Nächster Akt (Spielleitung)",
+  "type": "script",
+  "scope": "global",
+  "command": "// Fantasy-Hauptmenü: schaltet auf den nächsten Akt der Kampagne (Hintergrund, Titel, Farbe).\nconst api = game.modules.get(\"fantasy-hauptmenue\")?.api;\nif (!api) return ui.notifications.warn(\"Das Modul „Fantasy-Hauptmenü“ ist nicht aktiv.\");\nconst k = game.settings.get(\"fantasy-hauptmenue\", \"konfiguration\") ?? {};\nconst anzahl = k.akte?.length ?? 0;\nif (!anzahl) return ui.notifications.warn(\"Es sind noch keine Akte eingetragen.\");\nconst naechster = Math.min((k.aktuellerAkt ?? -1) + 2, anzahl);\nconst nr = await api.aktSetzen(naechster);\nui.notifications.info(`Akt ${nr}: ${k.akte[nr - 1]?.name ?? \"\"}`);",
+  "img": "icons/svg/book.svg",
+  "folder": null,
+  "sort": 300000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {}
+}

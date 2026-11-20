@@ -2,7 +2,7 @@
   "id": "fantasy-hauptmenue",
   "title": "Fantasy-Hauptmenü",
   "description": "Startbildschirm im Stil moderner Fantasy-Rollenspiele: Hintergrundbild oder -video mit Kamerafahrt, Glut, Nebel oder Glühwürmchen, Titel, Menü mit Tastatursteuerung, Gruppe, Ankündigung, Ladetipps, Musik und Klänge. Alles über die Einstellungen anpassbar, unabhängig vom Spielsystem.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
@@ -50,5 +50,18 @@
       "path": "lang/it.json"
     }
   ],
-  "socket": true
+  "socket": true,
+  "packs": [
+    {
+      "name": "makros",
+      "label": "Fantasy-Hauptmenü: Makros",
+      "path": "packs/makros",
+      "type": "Macro",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    }
+  ]
 }

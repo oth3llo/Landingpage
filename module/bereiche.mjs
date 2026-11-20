@@ -3,7 +3,7 @@
 // Dazu ein Lesefenster im Stil der Startseite und persönliche Notizen.
 import { BEZIEHUNGEN, MODUL_ID, QUESTSTATUS, STATUS, konfigurationLesen, t } from "./konfiguration.mjs";
 import { anreichern, el, icon, textAus, uuidListe } from "./dom.mjs";
-import { akteurHolen, akteurOeffnen, besitzer, darfBearbeiten, darfSehen, gruppenAkteure, notizLesen, notizSchreiben, steckbrief } from "./akteure.mjs";
+import { akteurHolen, akteurOeffnen, besitzer, darfBearbeiten, darfSehen, gruppenAkteure, gruppenNotiz, gruppenNotizSchreiben, notizLesen, notizSchreiben, persoenlicheNotiz, steckbrief } from "./akteure.mjs";
 
 export const BEREICHE = ["gruppe", "spalten", "karte", "personen", "auftraege"];
 const STATUS_ICON = { lebt: "fa-solid fa-heart", tot: "fa-solid fa-heart-crack", unbekannt: "fa-solid fa-circle-question" };
@@ -229,7 +229,29 @@ function notizenZeigen(wurzel, a) {
   });
 }
 
-function personZeigen(wurzel, k, uuid) {
+/** Gemeinsame Notiz der Gruppe zu einem NSC: alle Spieler lesen und schreiben. */
+async function gruppenNotizfeld(k, a) {
+  const stand = await gruppenNotiz(k, a);
+  const anzeige = el("small", { class: "fhm-notiz-stand", text: !stand.journal ? t("Bereich.GruppenNotizKeinJournal") : stand.schreibbar ? t("Bereich.GruppenNotizHinweis") : t("Bereich.GruppenNotizNurLesen") });
+  const feld = el("textarea", { class: "fhm-notiz fhm-gruppennotiz", rows: "10", placeholder: t("Bereich.GruppenNotizPlatzhalter"), "data-uuid": a.uuid, readonly: !stand.schreibbar });
+  feld.value = stand.text;
+  // Beim Hineinklicken den neuesten Stand holen, damit niemand die Änderung eines anderen überschreibt
+  feld.addEventListener("focus", async () => { if (feld.dataset.geaendert) return; feld.value = (await gruppenNotiz(k, a)).text; });
+  let takt = null;
+  feld.addEventListener("input", () => {
+    feld.dataset.geaendert = "1";
+    anzeige.textContent = t("Bereich.NotizSpeichert");
+    clearTimeout(takt);
+    takt = setTimeout(async () => {
+      const ok = await gruppenNotizSchreiben(k, a, feld.value).catch(() => null);
+      delete feld.dataset.geaendert;
+      anzeige.textContent = ok ? t("Bereich.GruppenNotizGespeichert") : t("Bereich.NotizFehler");
+    }, 700);
+  });
+  return el("div", { class: "fhm-notizblock" }, el("h3", { text: t("Bereich.GruppenNotizen") }), feld, anzeige);
+}
+
+async function personZeigen(wurzel, k, uuid) {
   const p = k.personen.find((x) => x.uuid === uuid);
   const a = akteurHolen(uuid);
   if (!p || !a) return;
@@ -237,7 +259,7 @@ function personZeigen(wurzel, k, uuid) {
     el("ul", { class: "fhm-person-daten" },
       el("li", { class: `fhm-status-${p.status}` }, icon(STATUS_ICON[p.status]), el("span", { text: t(`Bereich.Status.${p.status}`) })),
       el("li", { class: `fhm-beziehung-${p.beziehung}` }, icon(BEZIEHUNG_ICON[p.beziehung]), el("span", { text: t(`Bereich.Beziehung.${p.beziehung}`) }))),
-    notizfeld(uuid));
+    persoenlicheNotiz(a, k) ? notizfeld(uuid) : await gruppenNotizfeld(k, a));
   leserZeigen(wurzel, {
     titel: a.name, untertitel: kategorien(k)[p.kategorie] ?? "", bild: a.img, inhalt,
     knoepfe: darfSehen(a) ? [el("button", { type: "button", "data-bereich-aktion": "bogen", "data-uuid": uuid }, icon("fa-solid fa-scroll"), el("span", { text: t("Bereich.BogenAnsehen") }))] : [],
@@ -262,7 +284,7 @@ export async function bereichKlick(ev, { wurzel, k, zustand, neu }) {
     case "bearbeiten": { const p = await fromUuid(uuid); p?.sheet?.render(true); break; }
     case "kategorie": zustand.kategorie = Number(b.dataset.kategorie); await neu(); break;
     case "filter": zustand.filter = b.dataset.filter; await neu(); break;
-    case "person": personZeigen(wurzel, k, uuid); break;
+    case "person": await personZeigen(wurzel, k, uuid); break;
     case "person-status": case "person-beziehung": case "person-sichtbar": {
       if (!game.user.isGM) break;
       const aktuell = konfigurationLesen();

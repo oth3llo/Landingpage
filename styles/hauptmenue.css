@@ -369,8 +369,11 @@
 #fantasy-hauptmenue.fhm-pos-mitte .fhm-heim { align-self: center; }
 
 /* ---------------------------------------------------------------- Anordnung: Leiste unten */
-#fantasy-hauptmenue.fhm-pos-leiste .fhm-inhalt { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: 1fr auto; }
-#fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-links .fhm-inhalt { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+/* Titelspalte 75 % breit: Mitte des Titels bei gut 60 % statt 70 %, mehr Platz für große Schrift */
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-inhalt { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); grid-template-rows: 1fr auto; }
+#fantasy-hauptmenue.fhm-pos-leiste.fhm-titel-links .fhm-inhalt { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-titel { font-size: clamp(3rem, 7.5vw, 8.5rem); }
+#fantasy-hauptmenue.fhm-pos-leiste .fhm-obertitel { font-size: clamp(1.3rem, 2.8vw, 3rem); }
 #fantasy-hauptmenue.fhm-pos-leiste .fhm-vignette::before {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(to top, color-mix(in srgb, var(--fhm-schatten) 80%, transparent) 0%, transparent 32%);
@@ -442,6 +445,19 @@
 #fantasy-hauptmenue.fhm-oberflaeche-sichtbar .fhm-fuss { display: none; }
 #fantasy-hauptmenue.fhm-oberflaeche-sichtbar { background: transparent; }
 #fantasy-hauptmenue.fhm-oberflaeche-sichtbar .fhm-unter .fhm-ton { display: none; }
+
+/* ---------------------------------------------------------------- Schließen oben rechts */
+#fantasy-hauptmenue .fhm-zu {
+  position: absolute; z-index: 15;
+  top: calc(var(--fhm-rand-oben, 0px) + 18px); right: calc(var(--fhm-rand-rechts, 0px) + 22px);
+  width: 38px; height: 38px; display: grid; place-items: center; font-size: 1.15rem;
+  color: var(--fhm-text); background: color-mix(in srgb, var(--fhm-schatten) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fhm-akzent) 65%, transparent); transform: rotate(45deg) scale(0.9);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s; animation: fhm-nur-einblenden 0.8s 1.2s both; /* nur Deckkraft: transform bleibt die Drehung */
+}
+@keyframes fhm-nur-einblenden { from { opacity: 0; } to { opacity: 1; } }
+#fantasy-hauptmenue .fhm-zu i { transform: rotate(-45deg); }
+#fantasy-hauptmenue .fhm-zu:hover, #fantasy-hauptmenue .fhm-zu:focus-visible { color: #fff; background: var(--fhm-pf-rot-hell, #8e1e18); box-shadow: 0 0 14px color-mix(in srgb, var(--fhm-akzent) 50%, transparent); }
 
 /* ================================================================ Bereiche (Gruppe, Lore, Karte, Personen, Quests) */
 #fantasy-hauptmenue {

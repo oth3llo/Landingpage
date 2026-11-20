@@ -20,11 +20,14 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 - **Gruppe:** Im Fenster Charaktere und NSCs per Ziehen aus der Akteur-Seitenleiste festlegen (oder „Spielercharaktere übernehmen“). Ohne Festlegung: die PF2e-Gruppe bzw. die den Spielern zugewiesenen Charaktere, nie Konten ohne Charakter. Sie erscheinen im Gruppenkasten und im Menüeintrag „Die Gruppe“ als Untermenü; ein Klick öffnet den Bogen (ohne Leserecht nur das Bild).
 - **Bereiche über der Leiste** (die Startseite bleibt offen, der Hintergrund tritt zurück):
   - *Gruppe:* Charakterkarten mit Porträt, Stufe, Abstammung, Klasse und Trefferpunkten (PF2e-Werte, sonst nur Name und Bild). „Bogen“ bzw. beim eigenen Charakter „Bearbeiten“, dazu „Notizen“. Knopf „Rechte für die Gruppe setzen“ im Fenster: Besitzer bleiben Besitzer, alle anderen Spieler werden Beobachter.
-  - *Notizen:* jeder Spieler hinterlegt zu jedem Charakter und jeder wichtigen Person eigene Notizen. Gespeichert am eigenen Benutzer, nur für ihn sichtbar, beim Tippen.
+  - *Notizen:* Zu Spielercharakteren schreibt jeder Spieler eigene Notizen (am eigenen Benutzer gespeichert, nur für ihn sichtbar). Notizen zu NSCs sind Gruppenwissen: Sie liegen im Journal „Gruppennotizen“ (eine Seite je NSC, gehört allen Spielern) und jeder sieht und bearbeitet sie. Das Journal legt die Spielleitung im Fenster mit „Anlegen“ an.
   - *Lore:* mehrere Journale als Spalten (z. B. Konzepte, Organisationen, Ereignisse). Spieler sehen nur Seiten mit Leserecht; gibst du eine Seite frei, erscheint sie sofort. Seiten öffnen sich im Lesefenster der Startseite.
   - *Weltkarte:* ein Bild (z. B. deine Golarion-Karte) zum Ziehen und Zoomen.
   - *Wichtige Personen:* NSCs nach Kategorien, mit Status (lebt, tot, unbekannt) und Beziehung (freundlich, neutral, feindlich). Neue Einträge sind zunächst verborgen; die Spielleitung schaltet sie frei und ändert Status und Beziehung per Klick direkt auf der Startseite.
   - *Quests:* ein Journal, das den Spielern gehört; jede Seite ist ein Auftrag mit Status offen, erledigt oder gescheitert. Spieler legen neue Aufträge an und bearbeiten sie.
+- **Pause:** Pausiert die Spielleitung das Spiel, springt die Startseite auf (Vorgabe: bei Spielern) und schließt sich mit dem Ende der Pause wieder, sofern sie durch die Pause geöffnet wurde. Einstellbar unter „Beim Betreten der Welt“.
+- **Schließen-X** oben rechts: schließt erst einen offenen Bereich, dann die Startseite.
+- **Makro-Kompendium** „Fantasy-Hauptmenü: Makros“: *Startseite öffnen oder schließen*, *Startseite allen zeigen (Spielleitung)*, *Nächster Akt (Spielleitung)*. Einfach aus dem Kompendium in die Hotbar ziehen.
 - **Anzeigekonten** (Spielbrett, Tischbildschirm) lassen sich ausnehmen: Ihnen erscheint die Startseite nie von selbst.
 - **Vorlagen** im Fenster: „Kino-Leiste“ und „Zeit der Asche (PF2e)“ setzen Anordnung, Titel und Oberfläche mit einem Klick; Menüeinträge bleiben erhalten.
 - Seitenleiste: Ankündigung (z. B. nächste Sitzung) und die Gruppe mit Bild, Spielername und Anwesenheit.
@@ -66,6 +69,15 @@ Ohne Manifest-Adresse kann Foundry das Modul nicht selbst aktualisieren. Von Han
 - `module.json` geändert (neue Version, neue Sprache, neue Dateien): zusätzlich die Welt einmal verlassen und neu starten („Zurück zur Einrichtung“), Foundry selbst muss nicht neu starten.
 
 Mit einer öffentlich erreichbaren `module.json` (Manifest) und einem ZIP je Version bietet Foundry Updates in der Einrichtung selbst an.
+
+## Makro-Kompendium bauen
+
+Die Makros liegen als JSON in `packs-quelle/makros/`; daraus entsteht `packs/makros` (LevelDB, wie Foundry 13/14 es erwartet):
+
+```bash
+npm install @foundryvtt/foundryvtt-cli
+node foundry/hauptmenue/werkzeuge/makros_bauen.mjs node_modules/@foundryvtt/foundryvtt-cli
+```
 
 ## Testen
 

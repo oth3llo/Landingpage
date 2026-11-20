@@ -81,3 +81,35 @@ export async function notizSchreiben(uuid, text) {
     try { localStorage.setItem(lokal(uuid), text); return "browser"; } catch { return null; }
   }
 }
+
+// ------------------------------------------------------------ gemeinsame Notizen zu NSCs (Journal, das allen Spielern gehört)
+/** Spielercharaktere (Spielerbesitz oder Gruppenmitglied) bekommen persönliche Notizen, alle anderen gemeinsame. */
+export const persoenlicheNotiz = (a, k) => besitzer(a).length > 0 || gruppenAkteure(k).includes(a);
+
+const escape = (text) => String(text).replace(/[&<>"]/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[z]);
+
+export async function gruppenNotiz(k, a) {
+  const j = k.notizJournal ? await fromUuid(k.notizJournal) : null;
+  if (j?.documentName !== "JournalEntry") return { journal: null, seite: null, text: "", schreibbar: false };
+  const seite = [...(j.pages ?? [])].find((p) => p.getFlag?.(MODUL_ID, "akteur") === a.uuid) ?? null;
+  const roh = seite?.getFlag?.(MODUL_ID, "notiz");
+  const text = typeof roh === "string" ? roh : (seite ? new DOMParser().parseFromString(seite.text?.content ?? "", "text/html").body.innerText ?? "" : "");
+  return { journal: j, seite, text, schreibbar: !!(j.isOwner ?? j.testUserPermission?.(game.user, "OWNER")) };
+}
+
+/** Legt die Seite des NSC an oder aktualisiert sie; Text zusätzlich als lesbares HTML fürs Journal. */
+export async function gruppenNotizSchreiben(k, a, text) {
+  const { journal, seite, schreibbar } = await gruppenNotiz(k, a);
+  if (!journal || !schreibbar) return null;
+  const html = text.split(/\r?\n/).map((z) => `<p>${escape(z)}</p>`).join("");
+  if (seite) await seite.update({ name: a.name, "text.content": html, [`flags.${MODUL_ID}.notiz`]: text });
+  else await journal.createEmbeddedDocuments("JournalEntryPage", [{ name: a.name, type: "text", text: { content: html }, flags: { [MODUL_ID]: { akteur: a.uuid, notiz: text } } }]);
+  return "gruppe";
+}
+
+/** Spielleitung: Journal für Gruppennotizen anlegen, alle Spieler sind Besitzer. */
+export async function gruppenNotizJournalAnlegen(name) {
+  const Klasse = foundry.documents?.JournalEntry ?? globalThis.JournalEntry;
+  const BESITZER = globalThis.CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3;
+  return Klasse.create({ name, ownership: { default: BESITZER } });
+}

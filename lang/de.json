@@ -174,7 +174,14 @@
       "PersonenHinweis": "NSCs aus der Akteur-Seitenleiste hierher ziehen. Neue Einträge sind für Spieler zunächst verborgen (Auge). Status und Beziehung kannst du auch direkt auf der Startseite anklicken.",
       "PersonenKategorien": "Kategorien (eine je Zeile)",
       "PersonSichtbar": "für Spieler sichtbar",
-      "PersonenAblegen": "NSCs hierher ziehen"
+      "PersonenAblegen": "NSCs hierher ziehen",
+      "NotizJournal": "Journal für Gruppennotizen",
+      "NotizJournalAnlegen": "Anlegen",
+      "NotizJournalHinweis": "Gemeinsame Notizen zu NSCs (je NSC eine Seite). Muss allen Spielern als Besitzer gehören; „Anlegen“ erstellt es so. Notizen zu Spielercharakteren bleiben persönlich.",
+      "NotizJournalAngelegt": "Journal „Gruppennotizen“ angelegt. Speichern nicht vergessen.",
+      "PauseZeigen": "Bei Pause zeigen",
+      "PauseZeigenHinweis": "Pausiert die Spielleitung das Spiel, springt die Startseite auf.",
+      "PauseSchliessen": "Nach der Pause wieder schließen"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -256,7 +263,21 @@
       "NotizSpeichert": "Speichert …",
       "NotizGespeichert": "Gespeichert.",
       "NotizBrowser": "Nur in diesem Browser gespeichert.",
-      "NotizFehler": "Konnte nicht speichern."
+      "NotizFehler": "Konnte nicht speichern.",
+      "GruppenNotizen": "Notizen der Gruppe",
+      "GruppenNotizenName": "Gruppennotizen",
+      "GruppenNotizHinweis": "Alle Spieler sehen und bearbeiten diese Notizen; gespeichert beim Tippen.",
+      "GruppenNotizNurLesen": "Nur lesen: Das Gruppennotiz-Journal gehört dir nicht.",
+      "GruppenNotizKeinJournal": "Die Spielleitung hat noch kein Journal für Gruppennotizen festgelegt.",
+      "GruppenNotizPlatzhalter": "Was weiß die Gruppe über diese Person?",
+      "GruppenNotizGespeichert": "Für die Gruppe gespeichert."
+    },
+    "Schliessen": "Startseite schließen",
+    "BereichSchliessen": "Bereich schließen",
+    "Pause": {
+      "spieler": "Spielern",
+      "alle": "allen (auch der Spielleitung)",
+      "aus": "niemandem"
     }
   }
 }
