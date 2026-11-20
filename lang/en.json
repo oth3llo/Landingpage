@@ -134,7 +134,7 @@
         "datei": "Image file, e.g. worlds/…/golarion.webp",
         "uuids": "Drop journals here (several in turn)"
       },
-      "SchriftHinweis": "Add your own fonts in Foundry's settings under \"Fonts\"; they then appear here.",
+      "SchriftHinweis": "Add your own fonts in Foundry's settings under “Fonts”; they then appear here. The Midgard style automatically uses a font named “Belwe” if one is set up there.",
       "Gewicht": "Font weight",
       "Obertitel": "Line above the title",
       "TitelStil": "Title style",

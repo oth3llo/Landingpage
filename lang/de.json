@@ -134,7 +134,7 @@
         "datei": "Bilddatei, z. B. worlds/…/golarion.webp",
         "uuids": "Journale hierher ziehen (mehrere nacheinander)"
       },
-      "SchriftHinweis": "Eigene Schriften fügst du in Foundrys Einstellungen unter „Schriften“ hinzu, sie erscheinen dann hier.",
+      "SchriftHinweis": "Eigene Schriften fügst du in Foundrys Einstellungen unter „Schriften“ hinzu, sie erscheinen dann hier. Der Midgard-Stil nimmt automatisch eine Schrift namens „Belwe“, wenn sie dort angelegt ist.",
       "Gewicht": "Schriftstärke",
       "Obertitel": "Zeile über dem Titel",
       "TitelStil": "Titelstil",

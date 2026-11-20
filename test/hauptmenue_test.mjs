@@ -388,7 +388,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
     await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", gruppe: ["Actor.gwen"], eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }, { art: "spalten", ziel: "JournalEntry.konzepte" }, { art: "auftraege", ziel: "JournalEntry.quests" }] });`;
   const page = await seite({ vorher, breite: 1600, hoehe: 900 });
   const wurzel = await page.$eval("#fantasy-hauptmenue", (w) => ({ midgard: w.classList.contains("fhm-stil-midgard"), schrift: w.style.getPropertyValue("--fhm-schrift"), marke: w.style.getPropertyValue("--fhm-tag-schrift") }));
-  pruefe(wurzel.midgard && wurzel.schrift.startsWith('"Alegreya SC"') && wurzel.marke.includes("Alegreya SC"), "Midgard-System erkannt: Midgard-Stil mit Alegreya SC");
+  pruefe(wurzel.midgard && wurzel.schrift.startsWith('"Belwe"') && wurzel.schrift.includes('"Alegreya SC"') && wurzel.marke.includes("Alegreya SC"), "Midgard-System erkannt: Belwe, falls vorhanden, sonst Alegreya SC");
   pruefe((await page.$$eval(".fhm-eintrag .fhm-text", (l) => l.map((e) => e.textContent).join())) === "Abenteuer fortsetzen,Gruppe,Weltwissen,Aufträge", "Midgard-Begriffe: Weltwissen, Aufträge");
   await page.click('.fhm-eintrag[data-art="gruppe"]');
   await page.waitForSelector(".fhm-karte");

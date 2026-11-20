@@ -9,7 +9,8 @@ export const PROFILE = {
     marke: '"Signika", "Roboto", sans-serif',
   },
   midgard: {
-    titel: '"Alegreya SC", "Alegreya", "Palatino Linotype", Georgia, serif',
+    // Belwe zuerst, falls in Foundrys Schriftverwaltung (oder auf dem Rechner) vorhanden; sie liegt dem Modul nicht bei
+    titel: '"Belwe", "Belwe Medium BT", "Belwe Lt BT", "Alegreya SC", "Alegreya", "Palatino Linotype", Georgia, serif',
     lese: '"Alegreya", "Palatino Linotype", Georgia, serif',
     marke: '"Alegreya SC", "Alegreya", Georgia, serif',
   },
