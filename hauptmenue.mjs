@@ -1,5 +1,5 @@
 // Fantasy-Hauptmenü: Startbildschirm im Stil moderner Fantasy-Rollenspiele für Foundry VTT.
-import { MODUL_ID, STANDARD, konfigurationLesen, t } from "./module/konfiguration.mjs";
+import { MODUL_ID, STANDARD, bereicheErgaenzen, konfigurationLesen, t } from "./module/konfiguration.mjs";
 import { istOffen, oeffnen, oeffnungsgrund, schliessen } from "./module/menue.mjs";
 import { KonfigFenster } from "./module/konfig-fenster.mjs";
 
@@ -23,7 +23,14 @@ Hooks.once("init", () => {
   });
 });
 
-Hooks.once("ready", () => {
+Hooks.once("ready", async () => {
+  // Einmalig: Einstellungen aus Fassungen vor den Bereichen um Gruppe, Lore, Karte, Personen, Quests ergänzen
+  if (game.user.isGM) {
+    const roh = game.settings.get(MODUL_ID, "konfiguration");
+    if (roh && typeof roh === "object" && !(Number(roh.stand) >= STANDARD.stand)) {
+      await game.settings.set(MODUL_ID, "konfiguration", bereicheErgaenzen(konfigurationLesen())).catch(() => {});
+    }
+  }
   const modul = game.modules.get(MODUL_ID);
   if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle, aktSetzen };
   game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen" && !ausgenommen()) oeffnen(); });

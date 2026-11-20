@@ -31,7 +31,8 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
   - *Wichtige Personen:* NSCs nach Kategorien, mit Status (lebt, tot, unbekannt) und Beziehung (freundlich, neutral, feindlich). Neue Einträge sind zunächst verborgen; die Spielleitung schaltet sie frei und ändert Status und Beziehung per Klick direkt auf der Startseite.
   - *Quests:* ein Journal, das den Spielern gehört; jede Seite ist ein Auftrag mit Status offen, erledigt oder gescheitert. Spieler legen neue Aufträge an und bearbeiten sie.
 - **Pause:** Pausiert die Spielleitung das Spiel, springt die Startseite auf (Vorgabe: bei Spielern) und schließt sich mit dem Ende der Pause wieder, sofern sie durch die Pause geöffnet wurde. Einstellbar unter „Beim Betreten der Welt“.
-- **Schließen-X** oben rechts: schließt erst einen offenen Bereich, dann die Startseite.
+- **Schließen-X** oben rechts: erscheint nur, solange ein Bereich offen ist, und schließt ihn. Die Startseite verlässt man über „Fortsetzen“.
+- Gruppe, Lore, Weltkarte, Wichtige Personen und Quests gehören zur Vorgabe; ältere Einstellungen ergänzt das Modul beim ersten Start der Spielleitung einmalig. Lore, Weltkarte und Quests erscheinen, sobald ihr Ziel eingetragen ist.
 - **Makro-Kompendium** „Fantasy-Hauptmenü: Makros“: *Startseite öffnen oder schließen*, *Startseite allen zeigen (Spielleitung)*, *Nächster Akt (Spielleitung)*. Einfach aus dem Kompendium in die Hotbar ziehen.
 - **Anzeigekonten** (Spielbrett, Tischbildschirm) lassen sich ausnehmen: Ihnen erscheint die Startseite nie von selbst.
 - **Vorlagen** im Fenster: „Kino-Leiste“ und „Zeit der Asche (PF2e)“ setzen Anordnung, Titel und Oberfläche mit einem Klick; Menüeinträge bleiben erhalten.

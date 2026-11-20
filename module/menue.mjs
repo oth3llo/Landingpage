@@ -11,13 +11,6 @@ let offen = null; // { wurzel, k, stopp: [], musik, ... }
 
 export const istOffen = () => !!offen;
 export const oeffnungsgrund = () => offen?.grund ?? null;
-/** Titel des X anpassen: Bereich oder Startseite schließen */
-function zuBeschriften() {
-  const b = offen?.wurzel.querySelector(".fhm-zu");
-  if (!b) return;
-  const text = t(offen.bereich ? "BereichSchliessen" : "Schliessen");
-  b.title = text; b.setAttribute("aria-label", text);
-}
 
 function darfSehen(e, nutzer) {
   if (!e.aktiv) return false;
@@ -157,7 +150,7 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
       // Leiste: außer ihren Einträgen keine Knöpfe; die Gruppe steht dort im eigenen Bereich
       k.gruppeZeigen && k.position !== "leiste" ? gruppe(k) : null),
     el("section", { class: "fhm-panel", hidden: true, "aria-live": "polite" })),
-  el("button", { type: "button", class: "fhm-zu", "data-aktion": "zu", title: t("Schliessen"), "aria-label": t("Schliessen") }, icon("fa-solid fa-xmark")),
+  el("button", { type: "button", class: "fhm-zu", "data-aktion": "zu", title: t("BereichSchliessen"), "aria-label": t("BereichSchliessen") }, icon("fa-solid fa-xmark")),
   fuss(k));
 
   offen = { wurzel, k, baum, liste: baum, ebene: null, bereich: null, zustand: {}, vorschau: !!vorschau, grund, stopp: [], musik: null, zuletzt: -1 };
@@ -284,7 +277,6 @@ async function bereichNeu(neuEingeblendet = false) {
   const i = offen.liste.indexOf(e);
   for (const b of wurzel.querySelectorAll(".fhm-eintrag")) b.classList.toggle("fhm-aktiv", Number(b.dataset.index) === i);
   wurzel.querySelector(".fhm-heim").hidden = false;
-  zuBeschriften();
   if (!wurzel.querySelector(".fhm-menue").matches(":hover")) zeigerSetzen(wurzel.querySelector(".fhm-eintrag.fhm-aktiv"));
 }
 
@@ -421,8 +413,8 @@ function aktion(name, knopf) {
   }
   if (name === "zurueck") panelSchliessen();
   if (name === "heim") { if (offen?.ebene) ebeneWechseln(null); else panelSchliessen(); }
-  // X oben rechts: erst den offenen Bereich schließen, dann die Startseite
-  if (name === "zu") { if (offen?.bereich) panelSchliessen(); else schliessen(); }
+  // X oben rechts: nur sichtbar, solange ein Bereich offen ist; schließt ihn
+  if (name === "zu") panelSchliessen();
   if (name === "journalOeffnen") offen?.journal?.sheet.render(true);
 }
 
@@ -507,7 +499,6 @@ function panelSchliessen() {
   offen.wurzel.classList.remove("fhm-liest", "fhm-im-bereich");
   for (const b of offen.wurzel.querySelectorAll(".fhm-eintrag.fhm-aktiv")) b.classList.remove("fhm-aktiv");
   offen.wurzel.querySelector(".fhm-heim").hidden = !offen.ebene;
-  zuBeschriften();
   zeigerSetzen(null);
   offen.wurzel.querySelectorAll(".fhm-eintrag")[Math.max(0, offen.zuletzt)]?.focus({ preventScroll: true });
 }

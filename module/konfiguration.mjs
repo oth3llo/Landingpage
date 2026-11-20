@@ -83,13 +83,19 @@ export const STANDARD = {
   pauseSchliessen: true,    // eine durch die Pause geöffnete Startseite schließt sich, wenn die Pause endet
   anzeigen: "alle",         // wem das Menü beim Betreten der Welt erscheint: alle, spieler, sl, aus
   einmalProSitzung: false,  // nach Neuladen im selben Tab nicht erneut zeigen
+  // Bereiche gehören zur Vorgabe; Lore, Weltkarte und Quests erscheinen erst mit eingetragenem Ziel
   eintraege: [
     { art: "fortsetzen", name: "", ziel: "", sichtbar: "alle", aktiv: true },
-    { art: "charakter", name: "", ziel: "", sichtbar: "alle", aktiv: true },
-    { art: "journal", name: "", ziel: "", sichtbar: "alle", aktiv: true },
+    { art: "gruppe", name: "", ziel: "", sichtbar: "alle", aktiv: true },
+    { art: "spalten", name: "", ziel: "", sichtbar: "alle", aktiv: true },
+    { art: "karte", name: "", ziel: "", sichtbar: "alle", aktiv: true },
+    { art: "personen", name: "", ziel: "", sichtbar: "alle", aktiv: true },
+    { art: "auftraege", name: "", ziel: "", sichtbar: "alle", aktiv: true },
     { art: "einstellungen", name: "", ziel: "", sichtbar: "alle", aktiv: true },
     { art: "abmelden", name: "", ziel: "", sichtbar: "alle", aktiv: true },
   ],
+  stand: 2,                 // Stand der gespeicherten Einstellung (2: Bereiche ergänzt)
+
 };
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
@@ -218,12 +224,18 @@ export function vorlageAnwenden(roh, name, weltId = "welt") {
     // Buch statt Rüstung: Pergament, Tinte, Nachtblau und Gold, Siegellack; Titel in Kapitälchen
     Object.assign(k, { stil: "midgard", thema: "nachtblau", akzent: "", schrift: "", gewicht: "700", titelStil: "glanz", effekt: "staub", vignette: 55 });
   }
-  // Fehlende Bereiche nach „Fortsetzen“ ergänzen (Ziele trägt die Spielleitung danach ein)
+  bereicheErgaenzen(k);
+  return vervollstaendigen(k);
+}
+
+/** Fehlende Bereiche nach „Fortsetzen“ ergänzen (Ziele trägt die Spielleitung danach ein). */
+export function bereicheErgaenzen(k) {
   let nach = k.eintraege.findIndex((e) => e.art === "fortsetzen");
   for (const art of ["gruppe", "spalten", "karte", "personen", "auftraege"]) {
     const da = k.eintraege.findIndex((e) => e.art === art);
     if (da >= 0) { nach = Math.max(nach, da); continue; }
     k.eintraege.splice(++nach, 0, { art, name: "", ziel: "", sichtbar: "alle", aktiv: true, ebene: 0 });
   }
-  return vervollstaendigen(k);
+  k.stand = STANDARD.stand;
+  return k;
 }

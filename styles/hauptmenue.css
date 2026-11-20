@@ -470,6 +470,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 }
 @keyframes fhm-nur-einblenden { from { opacity: 0; } to { opacity: 1; } }
 #fantasy-hauptmenue .fhm-zu i { transform: rotate(-45deg); }
+#fantasy-hauptmenue:not(.fhm-im-bereich) .fhm-zu { display: none; } /* nur bei offenem Bereich */
 #fantasy-hauptmenue .fhm-zu:hover, #fantasy-hauptmenue .fhm-zu:focus-visible { color: #fff; background: var(--fhm-pf-rot-hell, #8e1e18); box-shadow: 0 0 14px color-mix(in srgb, var(--fhm-akzent) 50%, transparent); }
 
 /* ================================================================ Bereiche (Gruppe, Lore, Karte, Personen, Quests) */

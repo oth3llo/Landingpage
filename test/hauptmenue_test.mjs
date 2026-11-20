@@ -23,6 +23,7 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
   pruefe(k.thema === "gold" && k.vignette === 100 && k.akzent === "", "unbekannte Werte fallen auf Vorgaben zurück");
   pruefe(k.eintraege.length === 1 && k.eintraege[0].ziel === "https://x" && k.eintraege[0].sichtbar === "alle" && k.eintraege[0].aktiv, "Einträge werden bereinigt");
   pruefe(vervollstaendigen(null).eintraege.length === STANDARD.eintraege.length, "leere Einstellung ergibt Vorgaben");
+  pruefe(STANDARD.eintraege.map((e) => e.art).join() === "fortsetzen,gruppe,spalten,karte,personen,auftraege,einstellungen,abmelden", "Bereiche gehören zur Vorgabe");
   pruefe(tippsAus("a\n\n  b \r\n").join("|") === "a|b", "Tipps: eine Zeile je Tipp");
   pruefe(istVideo("x/hall.webm") && istVideo("a.MP4?v=2") && !istVideo("bild.webp"), "Videoerkennung an der Endung");
   const e = vervollstaendigen({ eintraege: [{ art: "journal", ziel: "x", ebene: 1 }, { art: "untermenue", ebene: 1 }, { art: "url", ziel: "y", ebene: 1 }, { art: "fortsetzen" }, { art: "einstellungen", ebene: 1 }] }).eintraege;
@@ -83,9 +84,9 @@ const eintraege = (page) => page.$$eval("#fantasy-hauptmenue .fhm-eintrag", (l) 
 const offen = (page) => page.evaluate(() => !!document.getElementById("fantasy-hauptmenue"));
 const zu = (page) => page.waitForFunction(() => !document.getElementById("fantasy-hauptmenue"), null, { timeout: 3000 }).then(() => true, () => false);
 
-// --- Spieler mit Charakter, Vorgaben
+// --- Spieler mit Charakter, Einträge wie in älteren Welten (Charakter, Journal ohne Ziel)
 {
-  const page = await seite();
+  const page = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", { eintraege: [{ art: "fortsetzen" }, { art: "charakter" }, { art: "journal" }, { art: "einstellungen" }, { art: "abmelden" }] });` });
   const reg = await page.evaluate(() => {
     const d = window.__settingDefs;
     return { menue: window.__menues["fantasy-hauptmenue.gestalten"], konfig: d["fantasy-hauptmenue.konfiguration"], ueber: d["fantasy-hauptmenue.ueberspringen"], taste: window.__tasten["fantasy-hauptmenue.umschalten"] };
@@ -154,7 +155,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const k = {
     ...STANDARD, journalAnzeige: "menue", thema: "karmesin", position: "mitte", effekt: "gluehwuermchen", hintergrund: "welt/hallen.webm", musik: "musik/thema.ogg",
     untertitel: "Ein Midgard-Abenteuer", ankuendigung: "Nächste Sitzung: Freitag, 19 Uhr\nTreffpunkt: Corrinis", tipps: "Ein Zwerg vergisst nie eine Schuld.\nRast an einem Feuer, wenn du kannst.",
-    eintraege: [...STANDARD.eintraege.map((e) => (e.art === "journal" ? { ...e, ziel: "JournalEntry.chronik" } : e)), { art: "szene", name: "Weltkarte", ziel: "Scene.karte", sichtbar: "sl", aktiv: true }],
+    eintraege: [{ art: "fortsetzen" }, { art: "charakter" }, { art: "journal", ziel: "JournalEntry.chronik" }, { art: "einstellungen" }, { art: "abmelden" }, { art: "szene", name: "Weltkarte", ziel: "Scene.karte", sichtbar: "sl", aktiv: true }],
   };
   const page = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", ${JSON.stringify(k)});` });
   pruefe((await eintraege(page)).join() === "fortsetzen,charakter,journal,einstellungen,abmelden", "Journal mit Ziel sichtbar, SL-Eintrag für Spieler verborgen");
@@ -321,12 +322,13 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 
   await page.click(".fhm-heim");
   pruefe(await page.$eval(".fhm-panel", (p) => p.hidden) && !(await page.$(".fhm-eintrag.fhm-aktiv")) && (await offen(page)), "„Zurück (Home)“ schließt den Bereich");
+  pruefe(await page.$eval(".fhm-zu", (b) => getComputedStyle(b).display) === "none", "ohne offenen Bereich kein X");
   await page.click('.fhm-eintrag[data-art="gruppe"]');
-  pruefe(await page.$eval(".fhm-zu", (b) => b.title) === "Bereich schließen", "X beschriftet: Bereich schließen");
+  pruefe(await page.$eval(".fhm-zu", (b) => getComputedStyle(b).display !== "none" && b.title === "Bereich schließen"), "X erscheint mit dem Bereich");
   await page.click(".fhm-zu");
-  pruefe(await page.$eval(".fhm-panel", (p) => p.hidden) && (await offen(page)) && (await page.$eval(".fhm-zu", (b) => b.title)) === "Startseite schließen", "X schließt zuerst den Bereich");
-  await page.click(".fhm-zu");
-  pruefe(await zu(page), "X schließt dann die Startseite");
+  pruefe(await page.$eval(".fhm-panel", (p) => p.hidden) && (await offen(page)) && (await page.$eval(".fhm-zu", (b) => getComputedStyle(b).display)) === "none", "X schließt den Bereich, die Startseite bleibt");
+  await page.click('.fhm-eintrag[data-art="fortsetzen"]');
+  pruefe(await zu(page), "Startseite verlässt man über „Fortsetzen“");
 
   // Pause: Startseite springt auf und schließt sich nach der Pause wieder
   await page.evaluate(() => Hooks.callAll("pauseGame", true, {}));
@@ -358,6 +360,20 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(gesp.status === "lebt" && gesp.sichtbar === true, "Status-Klick (unbekannt → lebt) und Freigabe werden gespeichert");
   if (FOTOS) { await sl.waitForTimeout(500); await sl.screenshot({ path: join(FOTOS, "test-bereich-personen.png") }); }
   await sl.close();
+}
+
+// --- Einmalige Ergänzung älterer Einstellungen um die Bereiche (nur Spielleitung)
+{
+  const alt = `await game.settings.set("fantasy-hauptmenue", "konfiguration", { titel: "Alt", eintraege: [{ art: "fortsetzen" }, { art: "charakter" }, { art: "journal" }, { art: "einstellungen" }, { art: "abmelden" }] });`;
+  const sl = await seite({ vorher: `game.user = game.users[0]; ${alt}` });
+  const k = await sl.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration"));
+  pruefe(k.stand === 2 && k.titel === "Alt" && k.eintraege.map((e) => e.art).join() === "fortsetzen,gruppe,spalten,karte,personen,auftraege,charakter,journal,einstellungen,abmelden", "ältere Einstellung: Bereiche nach „Fortsetzen“ ergänzt, Rest unverändert");
+  pruefe((await eintraege(sl)).includes("gruppe") && (await eintraege(sl)).includes("personen"), "Gruppe und Wichtige Personen erscheinen danach im Menü");
+  await sl.evaluate(async () => { const k = game.settings.get("fantasy-hauptmenue", "konfiguration"); k.eintraege = k.eintraege.filter((e) => e.art !== "personen"); await game.settings.set("fantasy-hauptmenue", "konfiguration", k); });
+  await sl.close();
+  const sp = await seite({ vorher: `${alt}` });
+  pruefe(!(await sp.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration").stand)), "Spieler schreiben keine Einstellungen");
+  await sp.close();
 }
 
 // --- Stil nach Spielsystem: Midgard erkannt, Begriffe, Schriften, Grad, LP und AP
@@ -491,7 +507,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 
 // --- Spielleitung: Anzeige-Regeln und Einstellungsfenster
 {
-  const page = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "spieler" });` });
+  const page = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "spieler", stand: 2, eintraege: [{ art: "fortsetzen" }, { art: "charakter" }, { art: "journal" }, { art: "einstellungen" }, { art: "abmelden" }] });` });
   pruefe(!(await offen(page)), "„nur Spielern“: Spielleitung sieht es beim Start nicht");
 
   await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
