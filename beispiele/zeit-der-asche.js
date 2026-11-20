@@ -28,7 +28,7 @@ await game.settings.set("fantasy-hauptmenue", "konfiguration", {
   untertitel: "",
   position: "leiste",
   titelAusrichtung: "rechts",
-  titelHoehe: "oben",
+  titelHoehe: "mitte",
   titelStil: "leuchten",
   gewicht: "300",
   oberflaeche: "sichtbar",

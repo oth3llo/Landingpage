@@ -200,7 +200,7 @@ const ZDA_AKTE = [
 export function vorlageAnwenden(roh, name, weltId = "welt") {
   const k = vervollstaendigen(roh);
   Object.assign(k, {
-    position: "leiste", oberflaeche: "sichtbar", titelStil: "leuchten", titelAusrichtung: "rechts", titelHoehe: "oben",
+    position: "leiste", oberflaeche: "sichtbar", titelStil: "leuchten", titelAusrichtung: "rechts", titelHoehe: "mitte",
     effekt: "glut", vignette: 45, kamerafahrt: true, gruppeZeigen: false, journalAnzeige: "fenster",
   });
   if (name === "zda") {
