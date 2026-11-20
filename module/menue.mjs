@@ -119,7 +119,7 @@ function fuss(k) {
     el("span", { class: "fhm-info", text: [game.world?.title, sys].filter(Boolean).join(" · ") }),
     tippEl,
     el("span", { class: "fhm-tasten" },
-      k.musik ? el("button", { type: "button", class: "fhm-ton", "data-aktion": "ton", title: t("Stumm"), "aria-label": t("Stumm") }, icon("fa-solid fa-volume-high")) : null));
+      k.musik && k.position !== "leiste" ? el("button", { type: "button", class: "fhm-ton", "data-aktion": "ton", title: t("Stumm"), "aria-label": t("Stumm") }, icon("fa-solid fa-volume-high")) : null));
 }
 
 /** Öffnet das Menü. vorschau: Konfiguration aus dem Fenster statt aus der Einstellung. */
@@ -151,14 +151,16 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
         sichtbar ? tippElement(k) : null)),
     el("aside", { class: "fhm-seite" },
       k.ankuendigung ? el("section", { class: "fhm-ankuendigung" }, el("h2", { text: t("Ankuendigung") }), el("p", { text: k.ankuendigung })) : null,
-      k.gruppeZeigen ? gruppe(k) : null),
+      // Leiste: außer ihren Einträgen keine Knöpfe; die Gruppe steht dort im eigenen Bereich
+      k.gruppeZeigen && k.position !== "leiste" ? gruppe(k) : null),
     el("section", { class: "fhm-panel", hidden: true, "aria-live": "polite" })),
   el("button", { type: "button", class: "fhm-zu", "data-aktion": "zu", title: t("Schliessen"), "aria-label": t("Schliessen") }, icon("fa-solid fa-xmark")),
   fuss(k));
 
   offen = { wurzel, k, baum, liste: baum, ebene: null, bereich: null, zustand: {}, vorschau: !!vorschau, grund, stopp: [], musik: null, zuletzt: -1 };
   menueZeichnen();
-  einhaengen(wurzel, sichtbar);
+  einhaengen(wurzel);
+  document.body.classList.add("fhm-ohne-oberflaeche");
   titelEinpassen(wurzel);
   leisteEinpassen(wurzel);
   const passen = () => { titelEinpassen(wurzel); leisteEinpassen(wurzel); };
@@ -341,36 +343,27 @@ function zeigerSetzen(knopf) {
 }
 
 /**
- * Verdecken: als oberste Ebene ans Ende von body. Sichtbar: direkt vor Foundrys #interface mit gleicher
- * Stapelhöhe, also über der Spielfläche und unter Werkzeugen, Seitenleiste, Hotbar und allen Fenstern.
- * Die Ränder richten sich nach den tatsächlich belegten Flächen der Oberfläche.
+ * Über Spielfläche und Foundrys Oberfläche, unter allen Fenstern: Foundrys Fenster (Bögen, Journale) liegen
+ * am Ende von body mit eigener, höherer Stapelhöhe und damit darüber. Die Oberfläche selbst (Werkzeuge,
+ * Seitenleiste, Hotbar, Chat, Spielerliste) blendet das Stylesheet aus, solange die Startseite offen ist
+ * (Klasse fhm-ohne-oberflaeche an body); so stehen auf der Startseite nur ihre eigenen Knöpfe.
  */
-function einhaengen(wurzel, sichtbar) {
+function einhaengen(wurzel) {
   const oberflaeche = document.getElementById("interface");
   if (!oberflaeche) { document.body.append(wurzel); return; }
-  const z = getComputedStyle(oberflaeche).zIndex;
-  wurzel.style.zIndex = z === "auto" ? "0" : z;
-  // Gleiche Stapelhöhe wie #interface: davor eingefügt liegt die Startseite unter der Oberfläche, dahinter
-  // verdeckt sie sie. Foundrys Fenster kommen später ans Ende von body und liegen so in beiden Fällen darüber.
-  if (!sichtbar) { oberflaeche.after(wurzel); return; }
-  oberflaeche.before(wurzel);
-  const messen = () => {
-    const b = window.innerWidth, h = window.innerHeight;
-    const rechteck = (sel) => [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
-    const links = Math.max(0, ...rechteck("#ui-left, #scene-controls, #controls").filter((r) => r.right < b * 0.4).map((r) => r.right));
-    const rechts = Math.max(0, ...rechteck("#sidebar, #ui-right").filter((r) => r.left > b * 0.5).map((r) => b - r.left));
-    const unten = Math.max(0, ...rechteck("#hotbar, #players, #ui-bottom").filter((r) => r.top > h * 0.6).map((r) => h - r.top));
-    const oben = Math.max(0, ...rechteck("#navigation, #scene-navigation").filter((r) => r.bottom < h * 0.3).map((r) => r.bottom));
-    wurzel.style.setProperty("--fhm-rand-links", `${links}px`);
-    wurzel.style.setProperty("--fhm-rand-rechts", `${rechts}px`);
-    wurzel.style.setProperty("--fhm-rand-unten", `${unten}px`);
-    wurzel.style.setProperty("--fhm-rand-oben", `${oben}px`);
-  };
-  messen();
-  const beobachter = typeof ResizeObserver === "function" ? new ResizeObserver(messen) : null;
-  for (const e of document.querySelectorAll("#ui-left, #scene-controls, #sidebar, #ui-right, #hotbar, #players, #ui-bottom, #navigation")) beobachter?.observe(e);
-  window.addEventListener("resize", messen);
-  offen.stopp.push(() => { beobachter?.disconnect(); window.removeEventListener("resize", messen); });
+  const zahl = (e) => { const z = e ? parseInt(getComputedStyle(e).zIndex, 10) : NaN; return Number.isFinite(z) ? z : null; };
+  const eigen = zahl(oberflaeche);
+  if (eigen !== null) {
+    // Foundry 13: #interface hat eine eigene Stapelhöhe; mit gleicher Höhe dahinter eingefügt liegt die Startseite darüber.
+    wurzel.style.zIndex = String(eigen);
+    oberflaeche.after(wurzel);
+    return;
+  }
+  // Foundry 14: #interface ohne Stapelhöhe; die tragen seine Abschnitte (#ui-left, #ui-middle, #ui-right).
+  // #board, #hud und #pause stehen im DOM dahinter, die Startseite muss über allen liegen.
+  const ui = Math.max(0, ...[...oberflaeche.children].map(zahl).filter((z) => z !== null));
+  (document.getElementById("board") ?? oberflaeche).after(wurzel);
+  wurzel.style.zIndex = String(ui + 1);
 }
 
 export async function schliessen() {
@@ -379,6 +372,7 @@ export async function schliessen() {
   offen = null;
   for (const s of o.stopp) s();
   if (o.musik) musikBeenden(o.musik);
+  document.body.classList.remove("fhm-ohne-oberflaeche"); // Foundrys Oberfläche kehrt zurück, während die Startseite ausblendet
   o.wurzel.classList.remove("fhm-sichtbar");
   o.wurzel.classList.add("fhm-schliesst");
   await new Promise((r) => setTimeout(r, wenigBewegung() ? 0 : 700));

@@ -13,7 +13,8 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 - Titel als Text mit Goldglanz oder als eigenes Logo, Untertitel, Zierlinie.
 - Fünf Farbthemen (Pergament und Gold, Karmesin, Asche, Smaragd, Frost), Akzentfarbe frei wählbar, Schrift aus Foundrys Schriften.
 - Anordnung links (Gruppe rechts), mittig oder als **Leiste unten**: waagerechtes Menü über einer Zierlinie, auf der ein Doppel-Diamant unter den gewählten Eintrag gleitet; Titel rechts, links oder mittig, wahlweise oben (hält die Bildmitte frei), mit weichem Schatten für helle Bilder.
-- **Foundry-Oberfläche sichtbar lassen** (wahlweise): Die Startseite liegt dann in der Spielfläche unter Werkzeugen, Seitenleiste und Hotbar. Fenster wie Charakterbögen öffnen sich darüber, die Startseite bleibt stehen, Esc gehört weiter Foundry. Die Ränder richten sich nach der tatsächlich belegten Fläche (auch beim Ein- und Ausklappen der Seitenleiste).
+- **Nur eigene Knöpfe:** Solange die Startseite offen ist, sind Foundrys Bedienelemente (Werkzeuge, Seitenleiste, Hotbar, Chat, Spielerliste, Pausenbild) ausgeblendet; „Fortsetzen“ bringt sie zurück. In der Leiste gibt es außer ihren Einträgen keine Knöpfe (kein Gruppenkasten, kein Stummschalter). Fenster wie Charakterbögen und Journale öffnen sich darüber, Meldungen bleiben sichtbar.
+- **Tastatur** wahlweise im Menü (Pfeiltasten, Enter, Esc) oder bei Foundry: Dann nimmt die Startseite keinen Fokus und Esc gehört weiter Foundry.
 - Titel mit kleiner Zeile darüber und Untertitel; Titelstil Goldglanz, Leuchten (gesperrt, mit wanderndem Lichtfleck) oder schlicht; Schriftstärke dünn, normal oder fett. Eigene Schriften (z. B. eine dünne Groteske) in Foundrys Einstellungen unter „Schriften“ hinzufügen, dann stehen sie hier zur Wahl.
 - Menüeinträge frei zusammenstellbar und sortierbar: Fortsetzen, eigener Charakter, Untermenü, Journal, Szene, Makro, Verweis, Einstellungen, Spiel verlassen. Eingerückte Einträge erscheinen erst nach Wahl ihres Untermenüs, darunter „Zurück (Home)“ (Esc oder Rücktaste führen ebenfalls zurück). Jeder Eintrag für alle, nur Spieler oder nur die Spielleitung. Journale öffnen sich lesbar direkt im Menü (Seitenliste und Text; Geheimnisblöcke sehen nur Besitzer).
 - **Grundidee:** Spieler können jederzeit in die Welt, solange der Server läuft, und von der Startseite aus Journale, Lore, Handouts und Charaktere ansehen. Bögen und Journale öffnen sich als Foundry-Fenster **über** der Startseite; verlassen wird sie nur über „Fortsetzen“ (oder indem man eine Szene betrachtet). Esc bleibt bei Foundry und schließt dort Fenster.
@@ -30,9 +31,9 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 - **Makro-Kompendium** „Fantasy-Hauptmenü: Makros“: *Startseite öffnen oder schließen*, *Startseite allen zeigen (Spielleitung)*, *Nächster Akt (Spielleitung)*. Einfach aus dem Kompendium in die Hotbar ziehen.
 - **Anzeigekonten** (Spielbrett, Tischbildschirm) lassen sich ausnehmen: Ihnen erscheint die Startseite nie von selbst.
 - **Vorlagen** im Fenster: „Kino-Leiste“ und „Zeit der Asche (PF2e)“ setzen Anordnung, Titel und Oberfläche mit einem Klick; Menüeinträge bleiben erhalten.
-- Seitenleiste: Ankündigung (z. B. nächste Sitzung) und die Gruppe mit Bild, Spielername und Anwesenheit.
+- Seitenleiste: Ankündigung (z. B. nächste Sitzung) und die Gruppe mit Bild, Spielername und Anwesenheit (bei der Leiste nur die Ankündigung).
 - Fußzeile mit wechselnden Tipps oder Zitaten wie auf einem Ladebildschirm.
-- Musik in Schleife (Playlist-Lautstärke, blendet beim Fortsetzen aus, Stummschalter), Klänge beim Auswählen und Bestätigen (Oberflächen-Lautstärke).
+- Musik in Schleife (Playlist-Lautstärke, blendet beim Fortsetzen aus, Stummschalter außer bei der Leiste), Klänge beim Auswählen und Bestätigen (Oberflächen-Lautstärke).
 - Standardbeschriftungen in Foundrys Sprache: Deutsch, Englisch, Französisch, Spanisch, Portugiesisch (Brasilien), Italienisch. Eigene Beschriftungen ersetzen sie.
 - Bedienung mit Maus oder Tastatur: Pfeile oder W/S wählen (bei der Leiste auch links/rechts), Enter bestätigt, Esc setzt fort bzw. schließt das Lesefeld. Foundry erhält die Tasten währenddessen nicht.
 - „Bewegung reduzieren“ des Betriebssystems schaltet Kamerafahrt, Partikel und Einblendungen ab.
