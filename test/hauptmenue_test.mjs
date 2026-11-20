@@ -360,6 +360,38 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await sl.close();
 }
 
+// --- Stil nach Spielsystem: Midgard erkannt, Begriffe, Schriften, Grad, LP und AP
+{
+  const vorher = `
+    game.system = { id: "midgard5-cmt", title: "Midgard 5", version: "0.9.7" };
+    const m = (id, name, besitzer, sys) => ({ id, uuid: "Actor." + id, documentName: "Actor", name, img: "icons/svg/mystery-man.svg", ownership: { [besitzer]: 3 },
+      testUserPermission(u, s) { return u.isGM || (this.ownership[u.id] ?? 0) >= (s === "OWNER" ? 3 : 1); }, sheet: { render() {} }, items: { find: () => null }, system: sys });
+    const akteure = { "Actor.gwen": m("gwen", "Gwen ap Ruadh", "a", { grad: 4, rasse: "Mensch", typName: "Barde", lp: { wert: 11, max: 14 }, ap: { wert: 20, max: 31 } }) };
+    const altS = window.fromUuidSync, altA = window.fromUuid;
+    window.fromUuidSync = (u) => akteure[u] ?? altS(u); window.fromUuid = async (u) => akteure[u] ?? altA(u);
+    await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", gruppe: ["Actor.gwen"], eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }, { art: "spalten", ziel: "JournalEntry.konzepte" }, { art: "auftraege", ziel: "JournalEntry.quests" }] });`;
+  const page = await seite({ vorher, breite: 1600, hoehe: 900 });
+  const wurzel = await page.$eval("#fantasy-hauptmenue", (w) => ({ midgard: w.classList.contains("fhm-stil-midgard"), schrift: w.style.getPropertyValue("--fhm-schrift"), marke: w.style.getPropertyValue("--fhm-tag-schrift") }));
+  pruefe(wurzel.midgard && wurzel.schrift.startsWith('"Alegreya SC"') && wurzel.marke.includes("Alegreya SC"), "Midgard-System erkannt: Midgard-Stil mit Alegreya SC");
+  pruefe((await page.$$eval(".fhm-eintrag .fhm-text", (l) => l.map((e) => e.textContent).join())) === "Abenteuer fortsetzen,Gruppe,Weltwissen,Aufträge", "Midgard-Begriffe: Weltwissen, Aufträge");
+  await page.click('.fhm-eintrag[data-art="gruppe"]');
+  await page.waitForSelector(".fhm-karte");
+  const karte = await page.$eval(".fhm-karte", (c) => ({ grad: c.querySelector(".fhm-stufe").dataset.titel + " " + c.querySelector(".fhm-stufe span").textContent, herkunft: c.querySelector(".fhm-herkunft").textContent, leisten: [...c.querySelectorAll(".fhm-tp span")].map((e) => e.textContent).join(" | ") }));
+  pruefe(karte.grad === "Grad 4" && karte.herkunft === "Mensch · Barde" && karte.leisten === "LP 11 / 14 | AP 20 / 31", "Midgard-Karte: Grad, Rasse und Typ, LP und AP");
+  const schriftGeladen = await page.evaluate(async () => { await document.fonts.load('700 20px "Alegreya SC"'); return document.fonts.check('700 20px "Alegreya SC"'); });
+  pruefe(schriftGeladen, "mitgelieferte Schrift Alegreya SC lädt");
+  await page.waitForTimeout(1200);
+  if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-midgard-gruppe.png") });
+  await page.close();
+
+  const pf = await seite({ vorher: `game.system = { id: "pf2e", title: "Pathfinder Second Edition", version: "8.7.1" };` });
+  pruefe(await pf.$eval("#fantasy-hauptmenue", (w) => w.classList.contains("fhm-stil-pathfinder") && w.style.getPropertyValue("--fhm-schrift").startsWith('"Modesto Condensed"')), "PF2e erkannt: Pathfinder-Stil");
+  await pf.close();
+  const fest = await seite({ vorher: `game.system = { id: "pf2e" }; await game.settings.set("fantasy-hauptmenue", "konfiguration", { stil: "midgard", schrift: "Signika" });` });
+  pruefe(await fest.$eval("#fantasy-hauptmenue", (w) => w.classList.contains("fhm-stil-midgard") && w.style.getPropertyValue("--fhm-schrift").startsWith('"Signika"')), "Stil fest einstellbar, eigene Schrift geht vor");
+  await fest.close();
+}
+
 // --- Leiste unten, Foundry-Oberfläche sichtbar, Untermenü
 {
   const k = {
@@ -548,6 +580,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig input[name="a.5.name"]', (i) => i.value) === "Gebrochene Versprechen" && (await page.$eval('#fantasy-hauptmenue-konfig input[name="a.0.bild"]', (i) => i.value)) === "welt/akt2.jpg", "Vorlage trägt die Kapitel ein, vorhandene Aktbilder bleiben");
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="position"]', (e) => e.value) === "leiste" && (await page.$eval('#fantasy-hauptmenue-konfig select[name="oberflaeche"]', (e) => e.value)) === "sichtbar" && (await page.$eval('#fantasy-hauptmenue-konfig input[name="titelAusAkt"]', (e) => e.checked)), "Vorlage: Leiste, sichtbare Oberfläche, Titel aus dem Akt");
   pruefe(await page.$$eval('#fantasy-hauptmenue-konfig select[name$=".art"]', (l) => l.map((s) => s.value).includes("gruppe")), "Vorlage ergänzt den Eintrag „Die Gruppe“");
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="stil"]', (e) => e.value) === "pathfinder", "ZdA-Vorlage setzt den Pathfinder-Stil");
 
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="alle"]');
   const gespeichert = await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration"));

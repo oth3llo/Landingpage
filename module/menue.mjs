@@ -4,6 +4,7 @@ import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
 import { akteurOeffnen, besitzer, gruppenAkteure } from "./akteure.mjs";
 import { BEREICHE, bereichKlick, bereichZeichnen, leserSchliessen } from "./bereiche.mjs";
+import { begriff, schriften, stilVon } from "./stile.mjs";
 
 export { el };
 let offen = null; // { wurzel, k, stopp: [], musik, ... }
@@ -41,7 +42,8 @@ export function sichtbareEintraege(k, nutzer = game.user) {
   return oben.filter((e) => e.art !== "untermenue" || e.kinder.length);
 }
 
-const beschriftung = (e) => e.name || t(`Art.${e.art}`);
+// Standardbeschriftung je Stil (Midgard sagt z. B. „Weltwissen“ statt „Lore“)
+const beschriftung = (e) => e.name || begriff(offen?.k ?? konfigurationLesen(), `Art.${e.art}`);
 
 /** Eingebaute Landschaft, falls weder eigenes Bild noch Weltbild vorhanden ist. */
 function landschaft(f) {
@@ -130,11 +132,12 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   const f = farben(k);
   const baum = sichtbareEintraege(k);
   const sichtbar = k.oberflaeche === "sichtbar";
-  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, wenigBewegung() ? "fhm-ruhig" : ""];
+  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, wenigBewegung() ? "fhm-ruhig" : ""];
+  const sch = schriften(k);
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
     role: sichtbar ? "region" : "dialog", "aria-modal": sichtbar ? null : "true", "aria-label": k.titel || game.world?.title || "",
-    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, "--fhm-schrift": `"${k.schrift}", "Modesto Condensed", serif`, "--fhm-gewicht": k.gewicht, "--fhm-vignette": String(k.vignette / 100) },
+    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, "--fhm-schrift": sch.titel, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-gewicht": k.gewicht, "--fhm-vignette": String(k.vignette / 100) },
   },
   hintergrund(k, f),
   k.effekt === "nebel" ? el("div", { class: "fhm-nebel", "aria-hidden": "true" }, el("i"), el("i")) : null,

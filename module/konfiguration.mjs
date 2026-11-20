@@ -3,7 +3,8 @@ export const MODUL_ID = "fantasy-hauptmenue";
 
 /** Farbthemen. Jede Farbe lässt sich im Fenster über „Akzentfarbe“ übersteuern. */
 export const THEMEN = {
-  gold: { akzent: "#d9b56c", text: "#efe6d2", schatten: "#120c06", tiefe: "#1d140b" },     // Pergament und Gold (Midgard)
+  gold: { akzent: "#d9b56c", text: "#efe6d2", schatten: "#120c06", tiefe: "#1d140b" },     // Pergament und Gold
+  nachtblau: { akzent: "#d2a54e", text: "#f0e5c9", schatten: "#070a14", tiefe: "#18213a" }, // Nachtblau und Gold (Midgard, wie der Bogen)
   karmesin: { akzent: "#d4473a", text: "#f3e3cf", schatten: "#140506", tiefe: "#2a0b0d" }, // Rot und Gold (Pathfinder)
   asche: { akzent: "#cfc8b6", text: "#e6e3dc", schatten: "#08090a", tiefe: "#15171a" },    // düster, entsättigt
   smaragd: { akzent: "#7fd1a2", text: "#e4f2e8", schatten: "#03100a", tiefe: "#0b2117" },  // Elfenwald
@@ -13,6 +14,8 @@ export const THEMEN = {
 export const STATUS = ["lebt", "tot", "unbekannt"];
 export const BEZIEHUNGEN = ["freundlich", "neutral", "feindlich", "unbekannt"];
 export const QUESTSTATUS = ["offen", "erledigt", "gescheitert"];
+/** Gestaltung: automatisch nach Spielsystem, oder fest Pathfinder bzw. Midgard. */
+export const STILE = ["auto", "pathfinder", "midgard"];
 export const EFFEKTE = ["glut", "staub", "nebel", "gluehwuermchen", "schnee", "keine"];
 export const POSITIONEN = ["links", "mitte", "leiste"];
 export const TITELSTILE = ["glanz", "leuchten", "schlicht"];
@@ -45,7 +48,8 @@ export const ARTEN = {
 export const STANDARD = {
   thema: "gold",
   akzent: "",
-  schrift: "Modesto Condensed",
+  stil: "auto",
+  schrift: "",              // leer: passend zum Stil (Pathfinder: Modesto Condensed, Midgard: Alegreya SC)
   gewicht: "400",           // Schriftstärke für Titel und Menü (300 für dünne Schriften)
   oberflaeche: "verdecken", // verdecken: Vollbild über allem; sichtbar: unter Foundrys Bedienelementen
   obertitel: "",            // kleine Zeile über dem Titel
@@ -94,6 +98,8 @@ const kopie = (o) => JSON.parse(JSON.stringify(o));
 export function vervollstaendigen(roh) {
   const k = { ...kopie(STANDARD), ...(roh && typeof roh === "object" ? kopie(roh) : {}) };
   if (!THEMEN[k.thema]) k.thema = STANDARD.thema;
+  if (!STILE.includes(k.stil)) k.stil = STANDARD.stil;
+  k.schrift = String(k.schrift ?? "");
   if (!EFFEKTE.includes(k.effekt)) k.effekt = STANDARD.effekt;
   if (!POSITIONEN.includes(k.position)) k.position = STANDARD.position;
   if (![...SICHTBAR, "aus"].includes(k.anzeigen)) k.anzeigen = STANDARD.anzeigen;
@@ -190,7 +196,7 @@ export const istVideo = (pfad) => /\.(webm|mp4|m4v|ogv)(\?.*)?$/i.test(pfad ?? "
 export const tippsAus = (text) => String(text ?? "").split(/\r?\n/).map((z) => z.trim()).filter(Boolean);
 
 /** Vorlagen für das Einstellungsfenster. Menüeinträge bleiben erhalten; fehlt ein Gruppen-Eintrag, kommt er hinzu. */
-export const VORLAGEN = ["kino", "zda"];
+export const VORLAGEN = ["kino", "zda", "midgard"];
 
 const ZDA_AKTE = [
   ["Höllenritterhügel", "#e05a4a"], ["Kult der Asche", "#c9d98a"], ["Morgen muss brennen", "#e0654f"],
@@ -206,7 +212,11 @@ export function vorlageAnwenden(roh, name, weltId = "welt") {
   if (name === "zda") {
     k.akte = ZDA_AKTE.map(([n, akzent], i) => ({ name: n, akzent, bild: k.akte[i]?.bild || `worlds/${weltId}/zeit-der-asche/akt${i + 1}.webp` }));
     if (k.aktuellerAkt < 0) k.aktuellerAkt = 0;
-    Object.assign(k, { thema: "gold", akzent: "", titel: "", titelAusAkt: true, obertitel: "Zeit der Asche · Kapitel {nr}", untertitel: "" });
+    Object.assign(k, { stil: "pathfinder", thema: "gold", akzent: "", titel: "", titelAusAkt: true, obertitel: "Zeit der Asche · Kapitel {nr}", untertitel: "" });
+  }
+  if (name === "midgard") {
+    // Buch statt Rüstung: Pergament, Tinte, Nachtblau und Gold, Siegellack; Titel in Kapitälchen
+    Object.assign(k, { stil: "midgard", thema: "nachtblau", akzent: "", schrift: "", gewicht: "700", titelStil: "glanz", effekt: "staub", vignette: 55 });
   }
   // Fehlende Bereiche nach „Fortsetzen“ ergänzen (Ziele trägt die Spielleitung danach ein)
   let nach = k.eintraege.findIndex((e) => e.art === "fortsetzen");

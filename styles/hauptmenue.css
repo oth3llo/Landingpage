@@ -1,5 +1,11 @@
 /* Fantasy-Hauptmenü. Alle Regeln hängen an #fantasy-hauptmenue bzw. .fhm-konfig, Foundrys Oberfläche bleibt unberührt. */
 
+/* Alegreya (SIL Open Font License, schriften/OFL-Alegreya.txt) für den Midgard-Stil */
+@font-face { font-family: "Alegreya"; src: url("../schriften/Alegreya-400.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya"; src: url("../schriften/Alegreya-700.woff2") format("woff2"); font-weight: 600 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya"; src: url("../schriften/Alegreya-400-kursiv.woff2") format("woff2"); font-weight: 400 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Alegreya SC"; src: url("../schriften/AlegreyaSC-700.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
+
 #fantasy-hauptmenue {
   --fhm-akzent: #d9b56c;
   --fhm-text: #efe6d2;
@@ -689,6 +695,170 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue .fhm-person-daten { list-style: none; display: flex; gap: 22px; margin: 0 0 18px; padding: 0; font: 600 0.9rem var(--fhm-tag-schrift); letter-spacing: 0.06em; text-transform: uppercase; }
 #fantasy-hauptmenue .fhm-person-daten li { display: inline-flex; align-items: center; gap: 8px; }
 #fantasy-hauptmenue .fhm-person-daten li span { color: var(--fhm-text); }
+
+/* ================================================================ Midgard-Stil: Buch statt Rüstung
+   Pergament und Tinte, nachtblaue Rahmen mit Goldlinie (wie der Midgard-Bogen), Siegellack statt Karmesin,
+   Kapitälchen (Alegreya SC). Nur Abweichungen vom Grundstil. */
+#fantasy-hauptmenue.fhm-stil-midgard {
+  --fhm-pf-rot: #7c1d14;           /* Siegellack */
+  --fhm-pf-rot-hell: #a8322a;
+  --fhm-pergament: #f3e8cc;
+  --fhm-tinte: #2a2015;
+  --fhm-tinte-leise: #6b5a43;
+  --fhm-nacht: #18213a;
+  --fhm-nacht-hell: #2b3a63;
+  --fhm-blattgold: #c49a45;
+  --fhm-papier: #e8dab8;
+}
+/* Titel: Kapitälchen in Blattgold, ruhiger Schein statt Glanz */
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-titel { letter-spacing: 0.06em; text-transform: none; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-titelstil-glanz .fhm-titel {
+  background: linear-gradient(180deg, #f6e3a6 0%, var(--fhm-akzent) 45%, #8a6a2a 100%);
+  -webkit-background-clip: text; background-clip: text; animation: none;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.75)) drop-shadow(0 0 22px rgba(0, 0, 0, 0.55));
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-obertitel, #fantasy-hauptmenue.fhm-stil-midgard .fhm-untertitel { text-transform: none; letter-spacing: 0.14em; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-zier i { border-radius: 50%; width: 10px; height: 10px; background: var(--fhm-pf-rot-hell); border-color: var(--fhm-akzent); transform: none; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4); }
+
+/* Leiste: Kapitälchen, doppelte Goldlinie, ein Wachssiegel statt Doppel-Diamant */
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-eintrag { text-transform: none; letter-spacing: 0.05em; }
+/* zwei feine Goldlinien als Hintergrund (keine Maske: die würde das Siegel mit abschneiden) */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-pos-leiste .fhm-linie {
+  height: 6px; box-shadow: none;
+  background:
+    linear-gradient(90deg, transparent, var(--fhm-akzent) 10%, var(--fhm-akzent) 90%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--fhm-akzent) 55%, transparent) 10%, color-mix(in srgb, var(--fhm-akzent) 55%, transparent) 90%, transparent) bottom / 100% 1px no-repeat;
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-zeiger { width: 26px; height: 26px; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-zeiger::before {
+  left: 0; top: 0; margin: 0; width: 26px; height: 26px; transform: none; border-radius: 50%;
+  border: 2px solid #5a140e; background: radial-gradient(circle at 38% 32%, #c8483a, #8e2116 60%, #5a140e);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 0 0 3px rgba(0, 0, 0, 0.18);
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-zeiger::after {
+  content: "\2726"; right: auto; left: 0; top: 0; margin: 0; width: 26px; height: 26px; border: 0; background: none; box-shadow: none; transform: none;
+  display: grid; place-items: center; color: #f0c98a; font-size: 12px; line-height: 26px; text-align: center;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-pos-leiste .fhm-eintrag.fhm-aktiv::after { border-radius: 50%; transform: translateX(-50%); background: var(--fhm-pf-rot-hell); }
+
+/* Pergamentflächen: nachtblauer Rahmen, Goldlinie innen, dunkle Tinte */
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-rahmen {
+  --fhm-text: var(--fhm-tinte); --fhm-akzent-zart: rgba(124, 29, 20, 0.12);
+  color: var(--fhm-tinte); clip-path: none; border-radius: 4px;
+  background: var(--fhm-nacht);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-rahmen::before {
+  inset: 4px; clip-path: none; border-radius: 2px;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 250, 235, 0.55), transparent 70%),
+    radial-gradient(ellipse at 100% 100%, rgba(120, 80, 30, 0.18), transparent 50%),
+    var(--fhm-papier);
+  box-shadow: inset 0 0 0 1px var(--fhm-blattgold), inset 0 0 0 4px var(--fhm-papier), inset 0 0 0 5px color-mix(in srgb, var(--fhm-blattgold) 60%, transparent), inset 0 0 40px rgba(120, 80, 30, 0.25);
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-spalte { padding: 26px 26px 20px; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-spalte h3,
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-auftrag h4,
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-notizblock h3,
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-auftraege-kopf nav button { color: var(--fhm-nacht); text-transform: none; text-shadow: none; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-spalte-zier span { background: linear-gradient(90deg, transparent, var(--fhm-blattgold), transparent); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-spalte-zier i { border-radius: 50%; background: var(--fhm-pf-rot-hell); border-color: #5a140e; transform: none; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-spalte li button { color: var(--fhm-tinte); border-bottom-color: rgba(107, 90, 67, 0.3); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-spalte li button::before { content: "\25C6"; width: auto; height: auto; margin-top: -0.55em; background: none; transform: none; color: var(--fhm-pf-rot-hell); font-size: 0.7em; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-spalte li button:hover { color: var(--fhm-pf-rot); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-spalte-leer, #fantasy-hauptmenue.fhm-stil-midgard .fhm-bereich-leer { color: var(--fhm-tinte-leise); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-auftrag { background: rgba(255, 250, 235, 0.45); border-left-color: var(--fhm-nacht); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-auftrag p { color: var(--fhm-tinte-leise); opacity: 1; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-auftraege-kopf { border-bottom-color: rgba(107, 90, 67, 0.35); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-auftraege-kopf nav button[aria-pressed="true"] { color: var(--fhm-pf-rot); border-bottom-color: var(--fhm-pf-rot); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-auftraege-kopf nav button b { border-color: rgba(107, 90, 67, 0.5); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-personen-feld { --fhm-text: var(--fhm-tinte); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-legende { border-top-color: rgba(107, 90, 67, 0.35); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-legende > span > span { color: var(--fhm-tinte); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-person-bild { border: 2px solid var(--fhm-nacht); box-shadow: 0 0 0 1px var(--fhm-blattgold), 0 4px 10px rgba(60, 40, 15, 0.45); border-radius: 2px; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-person-name { background: var(--fhm-nacht); color: #e9c877; font-family: var(--fhm-tag-schrift); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-zeichen { background: rgba(42, 32, 21, 0.12); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-status-lebt, #fantasy-hauptmenue.fhm-stil-midgard .fhm-beziehung-freundlich { color: #2e6b34; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-status-tot, #fantasy-hauptmenue.fhm-stil-midgard .fhm-beziehung-feindlich { color: #a8261d; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-status-unbekannt, #fantasy-hauptmenue.fhm-stil-midgard .fhm-beziehung-unbekannt, #fantasy-hauptmenue.fhm-stil-midgard .fhm-beziehung-neutral { color: #6b5a43; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-personen-kategorien button { font-family: var(--fhm-schrift); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-landkarte-rahmen { inset: 6px; clip-path: none; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--fhm-blattgold); }
+
+/* Knöpfe: Nachtblau mit Goldkante, Kapitälchen, leicht gerundet (wie im Bogen) */
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-knoepfe button,
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-fuss button,
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-auftraege .fhm-neu {
+  clip-path: none; border-radius: 3px; padding: 6px 12px; font: 700 0.85rem/1 var(--fhm-tag-schrift); letter-spacing: 0.04em; text-transform: none;
+  color: #f6ecd2; background: linear-gradient(var(--fhm-nacht-hell), var(--fhm-nacht)); border: 1px solid #8a6a2a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 3px rgba(40, 28, 10, 0.4);
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-fuss button[aria-pressed="true"] { background: linear-gradient(#e2bf72, var(--fhm-blattgold)); color: #1f1608; border-color: #8a6a2a; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-landkarte-knoepfe button { border-radius: 50%; transform: none; background: var(--fhm-nacht); border-color: var(--fhm-blattgold); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-landkarte-knoepfe button i { transform: none; }
+
+/* Lesefenster: Buchseite mit nachtblauem Kopf */
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-kopf { background: linear-gradient(var(--fhm-nacht-hell), var(--fhm-nacht)); border-bottom: 2px solid var(--fhm-blattgold); margin: 4px 4px 0; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-kopf h2 { color: #e9c877; text-transform: none; letter-spacing: 0.04em; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-kopf p { color: #cdbf9c; text-transform: none; letter-spacing: 0.06em; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-zu { border-radius: 50%; transform: none; color: #e9c877; border-color: var(--fhm-blattgold); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-zu i { transform: none; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-koerper { margin: 0 4px; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-text h1, #fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-text h2,
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-text h3, #fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-text h4 { color: var(--fhm-nacht); border-color: var(--fhm-blattgold); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-text a { color: var(--fhm-pf-rot); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-text blockquote { border-left-color: var(--fhm-pf-rot); background: rgba(124, 29, 20, 0.07); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-fuss { border-top-color: rgba(107, 90, 67, 0.35); margin: 0 4px 4px; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-leser-bild { border-right-color: var(--fhm-blattgold); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-notiz { color: var(--fhm-tinte); background: rgba(255, 252, 240, 0.6); border-color: rgba(107, 90, 67, 0.5); font-family: var(--fhm-lese); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-notiz:focus { border-color: var(--fhm-nacht); box-shadow: 0 0 0 1px rgba(24, 33, 58, 0.25); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-notiz-stand { color: var(--fhm-tinte-leise); opacity: 1; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-person-daten li span { color: var(--fhm-tinte); }
+
+/* Charakterkarten: Figurenblatt auf Pergament, Porträt im Bogenfenster, Grad als Wachssiegel, LP und AP */
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte { filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.7)); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-innen {
+  clip-path: none; border-radius: 5px; overflow: hidden; background: var(--fhm-nacht);
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-innen::before {
+  inset: 4px; clip-path: none; border-radius: 3px;
+  background: radial-gradient(ellipse at 50% 35%, rgba(255, 250, 235, 0.5), transparent 70%), var(--fhm-papier);
+  box-shadow: inset 0 0 0 1px var(--fhm-blattgold), inset 0 0 30px rgba(120, 80, 30, 0.22);
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-innen::after { inset: 9px; clip-path: none; border: 1px solid rgba(138, 106, 42, 0.45); border-radius: 2px; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-bild {
+  inset: auto; left: 16px; right: 16px; top: 80px; width: calc(100% - 32px); height: 44%;
+  border-radius: 50% 50% 3px 3px / 26% 26% 3px 3px;
+  border: 2px solid var(--fhm-nacht); box-shadow: 0 0 0 1px var(--fhm-blattgold), 0 6px 14px rgba(60, 40, 15, 0.45);
+  filter: sepia(0.08) saturate(0.95);
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-kopf { top: 14px; left: 14px; right: 14px; padding: 0; background: none; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-kopf h3 {
+  margin: 0 auto; padding: 7px 14px 6px; width: fit-content; max-width: 100%;
+  font-size: clamp(0.95rem, 1.25vw, 1.3rem); text-transform: none; letter-spacing: 0.04em; color: #e9c877; text-shadow: none;
+  background: linear-gradient(var(--fhm-nacht-hell), var(--fhm-nacht)); border: 1px solid var(--fhm-blattgold);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%); padding-inline: 22px;
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-spieler { color: var(--fhm-tinte-leise); opacity: 1; font-family: var(--fhm-lese); font-style: italic; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-fuss { left: 12px; right: 12px; bottom: 14px; padding: 0 6px; background: none; color: var(--fhm-tinte); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-stufe {
+  position: relative; width: 50px; height: 50px; margin: 0 auto 4px; transform: translateY(-8px); border-radius: 50%; outline: 0;
+  border: 2px solid #5a140e; background: radial-gradient(circle at 38% 32%, #c8483a, #8e2116 58%, #5a140e);
+  box-shadow: 0 3px 8px rgba(40, 20, 10, 0.55), inset 0 0 0 4px rgba(0, 0, 0, 0.15);
+}
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-stufe span { transform: none; color: #f6e2bd; font-family: var(--fhm-schrift); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-stufe::after { content: attr(data-titel); position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); font: 700 0.62rem var(--fhm-tag-schrift); letter-spacing: 0.08em; color: #7c1d14; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-herkunft { margin-top: 10px; color: var(--fhm-tinte); text-shadow: none; text-transform: none; font: 700 0.9rem var(--fhm-tag-schrift); letter-spacing: 0.03em; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-tp { height: 14px; margin: 0 2px 6px; background: rgba(42, 32, 21, 0.15); border: 1px solid rgba(107, 90, 67, 0.6); border-radius: 2px; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-balken-lp i { background: linear-gradient(#c8392c, #8e2116); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-balken-ap i { background: linear-gradient(#58a34a, #2e6b34); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-tp span { font: 700 0.68rem/12px var(--fhm-tag-schrift); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-knoepfe { margin-top: 8px; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte:hover { filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 12px rgba(210, 165, 78, 0.35)); }
+
+/* Schließen-X als Siegel */
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-zu { border-radius: 50%; transform: none; color: #e9c877; background: var(--fhm-nacht); border: 1px solid var(--fhm-blattgold); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-zu i { transform: none; }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-zu:hover { background: var(--fhm-pf-rot-hell); }
 
 /* ---------------------------------------------------------------- Schmale Fenster */
 @media (max-width: 900px) {

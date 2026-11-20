@@ -1,0 +1,34 @@
+// Gestaltung nach Spielsystem: Schriften, Begriffe und die Werte auf den Charakterkarten.
+// „auto“ erkennt Midgard am System (z. B. midgard5-cmt), alles andere bekommt den Pathfinder-Stil.
+import { t } from "./konfiguration.mjs";
+
+export const PROFILE = {
+  pathfinder: {
+    titel: '"Modesto Condensed", "Amiri", serif',
+    lese: '"Amiri", "Signika", Georgia, serif',
+    marke: '"Signika", "Roboto", sans-serif',
+  },
+  midgard: {
+    titel: '"Alegreya SC", "Alegreya", "Palatino Linotype", Georgia, serif',
+    lese: '"Alegreya", "Palatino Linotype", Georgia, serif',
+    marke: '"Alegreya SC", "Alegreya", Georgia, serif',
+  },
+};
+
+export function stilVon(k) {
+  if (k.stil && k.stil !== "auto") return k.stil;
+  return /midgard/i.test(game.system?.id ?? "") ? "midgard" : "pathfinder";
+}
+
+/** Schriften als CSS-Variablen; eine eigene Wahl im Fenster geht für Titel und Leiste vor. */
+export function schriften(k) {
+  const p = PROFILE[stilVon(k)];
+  return { titel: k.schrift ? `"${k.schrift}", ${p.titel}` : p.titel, lese: p.lese, marke: p.marke };
+}
+
+/** Begriff je Stil: zuerst HAUPTMENUE.Stil.<stil>.<schluessel>, sonst der allgemeine. */
+export function begriff(k, schluessel) {
+  const eigen = `HAUPTMENUE.Stil.${stilVon(k)}.${schluessel}`;
+  const text = game.i18n.localize(eigen);
+  return text !== eigen ? text : t(schluessel);
+}

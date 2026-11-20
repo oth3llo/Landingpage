@@ -34,7 +34,8 @@
       "karmesin": "Karmesin",
       "asche": "Asche (düster)",
       "smaragd": "Smaragd (Elfenwald)",
-      "frost": "Frost (Nordlande)"
+      "frost": "Frost (Nordlande)",
+      "nachtblau": "Nachtblau und Gold (Midgard)"
     },
     "Position": {
       "links": "Links, Gruppe rechts",
@@ -181,7 +182,10 @@
       "NotizJournalAngelegt": "Journal „Gruppennotizen“ angelegt. Speichern nicht vergessen.",
       "PauseZeigen": "Bei Pause zeigen",
       "PauseZeigenHinweis": "Pausiert die Spielleitung das Spiel, springt die Startseite auf.",
-      "PauseSchliessen": "Nach der Pause wieder schließen"
+      "PauseSchliessen": "Nach der Pause wieder schließen",
+      "Stil": "Stil",
+      "StilHinweis": "Bestimmt Schriften, Rahmen, Knöpfe und Begriffe. „Automatisch“ erkennt Midgard am Spielsystem; sonst gilt der Pathfinder-Stil. Farben kommen weiter aus dem Farbthema.",
+      "SchriftAuto": "passend zum Stil"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -214,7 +218,8 @@
     },
     "Vorlage": {
       "kino": "Kino-Leiste (wie im Vorbild)",
-      "zda": "Zeit der Asche (PF2e)"
+      "zda": "Zeit der Asche (PF2e)",
+      "midgard": "Midgard (Pergament, Nachtblau, Siegel)"
     },
     "Bereich": {
       "GruppeLeer": "Noch keine Gruppe festgelegt.",
@@ -270,7 +275,9 @@
       "GruppenNotizNurLesen": "Nur lesen: Das Gruppennotiz-Journal gehört dir nicht.",
       "GruppenNotizKeinJournal": "Die Spielleitung hat noch kein Journal für Gruppennotizen festgelegt.",
       "GruppenNotizPlatzhalter": "Was weiß die Gruppe über diese Person?",
-      "GruppenNotizGespeichert": "Für die Gruppe gespeichert."
+      "GruppenNotizGespeichert": "Für die Gruppe gespeichert.",
+      "LP": "LP",
+      "AP": "AP"
     },
     "Schliessen": "Startseite schließen",
     "BereichSchliessen": "Bereich schließen",
@@ -278,6 +285,22 @@
       "spieler": "Spielern",
       "alle": "allen (auch der Spielleitung)",
       "aus": "niemandem"
+    },
+    "StilName": {
+      "auto": "automatisch (erkannt: {stil} für {system})",
+      "pathfinder": "Pathfinder",
+      "midgard": "Midgard"
+    },
+    "Stil": {
+      "midgard": {
+        "Art": {
+          "spalten": "Weltwissen",
+          "auftraege": "Aufträge"
+        },
+        "Bereich": {
+          "Stufe": "Grad"
+        }
+      }
     }
   }
 }

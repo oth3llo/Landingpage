@@ -3,6 +3,7 @@
 // Dazu ein Lesefenster im Stil der Startseite und persönliche Notizen.
 import { BEZIEHUNGEN, MODUL_ID, QUESTSTATUS, STATUS, konfigurationLesen, t } from "./konfiguration.mjs";
 import { anreichern, el, icon, textAus, uuidListe } from "./dom.mjs";
+import { begriff } from "./stile.mjs";
 import { akteurHolen, akteurOeffnen, besitzer, darfBearbeiten, darfSehen, gruppenAkteure, gruppenNotiz, gruppenNotizSchreiben, notizLesen, notizSchreiben, persoenlicheNotiz, steckbrief } from "./akteure.mjs";
 
 export const BEREICHE = ["gruppe", "spalten", "karte", "personen", "auftraege"];
@@ -47,11 +48,14 @@ function gruppeBereich({ k }) {
           el("h3", { text: a.name }),
           spieler.length ? el("p", { class: `fhm-spieler ${da ? "fhm-da" : "fhm-fort"}` }, el("i", { class: "fhm-status", "aria-hidden": "true" }), el("span", { text: spieler.map((u) => u.name).join(", ") })) : null),
         el("div", { class: "fhm-karte-fuss" },
-          s.stufe !== null ? el("div", { class: "fhm-stufe", title: t("Bereich.Stufe") }, el("span", { text: String(s.stufe) })) : null,
+          s.stufe !== null ? el("div", { class: "fhm-stufe", title: begriff(k, "Bereich.Stufe"), "data-titel": begriff(k, "Bereich.Stufe") }, el("span", { text: String(s.stufe) })) : null,
           el("p", { class: "fhm-herkunft", text: [s.abstammung, s.klasse].filter(Boolean).join(" · ") }),
-          s.hp ? el("div", { class: "fhm-tp", title: `${t("Bereich.TP")} ${s.hp.wert}/${s.hp.max}` },
-            el("i", { style: { width: `${Math.max(0, Math.min(100, (s.hp.wert / s.hp.max) * 100))}%` } }),
-            el("span", { text: `${s.hp.wert} / ${s.hp.max}` })) : null,
+          s.balken.map((v) => {
+            const name = begriff(k, `Bereich.${v.art.toUpperCase()}`);
+            return el("div", { class: `fhm-tp fhm-balken-${v.art}`, title: `${name} ${v.wert}/${v.max}` },
+              el("i", { style: { width: `${Math.max(0, Math.min(100, (v.wert / v.max) * 100))}%` } }),
+              el("span", { text: v.art === "tp" ? `${v.wert} / ${v.max}` : `${name} ${v.wert} / ${v.max}` }));
+          }),
           el("div", { class: "fhm-karte-knoepfe" },
             el("button", { type: "button", "data-bereich-aktion": "bogen", "data-uuid": a.uuid },
               icon(eigen ? "fa-solid fa-pen-to-square" : "fa-solid fa-scroll"), el("span", { text: eigen ? t("Bereich.BogenBearbeiten") : t("Bereich.BogenAnsehen") })),
@@ -220,10 +224,10 @@ function notizfeld(uuid) {
   return el("div", { class: "fhm-notizblock" }, el("h3", { text: t("Bereich.MeineNotizen") }), feld, anzeige);
 }
 
-function notizenZeigen(wurzel, a) {
+function notizenZeigen(wurzel, a, k) {
   const s = steckbrief(a);
   leserZeigen(wurzel, {
-    titel: a.name, untertitel: [s.stufe !== null ? `${t("Bereich.Stufe")} ${s.stufe}` : "", s.abstammung, s.klasse].filter(Boolean).join(" · "),
+    titel: a.name, untertitel: [s.stufe !== null ? `${begriff(k, "Bereich.Stufe")} ${s.stufe}` : "", s.abstammung, s.klasse].filter(Boolean).join(" · "),
     bild: a.img, inhalt: notizfeld(a.uuid),
     knoepfe: [el("button", { type: "button", "data-bereich-aktion": "bogen", "data-uuid": a.uuid }, icon("fa-solid fa-scroll"), el("span", { text: darfBearbeiten(a) ? t("Bereich.BogenBearbeiten") : t("Bereich.BogenAnsehen") }))],
   });
@@ -278,7 +282,7 @@ export async function bereichKlick(ev, { wurzel, k, zustand, neu }) {
   switch (b.dataset.bereichAktion) {
     case "leser-zu": leserSchliessen(wurzel); break;
     case "bogen": akteurOeffnen(akteurHolen(uuid) ?? await fromUuid(uuid)); break;
-    case "notizen": { const a = akteurHolen(uuid); if (a) notizenZeigen(wurzel, a); break; }
+    case "notizen": { const a = akteurHolen(uuid); if (a) notizenZeigen(wurzel, a, k); break; }
     case "seite": { const p = await fromUuid(uuid); if (p) await seiteLesen(wurzel, p); break; }
     case "journal": { const p = await fromUuid(uuid); p?.parent?.sheet?.render(true, { pageId: p.id }); break; }
     case "bearbeiten": { const p = await fromUuid(uuid); p?.sheet?.render(true); break; }

@@ -1,8 +1,9 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, BEZIEHUNGEN, STATUS, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { ARTEN, BEZIEHUNGEN, STATUS, STILE, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen } from "./menue.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
 import { kategorien } from "./bereiche.mjs";
+import { stilVon } from "./stile.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
@@ -47,11 +48,12 @@ export class KonfigFenster extends ApplicationV2 {
         el("button", { type: "button", "data-knopf": "vorlage" }, icon("fa-solid fa-wand-magic-sparkles"), el("span", { text: t("Konfig.VorlageAnwenden") })),
         el("p", { class: "hint", text: t("Konfig.VorlageHinweis") })),
       el("fieldset", {}, el("legend", { text: t("Konfig.Darstellung") }),
+        zeile(t("Konfig.Stil"), auswahl("stil", STILE, k.stil, (w) => (w === "auto" ? t("StilName.auto", { stil: t(`StilName.${stilVon({ stil: "auto" })}`), system: game.system?.title ?? "–" }) : t(`StilName.${w}`))), t("Konfig.StilHinweis")),
         zeile(t("Konfig.Thema"), auswahl("thema", Object.keys(THEMEN), k.thema, (w) => t(`Thema.${w}`))),
         zeile(t("Konfig.Akzent"), el("span", { class: "fhm-farbe" },
           el("input", { type: "text", name: "akzent", value: k.akzent, placeholder: THEMEN[k.thema].akzent, pattern: "#[0-9a-fA-F]{6}" }),
           el("input", { type: "color", "data-farbe": "akzent", value: k.akzent || THEMEN[k.thema].akzent })), t("Konfig.AkzentHinweis")),
-        zeile(t("Konfig.Schrift"), auswahl("schrift", schriften, k.schrift, (w) => w), t("Konfig.SchriftHinweis")),
+        zeile(t("Konfig.Schrift"), auswahl("schrift", schriften, k.schrift, (w) => w || t("Konfig.SchriftAuto")), t("Konfig.SchriftHinweis")),
         zeile(t("Konfig.Gewicht"), auswahl("gewicht", GEWICHTE, k.gewicht, (w) => t(`Gewicht.${w}`))),
         zeile(t("Konfig.Hintergrund"), pfad("hintergrund", "imagevideo"), t("Konfig.HintergrundHinweis")),
         zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),
@@ -231,7 +233,7 @@ export class KonfigFenster extends ApplicationV2 {
     const f = this.element.elements;
     const wert = (n) => f[n]?.value ?? "";
     const k = {
-      thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"),
+      stil: wert("stil"), thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"),
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"), titelAusAkt: f.titelAusAkt.checked,
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
       titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,

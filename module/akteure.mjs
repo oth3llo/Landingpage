@@ -29,16 +29,23 @@ export function akteurOeffnen(a) {
   if (Popout) new Popout({ src: a.img, uuid: a.uuid, window: { title: a.name } }).render(true);
 }
 
-/** Stufe, Abstammung, Klasse und Trefferpunkte; PF2e zuerst, sonst allgemeine Felder. */
+/**
+ * Stufe bzw. Grad, Abstammung bzw. Rasse, Klasse bzw. Typ und Leisten (PF2e: Trefferpunkte; Midgard: LP und AP).
+ * PF2e liefert actor.level/ancestry/class und system.attributes.hp, Midgard system.grad, rasse, typName, lp, ap.
+ */
 export function steckbrief(a) {
+  const s = a.system ?? {};
   const art = (typ) => a.items?.find?.((i) => i.type === typ)?.name ?? "";
-  const stufe = a.system?.details?.level?.value ?? a.level ?? a.system?.level ?? null;
-  const hp = a.system?.attributes?.hp;
+  const zahl = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+  const vorrat = (v) => (v && zahl(v.max) > 0 ? { wert: zahl(v.value ?? v.wert) ?? 0, max: zahl(v.max) } : null);
+  const hp = vorrat(s.attributes?.hp);
+  const lp = vorrat(s.lp), ap = vorrat(s.ap);
   return {
-    stufe: Number.isFinite(Number(stufe)) && stufe !== null ? Number(stufe) : null,
-    abstammung: a.ancestry?.name ?? art("ancestry"),
-    klasse: a.class?.name ?? art("class"),
-    hp: hp && Number.isFinite(Number(hp.max)) && Number(hp.max) > 0 ? { wert: Number(hp.value) || 0, max: Number(hp.max) } : null,
+    stufe: zahl(s.details?.level?.value ?? a.level ?? s.grad ?? s.level),
+    abstammung: a.ancestry?.name || art("ancestry") || (typeof s.rasse === "string" ? s.rasse : ""),
+    klasse: a.class?.name || art("class") || s.typName || (typeof s.typ === "string" ? s.typ : ""),
+    hp,
+    balken: hp ? [{ art: "tp", ...hp }] : [lp && { art: "lp", ...lp }, ap && { art: "ap", ...ap }].filter(Boolean),
   };
 }
 

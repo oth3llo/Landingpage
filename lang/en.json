@@ -34,7 +34,8 @@
       "karmesin": "Crimson",
       "asche": "Ash (grim)",
       "smaragd": "Emerald (elven wood)",
-      "frost": "Frost (northlands)"
+      "frost": "Frost (northlands)",
+      "nachtblau": "Night blue and gold (Midgard)"
     },
     "Position": {
       "links": "Left, party on the right",
@@ -181,7 +182,10 @@
       "NotizJournalAngelegt": "Journal “Party notes” created. Remember to save.",
       "PauseZeigen": "Show on pause",
       "PauseZeigenHinweis": "When the GM pauses the game, the landing page opens.",
-      "PauseSchliessen": "Close again after the pause"
+      "PauseSchliessen": "Close again after the pause",
+      "Stil": "Style",
+      "StilHinweis": "Sets fonts, frames, buttons and terms. “Automatic” detects Midgard from the game system; otherwise the Pathfinder style applies. Colours still come from the colour theme.",
+      "SchriftAuto": "matching the style"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -214,7 +218,8 @@
     },
     "Vorlage": {
       "kino": "Cinema bar (as in the reference)",
-      "zda": "Age of Ashes (PF2e)"
+      "zda": "Age of Ashes (PF2e)",
+      "midgard": "Midgard (parchment, night blue, seals)"
     },
     "Bereich": {
       "GruppeLeer": "No party set yet.",
@@ -270,7 +275,9 @@
       "GruppenNotizNurLesen": "Read only: you do not own the party notes journal.",
       "GruppenNotizKeinJournal": "The GM has not set a party notes journal yet.",
       "GruppenNotizPlatzhalter": "What does the party know about this person?",
-      "GruppenNotizGespeichert": "Saved for the party."
+      "GruppenNotizGespeichert": "Saved for the party.",
+      "LP": "LP",
+      "AP": "AP"
     },
     "Schliessen": "Close landing page",
     "BereichSchliessen": "Close area",
@@ -278,6 +285,22 @@
       "spieler": "players",
       "alle": "everyone (GM too)",
       "aus": "nobody"
+    },
+    "StilName": {
+      "auto": "automatic (detected: {stil} for {system})",
+      "pathfinder": "Pathfinder",
+      "midgard": "Midgard"
+    },
+    "Stil": {
+      "midgard": {
+        "Art": {
+          "spalten": "World lore",
+          "auftraege": "Tasks"
+        },
+        "Bereich": {
+          "Stufe": "Grade"
+        }
+      }
     }
   }
 }
