@@ -1,5 +1,5 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, BEZIEHUNGEN, STATUS, STILE, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen } from "./menue.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
 import { kategorien } from "./bereiche.mjs";
@@ -44,6 +44,22 @@ export class KonfigFenster extends ApplicationV2 {
     const schriften = [...new Set(["", ...MITGELIEFERT, ...google, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), ...Object.keys(eigene && typeof eigene === "object" ? eigene : {}), k.schrift, k.schriftOber, k.schriftUnter, k.schriftMenue, k.kartenSchrift, k.leseSchrift].filter((w) => w !== undefined))];
     const schriftName = (w) => (!w ? t("Konfig.SchriftAuto") : w === "Pixelify Sans" ? t("Konfig.SchriftPixel") : MITGELIEFERT.includes(w) ? `${w} (${t("Konfig.SchriftMitgeliefert")})` : google.includes(w) ? `${w} (Google Fonts)` : w);
     const schriftNameWie = (w) => (!w ? t("Konfig.SchriftWieTitel") : schriftName(w));
+    // Je Schriftplatz: Auswahl, Stärke als Knopfreihe (Optionsfelder), Farbe mit Farbrad und „Standard“
+    const schriftZeile = (platz, label, auswahlEl, hinweis) => {
+      const st = k.schriftStil[platz];
+      return el("div", { class: "form-group fhm-schriftzeile", "data-platz": platz },
+        el("label", { text: t(label) }),
+        el("div", { class: "form-fields fhm-schriftfelder" },
+          auswahlEl,
+          el("div", { class: "fhm-knopfwahl", role: "radiogroup", "aria-label": `${t(label)}: ${t("Konfig.Gewicht")}` }, ["", "300", "400", "700"].map((g) => el("label", { title: t(`Gewicht.${g || "standard"}`) },
+            el("input", { type: "radio", name: `gew.${platz}`, value: g, checked: st.gewicht === g }),
+            el("span", { text: t(`Gewicht.${g || "standard"}`), style: g ? { "font-weight": g } : null })))),
+          el("span", { class: "fhm-schriftfarbe" },
+            el("input", { type: "hidden", name: `farbe.${platz}`, value: st.farbe }),
+            el("input", { type: "color", "data-schriftfarbe": platz, value: st.farbe || "#e8dcc0", title: t("Konfig.Schriftfarbe"), "aria-label": `${t(label)}: ${t("Konfig.Schriftfarbe")}`, class: st.farbe ? null : "fhm-farbe-standard" }),
+            el("button", { type: "button", "data-farbe-zurueck": platz, title: t("Konfig.FarbeStandard"), "aria-label": `${t(label)}: ${t("Konfig.FarbeStandard")}`, disabled: !st.farbe }, icon("fa-solid fa-rotate-left")))),
+        hinweis ? el("p", { class: "hint", text: hinweis }) : null);
+    };
     const googleKnopf = () => el("button", { type: "button", "data-knopf": "schriften", class: "fhm-google-knopf", title: t("Schriften.MenueKnopf") }, icon("fa-brands fa-google"), el("span", { text: t("Schriften.Kurz") }));
     const pfad = (name, typ) => el("span", { class: "fhm-pfad" },
       el("input", { type: "text", name, value: k[name], placeholder: t(`Konfig.Platzhalter.${name}`) }),
@@ -110,13 +126,13 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
         zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`)))),
       el("fieldset", {}, el("legend", { text: t("Konfig.Schriften") }),
-        zeile(t("Konfig.SchriftTitel"), el("span", { class: "fhm-farbe" }, auswahl("schrift", schriften, k.schrift, schriftName), googleKnopf()), t("Konfig.SchriftHinweis")),
-        zeile(t("Konfig.SchriftOber"), auswahl("schriftOber", schriften, k.schriftOber, schriftNameWie)),
-        zeile(t("Konfig.SchriftUnter"), auswahl("schriftUnter", schriften, k.schriftUnter, schriftNameWie)),
-        zeile(t("Konfig.SchriftMenue"), auswahl("schriftMenue", schriften, k.schriftMenue, schriftNameWie)),
-        zeile(t("Konfig.KartenSchrift"), auswahl("kartenSchrift", schriften, k.kartenSchrift, schriftName)),
-        zeile(t("Konfig.LeseSchrift"), auswahl("leseSchrift", schriften, k.leseSchrift, schriftName), t("Konfig.LeseSchriftHinweis")),
-        zeile(t("Konfig.Gewicht"), auswahl("gewicht", GEWICHTE, k.gewicht, (w) => t(`Gewicht.${w}`))))),
+        el("p", { class: "hint", text: t("Konfig.SchriftenHinweis") }),
+        schriftZeile("titel", "Konfig.SchriftTitel", el("span", { class: "fhm-farbe" }, auswahl("schrift", schriften, k.schrift, schriftName), googleKnopf())),
+        schriftZeile("ober", "Konfig.SchriftOber", auswahl("schriftOber", schriften, k.schriftOber, schriftNameWie)),
+        schriftZeile("unter", "Konfig.SchriftUnter", auswahl("schriftUnter", schriften, k.schriftUnter, schriftNameWie)),
+        schriftZeile("menue", "Konfig.SchriftMenue", auswahl("schriftMenue", schriften, k.schriftMenue, schriftNameWie)),
+        schriftZeile("karten", "Konfig.KartenSchrift", auswahl("kartenSchrift", schriften, k.kartenSchrift, schriftName)),
+        schriftZeile("lese", "Konfig.LeseSchrift", auswahl("leseSchrift", schriften, k.leseSchrift, schriftName), t("Konfig.LeseSchriftHinweis")))),
       el("section", { class: "fhm-reiterseite", "data-reiter": "menue", hidden: this.reiter !== "menue" },
       el("fieldset", { class: "fhm-eintraege" }, el("legend", { text: t("Konfig.Eintraege") }),
         el("p", { class: "hint", text: t("Konfig.EintraegeHinweis") }),
@@ -213,6 +229,12 @@ export class KonfigFenster extends ApplicationV2 {
     form.addEventListener("change", (ev) => {
       const n = ev.target.name ?? "";
       if (ev.target.dataset.farbe) form.elements.akzent.value = ev.target.value;
+      if (ev.target.dataset.schriftfarbe) {
+        const p = ev.target.dataset.schriftfarbe;
+        form.elements[`farbe.${p}`].value = ev.target.value;
+        ev.target.classList.remove("fhm-farbe-standard");
+        form.querySelector(`[data-farbe-zurueck="${p}"]`).disabled = false;
+      }
       if (n === "akzent" && /^#[0-9a-f]{6}$/i.test(ev.target.value)) form.querySelector("[data-farbe]").value = ev.target.value;
       // Art geändert: Zielfeld erscheint oder verschwindet
       if (/^e\.\d+\.art$/.test(n) || n === "thema" || n === "position") { this.entwurf = this.lesen(); this.render(); }
@@ -254,6 +276,7 @@ export class KonfigFenster extends ApplicationV2 {
     const k = {
       stil: wert("stil"), thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"), kartenSchrift: wert("kartenSchrift"), leseSchrift: wert("leseSchrift"),
       schriftOber: wert("schriftOber"), schriftUnter: wert("schriftUnter"), schriftMenue: wert("schriftMenue"),
+      schriftStil: Object.fromEntries(SCHRIFTPLAETZE.map((p) => [p, { gewicht: this.element.querySelector(`input[name="gew.${p}"]:checked`)?.value ?? "", farbe: wert(`farbe.${p}`) }])),
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"), titelAusAkt: f.titelAusAkt.checked,
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
       titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,
@@ -282,6 +305,13 @@ export class KonfigFenster extends ApplicationV2 {
   async #klick(ev) {
     const b = ev.target.closest("button");
     if (!b) return;
+    if (b.dataset.farbeZurueck) {
+      const p = b.dataset.farbeZurueck;
+      this.element.elements[`farbe.${p}`].value = "";
+      this.element.querySelector(`[data-schriftfarbe="${p}"]`).classList.add("fhm-farbe-standard");
+      b.disabled = true;
+      return;
+    }
     if (b.dataset.reiterKnopf) {
       // Reiter wechseln ohne Neuzeichnen: alle Felder bleiben im Formular, Eingaben gehen nicht verloren
       this.reiter = b.dataset.reiterKnopf;

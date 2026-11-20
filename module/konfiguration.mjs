@@ -16,6 +16,8 @@ export const BEZIEHUNGEN = ["freundlich", "neutral", "feindlich", "unbekannt"];
 export const QUESTSTATUS = ["offen", "erledigt", "gescheitert"];
 /** Gestaltung: automatisch nach Spielsystem, oder fest Pathfinder bzw. Midgard. */
 export const STILE = ["auto", "pathfinder", "midgard"];
+/** Schriftplätze mit eigener Stärke und Farbe */
+export const SCHRIFTPLAETZE = ["titel", "ober", "unter", "menue", "karten", "lese"];
 export const EFFEKTE = ["glut", "staub", "nebel", "gluehwuermchen", "schnee", "keine"];
 export const POSITIONEN = ["links", "mitte", "leiste"];
 export const TITELSTILE = ["glanz", "leuchten", "schlicht"];
@@ -113,6 +115,14 @@ export function vervollstaendigen(roh) {
   k.schrift = String(k.schrift ?? "");
   k.kartenSchrift = String(k.kartenSchrift ?? "");
   for (const f of ["schriftOber", "schriftUnter", "schriftMenue"]) k[f] = String(k[f] ?? "");
+  // Stärke ("" = Standard des Stils, 300, 400, 700) und Farbe ("" = Standard) je Schriftplatz
+  const altStil = roh && typeof roh === "object" && roh.schriftStil && typeof roh.schriftStil === "object" ? roh.schriftStil : null;
+  k.schriftStil = Object.fromEntries(SCHRIFTPLAETZE.map((p) => {
+    const e = altStil?.[p] ?? {};
+    let gewicht = ["300", "400", "700"].includes(String(e.gewicht)) ? String(e.gewicht) : "";
+    if (!altStil && p === "titel" && ["300", "700"].includes(String(k.gewicht))) gewicht = String(k.gewicht); // frühere gemeinsame Schriftstärke
+    return [p, { gewicht, farbe: /^#[0-9a-f]{6}$/i.test(e.farbe ?? "") ? e.farbe : "" }];
+  }));
   k.leseSchrift = String(k.leseSchrift ?? "");
   if (!EFFEKTE.includes(k.effekt)) k.effekt = STANDARD.effekt;
   if (!POSITIONEN.includes(k.position)) k.position = STANDARD.position;
@@ -230,6 +240,7 @@ export function vorlageAnwenden(roh, name, weltId = "welt") {
   }
   if (name === "midgard") {
     // Buch statt Rüstung: Pergament, Tinte, Nachtblau und Gold, Siegellack; Titel in Kapitälchen
+    k.schriftStil = { ...k.schriftStil, titel: { ...k.schriftStil.titel, gewicht: "700" } };
     Object.assign(k, { stil: "midgard", thema: "nachtblau", akzent: "", schrift: "", gewicht: "700", titelStil: "glanz", effekt: "staub", vignette: 55 });
   }
   bereicheErgaenzen(k);

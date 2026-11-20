@@ -1281,3 +1281,38 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 .fhm-konfig .fhm-reiter button[aria-selected="true"] { background: var(--color-warm-2, #b5651d); color: #fff; border-color: transparent; }
 .fhm-konfig .fhm-reiterseite { display: flex; flex-direction: column; gap: 12px; }
 .fhm-konfig .fhm-reiterseite[hidden] { display: none; }
+
+/* ================================================================ Stärke und Farbe je Schriftplatz (nur wenn gesetzt) */
+#fantasy-hauptmenue.fhm-gew-titel .fhm-titel { font-weight: var(--fhm-gew-titel) !important; }
+#fantasy-hauptmenue.fhm-gew-ober .fhm-obertitel { font-weight: var(--fhm-gew-ober) !important; }
+#fantasy-hauptmenue.fhm-gew-unter .fhm-untertitel { font-weight: var(--fhm-gew-unter) !important; }
+#fantasy-hauptmenue.fhm-gew-menue :is(.fhm-eintrag, .fhm-heim, .fhm-ebenentitel) { font-weight: var(--fhm-gew-menue) !important; }
+#fantasy-hauptmenue.fhm-gew-karten :is(.fhm-karte-kopf h3, .fhm-spieler, .fhm-herkunft, .fhm-wert span, .fhm-karte-knoepfe button) { font-weight: var(--fhm-gew-karten) !important; }
+#fantasy-hauptmenue.fhm-gew-lese :is(.fhm-leser-text, .fhm-notiz, .fhm-ankuendigung p, .fhm-tipp, .fhm-spalte li button, .fhm-auftrag p) { font-weight: var(--fhm-gew-lese) !important; }
+/* Titel in eigener Farbe: beim Goldglanz als Verlauf aus der Farbe, sonst flächig */
+#fantasy-hauptmenue.fhm-farbe-titel .fhm-titel { color: var(--fhm-farbe-titel) !important; }
+#fantasy-hauptmenue.fhm-farbe-titel .fhm-titelstil-glanz .fhm-titel {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fhm-farbe-titel) 55%, #fff) 0%, var(--fhm-farbe-titel) 48%, color-mix(in srgb, var(--fhm-farbe-titel) 65%, #000) 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important;
+}
+#fantasy-hauptmenue.fhm-farbe-ober .fhm-obertitel { color: var(--fhm-farbe-ober) !important; }
+#fantasy-hauptmenue.fhm-farbe-unter .fhm-untertitel { color: var(--fhm-farbe-unter) !important; }
+#fantasy-hauptmenue.fhm-farbe-menue :is(.fhm-eintrag, .fhm-heim, .fhm-ebenentitel) { color: var(--fhm-farbe-menue) !important; }
+#fantasy-hauptmenue.fhm-farbe-menue .fhm-eintrag:is(:hover, :focus, .fhm-aktiv) { color: color-mix(in srgb, var(--fhm-farbe-menue) 70%, #fff) !important; }
+#fantasy-hauptmenue.fhm-farbe-karten :is(.fhm-karte-kopf h3, .fhm-spieler, .fhm-herkunft, .fhm-wert b, .fhm-wert span, .fhm-karte-knoepfe button) { color: var(--fhm-farbe-karten) !important; }
+#fantasy-hauptmenue.fhm-farbe-lese :is(.fhm-leser-text, .fhm-notiz, .fhm-ankuendigung p, .fhm-tipp, .fhm-spalte li button, .fhm-auftrag p) { color: var(--fhm-farbe-lese) !important; }
+
+/* Einstellungsfenster: Schriftzeilen mit Knopfreihe und Farbe */
+.fhm-konfig .fhm-schriftfelder { flex-wrap: wrap; gap: 6px; }
+.fhm-konfig .fhm-schriftfelder > select, .fhm-konfig .fhm-schriftfelder > .fhm-farbe { flex: 1 1 100%; }
+.fhm-konfig .fhm-knopfwahl { display: inline-flex; border: 1px solid rgba(127, 127, 127, 0.5); border-radius: 4px; overflow: hidden; }
+.fhm-konfig .fhm-knopfwahl label { position: relative; display: inline-flex; margin: 0; cursor: pointer; }
+.fhm-konfig .fhm-knopfwahl input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.fhm-konfig .fhm-knopfwahl span { display: inline-block; min-width: 64px; padding: 4px 10px; text-align: center; font-size: 0.9em; }
+.fhm-konfig .fhm-knopfwahl label + label span { border-left: 1px solid rgba(127, 127, 127, 0.5); }
+.fhm-konfig .fhm-knopfwahl input:checked + span { background: var(--color-warm-2, #b5651d); color: #fff; }
+.fhm-konfig .fhm-knopfwahl input:focus-visible + span { outline: 2px solid var(--color-warm-1, #ff6400); outline-offset: -2px; }
+.fhm-konfig .fhm-schriftfarbe { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.fhm-konfig .fhm-schriftfarbe input[type="color"] { width: 40px; height: 28px; padding: 0; border: 1px solid rgba(127, 127, 127, 0.5); background: none; cursor: pointer; }
+.fhm-konfig .fhm-schriftfarbe input[type="color"].fhm-farbe-standard { opacity: 0.45; }
+.fhm-konfig .fhm-schriftfarbe button { width: 28px; height: 28px; padding: 0; }

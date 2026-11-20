@@ -1,5 +1,5 @@
 // Das Hauptmenü selbst: Vollbild-Überlagerung über Foundrys Oberfläche.
-import { ARTEN, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
+import { ARTEN, SCHRIFTPLAETZE, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
 import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
 import { akteurOeffnen, besitzer, gruppenAkteure } from "./akteure.mjs";
@@ -125,12 +125,12 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   const f = farben(k);
   const baum = sichtbareEintraege(k);
   const sichtbar = k.oberflaeche === "sichtbar";
-  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", PROFILE[stilVon(k)].siegelAbdecken ? "fhm-siegel-abdecken" : "", ...[["titel", k.schrift], ["ober", k.schriftOber || k.schrift], ["unter", k.schriftUnter || k.schrift], ["menue", k.schriftMenue || k.schrift]].map(([teil, s]) => (/pixel/i.test(s) ? `fhm-pixel-${teil}` : "")), wenigBewegung() ? "fhm-ruhig" : ""];
+  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, ...SCHRIFTPLAETZE.flatMap((p) => [k.schriftStil[p].gewicht ? `fhm-gew-${p}` : "", k.schriftStil[p].farbe ? `fhm-farbe-${p}` : ""]), PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", PROFILE[stilVon(k)].siegelAbdecken ? "fhm-siegel-abdecken" : "", ...[["titel", k.schrift], ["ober", k.schriftOber || k.schrift], ["unter", k.schriftUnter || k.schrift], ["menue", k.schriftMenue || k.schrift]].map(([teil, s]) => (/pixel/i.test(s) ? `fhm-pixel-${teil}` : "")), wenigBewegung() ? "fhm-ruhig" : ""];
   const sch = schriften(k);
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
     role: sichtbar ? "region" : "dialog", "aria-modal": sichtbar ? null : "true", "aria-label": k.titel || game.world?.title || "",
-    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, "--fhm-schrift": sch.titel, "--fhm-schrift-ober": sch.ober, "--fhm-schrift-unter": sch.unter, "--fhm-schrift-menue": sch.menue, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-karte-name": sch.karteName, "--fhm-karte-text": sch.karteText, "--fhm-gewicht": k.gewicht, "--fhm-vignette": String(k.vignette / 100) },
+    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, "--fhm-schrift": sch.titel, "--fhm-schrift-ober": sch.ober, "--fhm-schrift-unter": sch.unter, "--fhm-schrift-menue": sch.menue, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-karte-name": sch.karteName, "--fhm-karte-text": sch.karteText, "--fhm-gewicht": k.gewicht, ...Object.fromEntries(SCHRIFTPLAETZE.flatMap((p) => [[`--fhm-gew-${p}`, k.schriftStil[p].gewicht || "inherit"], [`--fhm-farbe-${p}`, k.schriftStil[p].farbe || "inherit"]])), "--fhm-vignette": String(k.vignette / 100) },
   },
   hintergrund(k, f),
   k.effekt === "nebel" ? el("div", { class: "fhm-nebel", "aria-hidden": "true" }, el("i"), el("i")) : null,

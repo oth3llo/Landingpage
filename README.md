@@ -50,7 +50,7 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 
 ## Einstellen
 
-Das Fenster „Hauptmenü gestalten“ ist in Reiter gegliedert: Start (Vorlage, Stil, Farben, wann es erscheint), Bild & Akte, Titel & Schrift (je eine Schrift für Titel, Zeile darüber, Untertitel, Menü, Karten und Fließtext), Menü & Inhalte, Gruppe & Personen, Ton.
+Das Fenster „Hauptmenü gestalten“ ist in Reiter gegliedert: Start (Vorlage, Stil, Farben, wann es erscheint), Bild & Akte, Titel & Schrift (je eine Schrift für Titel, Zeile darüber, Untertitel, Menü, Karten und Fließtext, jeweils mit Stärke Standard/dünn/normal/fett als Knöpfe und frei wählbarer Farbe), Menü & Inhalte, Gruppe & Personen, Ton.
 
 Spieleinstellungen › Moduleinstellungen › Fantasy-Hauptmenü › **Hauptmenü gestalten** (nur Spielleitung). Dort auch:
 

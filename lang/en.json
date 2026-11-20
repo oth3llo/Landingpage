@@ -208,13 +208,17 @@
         "menue": "Menu & content",
         "gruppe": "Party & people",
         "ton": "Sound"
-      }
+      },
+      "Schriftfarbe": "Font colour (free choice)",
+      "FarbeStandard": "Reset colour (default)",
+      "SchriftenHinweis": "Per font: weight via the buttons, colour via the colour field. “Default” and a faded colour mean: as the style intends. Weights exist only if the font has them; otherwise the browser synthesises them."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
       "300": "light",
       "400": "regular",
-      "700": "bold"
+      "700": "bold",
+      "standard": "Default"
     },
     "TitelStil": {
       "glanz": "Golden sheen",

@@ -208,13 +208,17 @@
         "menue": "Menü & Inhalte",
         "gruppe": "Gruppe & Personen",
         "ton": "Ton"
-      }
+      },
+      "Schriftfarbe": "Schriftfarbe (frei wählbar)",
+      "FarbeStandard": "Farbe zurücksetzen (Standard)",
+      "SchriftenHinweis": "Je Schrift: Stärke über die Knöpfe, Farbe über das Farbfeld. „Standard“ und eine blasse Farbe bedeuten: so, wie es der Stil vorsieht. Stärken gibt es nur, wenn die Schrift sie hat; sonst rechnet der Browser sie nach."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
       "300": "dünn",
       "400": "normal",
-      "700": "fett"
+      "700": "fett",
+      "standard": "Standard"
     },
     "TitelStil": {
       "glanz": "Goldglanz",
