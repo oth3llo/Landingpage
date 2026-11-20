@@ -10,8 +10,12 @@
       "einstellungen": "Einstellungen",
       "abmelden": "Spiel verlassen",
       "untermenue": "Untermenü",
-      "gruppe": "Die Gruppe",
-      "akteur": "Akteur anzeigen"
+      "gruppe": "Gruppe",
+      "akteur": "Akteur anzeigen",
+      "spalten": "Lore",
+      "karte": "Weltkarte",
+      "personen": "Wichtige Personen",
+      "auftraege": "Quests"
     },
     "Gruppe": "Die Gruppe",
     "Online": "anwesend",
@@ -95,7 +99,7 @@
       "TippsHinweis": "Eine Zeile je Eintrag. Sie wechseln am unteren Rand wie auf einem Ladebildschirm.",
       "GruppeZeigen": "Gruppe anzeigen",
       "Eintraege": "Menüeinträge",
-      "EintraegeHinweis": "Journale, Szenen und Makros per UUID oder aus der Seitenleiste auf das Zielfeld ziehen. Ein Journal öffnet sich lesbar direkt im Menü. Einträge unter einem „Untermenü“ einrücken, dann erscheinen sie erst nach dessen Auswahl, mit „Zurück (Home)“.",
+      "EintraegeHinweis": "Bereiche (Gruppe, Lore, Weltkarte, Wichtige Personen, Quests) öffnen sich über der Leiste. Lore: mehrere Journale auf das Zielfeld ziehen, jedes wird eine Spalte; Spieler sehen nur die Seiten, die du für sie freigibst. Quests: ein Journal, das allen Spielern als Besitzer gehört. Einträge unter einem „Untermenü“ einrücken, dann erscheinen sie erst nach dessen Auswahl.",
       "Aktiv": "anzeigen",
       "Name": "Beschriftung",
       "Ziel": "Ziel",
@@ -125,7 +129,9 @@
         "url": "https://…",
         "obertitel": "z. B. Die Ketten von",
         "aktname": "Name des Akts",
-        "aktbild": "worlds/…/akt1.webp"
+        "aktbild": "worlds/…/akt1.webp",
+        "datei": "Bilddatei, z. B. worlds/…/golarion.webp",
+        "uuids": "Journale hierher ziehen (mehrere nacheinander)"
       },
       "SchriftHinweis": "Eigene Schriften fügst du in Foundrys Einstellungen unter „Schriften“ hinzu, sie erscheinen dann hier.",
       "Gewicht": "Schriftstärke",
@@ -150,7 +156,7 @@
       "VorlageHinweis": "Setzt Anordnung, Titel und Oberfläche wie besprochen (Leiste unten, Titel oben rechts, Foundry-Oberfläche sichtbar). „Zeit der Asche“ trägt zusätzlich die sechs Kapitel ein; vorhandene Aktbilder bleiben. Menüeinträge bleiben erhalten. Erst „Speichern“ übernimmt es.",
       "VorlageAngewendet": "Vorlage eingetragen. Prüfen, dann speichern.",
       "GruppeTitel": "Gruppe",
-      "GruppeHinweis": "Wer im Gruppenkasten und im Menüeintrag „Die Gruppe“ erscheint. Ein Klick auf ein Mitglied öffnet dessen Bogen über der Startseite (ohne Leserecht nur das Bild).",
+      "GruppeHinweis": "Wer im Bereich „Gruppe“ und im Gruppenkasten erscheint. Spieler sehen die Bögen der anderen nur mit Leserecht; ohne sehen sie nur das Bild.",
       "GruppeLeer": "Noch niemand festgelegt. Automatisch erscheinen: {namen}",
       "GruppeAblegen": "Charaktere oder NSCs aus der Akteur-Seitenleiste hierher ziehen",
       "GruppeUebernehmen": "Spielercharaktere übernehmen",
@@ -159,7 +165,16 @@
       "JournalAnzeige": "Journale öffnen",
       "JournalAnzeigeHinweis": "Das Foundry-Fenster zeigt alle Seitenarten (auch PDFs und Videos); das Lesefeld passt optisch zur Startseite, zeigt aber nur Text und Bilder.",
       "Ausgenommen": "Nie von selbst zeigen für",
-      "AusgenommenHinweis": "Für Anzeigekonten wie Spielbrett oder Bildschirm am Tisch. Per Taste oder Makro lässt es sich dort trotzdem öffnen."
+      "AusgenommenHinweis": "Für Anzeigekonten wie Spielbrett oder Bildschirm am Tisch. Per Taste oder Makro lässt es sich dort trotzdem öffnen.",
+      "GruppeRechte": "Rechte für die Gruppe setzen",
+      "GruppeRechteHinweis": "Trägt für alle Gruppenmitglieder ein: Besitzer bleiben Besitzer, alle anderen Spieler werden Beobachter. Dann sieht jeder alle Bögen und bearbeitet nur den eigenen.",
+      "GruppeRechteFrage": "Für {namen} werden alle Spieler, die noch nicht Besitzer sind, auf Beobachter gesetzt. Fortfahren?",
+      "GruppeRechteFertig": "Rechte bei {n} Akteur(en) geändert.",
+      "Personen": "Wichtige Personen",
+      "PersonenHinweis": "NSCs aus der Akteur-Seitenleiste hierher ziehen. Neue Einträge sind für Spieler zunächst verborgen (Auge). Status und Beziehung kannst du auch direkt auf der Startseite anklicken.",
+      "PersonenKategorien": "Kategorien (eine je Zeile)",
+      "PersonSichtbar": "für Spieler sichtbar",
+      "PersonenAblegen": "NSCs hierher ziehen"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -193,6 +208,55 @@
     "Vorlage": {
       "kino": "Kino-Leiste (wie im Vorbild)",
       "zda": "Zeit der Asche (PF2e)"
+    },
+    "Bereich": {
+      "GruppeLeer": "Noch keine Gruppe festgelegt.",
+      "NochNichts": "Noch nichts bekannt.",
+      "Stufe": "Stufe",
+      "TP": "Trefferpunkte",
+      "BogenBearbeiten": "Bearbeiten",
+      "BogenAnsehen": "Bogen",
+      "Notizen": "Notizen",
+      "Naeher": "Näher heran",
+      "Weiter": "Weiter weg",
+      "Einpassen": "Ganze Karte",
+      "PersonenLeer": "Noch keine wichtigen Personen bekannt.",
+      "KategorienStandard": "Wichtige NSCs|Weitere NSCs|Kreaturen & Andere|Entitäten",
+      "Status": {
+        "lebt": "lebt",
+        "tot": "tot",
+        "unbekannt": "unbekannt"
+      },
+      "Beziehung": {
+        "freundlich": "freundlich",
+        "neutral": "neutral",
+        "feindlich": "feindlich",
+        "unbekannt": "unbekannt"
+      },
+      "KlickAendern": "Klick ändert",
+      "Verbergen": "für Spieler verbergen",
+      "Zeigen": "für Spieler zeigen",
+      "Quest": {
+        "offen": "Offen",
+        "erledigt": "Erledigt",
+        "gescheitert": "Gescheitert"
+      },
+      "QuestNeu": "Neuer Auftrag",
+      "QuestNeuName": "Neuer Auftrag",
+      "QuestOhneText": "Noch keine Beschreibung.",
+      "QuestLeer": {
+        "offen": "Keine offenen Aufträge.",
+        "erledigt": "Noch nichts erledigt.",
+        "gescheitert": "Nichts gescheitert. Bisher."
+      },
+      "Bearbeiten": "Bearbeiten",
+      "MeineNotizen": "Meine Notizen",
+      "NotizHinweis": "Nur für dich sichtbar, wird beim Tippen gespeichert.",
+      "NotizPlatzhalter": "Was weißt du über diese Figur? Was willst du nicht vergessen?",
+      "NotizSpeichert": "Speichert …",
+      "NotizGespeichert": "Gespeichert.",
+      "NotizBrowser": "Nur in diesem Browser gespeichert.",
+      "NotizFehler": "Konnte nicht speichern."
     }
   }
 }

@@ -16,32 +16,68 @@
   let sprache = {};
   const lookup = (k) => k.split(".").reduce((o, t) => o?.[t], sprache);
 
-  const nutzer = (id, name, isGM, character = null, active = true, color = "#c33") => ({ id, name, isGM, character, active, avatar: "icons/svg/mystery-man.svg", color: { css: color } });
-  // Akteure: besitzer = Benutzer-IDs mit Besitzrecht, lesen = weitere Benutzer mit Leserecht
-  const akteur = (id, name, besitzer = [], lesen = []) => ({
-    id, uuid: `Actor.${id}`, documentName: "Actor", name, img: "icons/svg/mystery-man.svg",
-    testUserPermission(u, stufe) { return u.isGM || besitzer.includes(u.id) || (stufe !== "OWNER" && lesen.includes(u.id)); },
-    sheet: { render: () => window.__geoeffnet.push(`bogen:${id}`) },
+  // Punktpfade wie in Foundrys update() anwenden
+  const setzePfad = (ziel, pfad, wert) => { const t = pfad.split("."); let o = ziel; for (const x of t.slice(0, -1)) o = (o[x] ??= {}); o[t.at(-1)] = wert; };
+  const nutzer = (id, name, isGM, character = null, active = true, color = "#c33") => ({
+    id, name, isGM, character, active, avatar: "icons/svg/mystery-man.svg", color: { css: color }, flags: {},
+    getFlag(m, k) { return this.flags[m]?.[k]; },
+    async update(d) { if (window.__benutzerSperre) throw new Error("gesperrt"); for (const [k, v] of Object.entries(d)) setzePfad(this, k, v); return this; },
   });
-  const held = akteur("ailinn", "Ailinn Sturmfeder", ["a"]);
-  const borin = akteur("borin", "Borin Eisenfaust", ["b"]);
+  // Akteure: besitzer = Benutzer-IDs mit Besitzrecht, lesen = weitere Benutzer mit Leserecht
+  const akteur = (id, name, besitzer = [], lesen = [], pf = null) => ({
+    id, uuid: `Actor.${id}`, documentName: "Actor", name, img: "icons/svg/mystery-man.svg",
+    ownership: Object.fromEntries([...besitzer.map((u) => [u, 3]), ...lesen.map((u) => [u, 2])]),
+    testUserPermission(u, stufe) { const r = this.ownership[u.id] ?? 0; return u.isGM || r >= 3 || (stufe !== "OWNER" && r >= 1); },
+    async update(d) { window.__aktualisiert = [...(window.__aktualisiert ?? []), id]; Object.assign(this, d); return this; },
+    sheet: { render: () => window.__geoeffnet.push(`bogen:${id}`) },
+    ...(pf ? { system: { details: { level: { value: pf.stufe } }, attributes: { hp: { value: pf.tp, max: pf.max } } }, ancestry: { name: pf.abst }, class: { name: pf.klasse } } : {}),
+  });
+  const held = akteur("ailinn", "Ailinn Sturmfeder", ["a"], [], { stufe: 6, tp: 54, max: 78, abst: "Elfe", klasse: "Klerikerin" });
+  const borin = akteur("borin", "Borin Eisenfaust", ["b"], [], { stufe: 6, tp: 90, max: 90, abst: "Zwerg", klasse: "Kämpfer" });
   const haendler = akteur("haendler", "Händler Ostrich", [], ["a", "b", "c"]);
   const schurke = akteur("schurke", "Die Maske", []);
 
+  window.CONST = { DOCUMENT_OWNERSHIP_LEVELS: { NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3 } };
   window.CONFIG = { fontDefinitions: { "Modesto Condensed": {}, Amiri: {}, Signika: {} } };
   window.ui = { notifications: { info: (m) => (window.__meldungen ??= []).push(m), warn: (m) => (window.__meldungen ??= []).push(m) } };
 
-  const seite = (id, name, html, sort) => ({ id, name, type: "text", sort, text: { content: html }, isOwner: false, testUserPermission: () => true });
-  const journal = { documentName: "JournalEntry", name: "Chronik der Sturmwacht", sheet: { render: () => window.__geoeffnet.push("journal") },
-    pages: [seite("p2", "Kapitel II: Der Pass", "<p>Schnee lag auf dem Pass.</p>", 2), seite("p1", "Kapitel I: Aufbruch", "<h2>Corrinis</h2><p>Die Gruppe verließ die Stadt im Morgengrauen.</p><blockquote>Wer wandert, lernt.</blockquote>", 1)] };
   const dokumente = {
-    "JournalEntry.chronik": journal,
     "Scene.karte": { documentName: "Scene", view: () => window.__geoeffnet.push("szene") },
     "Macro.wurf": { documentName: "Macro", execute: () => window.__geoeffnet.push("makro") },
-    "JournalEntry.chronik.JournalEntryPage.p2": null,
   };
+  // Journale: Seiten [id, name, html, sort, nurSL, flags]; spielerBesitz: Spieler dürfen Seiten anlegen und bearbeiten
+  const seiteBauen = (j, [id, name, html, sort, nurSL = false, flags = {}]) => {
+    const p = {
+      id, uuid: `${j.uuid}.JournalEntryPage.${id}`, documentName: "JournalEntryPage", parent: j, name, type: "text", sort, text: { content: html }, flags,
+      get isOwner() { return game.user.isGM || j.spielerBesitz; },
+      testUserPermission(u) { return u.isGM || !nurSL; },
+      getFlag(m, k) { return this.flags[m]?.[k]; },
+      async setFlag(m, k, v) { (this.flags[m] ??= {})[k] = v; return this; },
+      sheet: { render: () => window.__geoeffnet.push(`seite:${id}`) },
+    };
+    dokumente[p.uuid] = p;
+    return p;
+  };
+  const journalBauen = (id, name, seiten, spielerBesitz = false) => {
+    const j = { id, uuid: `JournalEntry.${id}`, documentName: "JournalEntry", name, spielerBesitz, pages: [],
+      get isOwner() { return game.user.isGM || this.spielerBesitz; },
+      sheet: { render: (_, o) => window.__geoeffnet.push(o?.pageId ? `journal:${o.pageId}` : "journal") },
+      async createEmbeddedDocuments(_, daten) { const neu = daten.map((d, i) => seiteBauen(j, [`neu${j.pages.length + i}`, d.name, d.text?.content ?? "", 99, false, d.flags ?? {}])); j.pages.push(...neu); return neu; },
+    };
+    j.pages = seiten.map((s) => seiteBauen(j, s));
+    dokumente[j.uuid] = j;
+    return j;
+  };
+  journalBauen("chronik", "Chronik der Sturmwacht", [["p2", "Kapitel II: Der Pass", "<p>Schnee lag auf dem Pass.</p>", 2], ["p1", "Kapitel I: Aufbruch", "<h2>Corrinis</h2><p>Die Gruppe verließ die Stadt im Morgengrauen.</p><blockquote>Wer wandert, lernt.</blockquote>", 1]]);
+  journalBauen("konzepte", "Konzepte", [["k1", "Die Ascheklauen", "<p>Ein Kult, der Feuer verehrt.</p>", 1], ["k2", "Das Geheimnis von Dahak", "<p>Nur für die Spielleitung.</p>", 2, true]]);
+  journalBauen("orgs", "Organisationen", []);
+  journalBauen("ereignisse", "Ereignisse", [["e1", "Der Brand von Breachill", "<p>Vor zwölf Jahren brannte die Stadt.</p>", 1]]);
+  journalBauen("quests", "Aufträge der Gruppe", [
+    ["q1", "Die Zitadelle säubern", "<p>Alak Stagram bittet um Hilfe, die Zitadelle Altaerein zu befreien.</p>", 1, false, { "fantasy-hauptmenue": { status: "offen" } }],
+    ["q2", "Warbal finden", "<p>Der Goblinhäuptling ist verschwunden.</p>", 2, false, { "fantasy-hauptmenue": { status: "erledigt" } }],
+    ["q3", "Ohne Status", "<p>Alter Eintrag.</p>", 3],
+  ], true);
   for (const a of [held, borin, haendler, schurke]) dokumente[a.uuid] = a;
-  dokumente["JournalEntry.chronik.JournalEntryPage.p2"] = { documentName: "JournalEntryPage", id: "p2", parent: { sheet: { render: (_, o) => window.__geoeffnet.push(`journal:${o?.pageId}`) } } };
   window.fromUuid = async (u) => dokumente[u] ?? null;
   window.fromUuidSync = (u) => dokumente[u] ?? null;
 
@@ -68,7 +104,7 @@
 
   window.foundry = {
     applications: {
-      api: { ApplicationV2 },
+      api: { ApplicationV2, DialogV2: { confirm: async () => { window.__nachgefragt = true; return true; } } },
       apps: {
         FilePicker: { implementation: class { constructor(o) { window.__dateiwahl = o; } render() { return this; } } },
         ImagePopout: class { constructor(o) { this.o = o; } render() { window.__geoeffnet.push(`bild:${this.o.window?.title}`); return this; } },

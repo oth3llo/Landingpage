@@ -10,8 +10,12 @@
       "url": "Abrir link",
       "einstellungen": "Configurações",
       "abmelden": "Sair do jogo",
-      "gruppe": "O grupo",
-      "akteur": "Ver ator"
+      "gruppe": "Grupo",
+      "akteur": "Ver ator",
+      "spalten": "Lore",
+      "karte": "Mundo",
+      "personen": "Dramatis Personae",
+      "auftraege": "Quests"
     },
     "Gruppe": "O grupo",
     "Online": "presente",

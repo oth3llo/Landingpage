@@ -190,11 +190,6 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(await page.evaluate(() => window.__geoeffnet.includes("bild:Die Maske") && !window.__geoeffnet.includes("bogen:schurke")), "ohne Leserecht nur das Bild");
   await page.click('.fhm-mitglied[data-akteur="Actor.haendler"]');
   pruefe(await page.evaluate(() => window.__geoeffnet.includes("bogen:haendler")), "mit Leserecht der Bogen des NSC");
-  await page.click('.fhm-eintrag[data-art="gruppe"]');
-  pruefe((await eintraege(page)).join() === "akteur,akteur,akteur" && (await page.$$eval(".fhm-eintrag .fhm-text", (l) => l.map((e) => e.textContent).join("|"))) === "Ailinn Sturmfeder|Händler Ostrich|Die Maske", "Eintrag „Die Gruppe“: Untermenü mit den Mitgliedern");
-  await page.click('.fhm-eintrag[data-index="0"]');
-  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen:ailinn"))), "Mitglied im Untermenü öffnet den Bogen");
-  await page.click(".fhm-heim");
   await page.click('.fhm-eintrag[data-art="journal"]');
   pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("journal:p2"))) && (await page.$eval(".fhm-panel", (p) => p.hidden)), "Journal als Foundry-Fenster auf der verknüpften Seite, kein Lesefeld");
   await page.click('.fhm-eintrag[data-art="akteur"]');
@@ -206,6 +201,125 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await p2.evaluate(() => window.__socket.hoerer["module.fantasy-hauptmenue"]({ aktion: "zeigen" }));
   pruefe(!(await offen(p2)), "… auch nicht über „allen zeigen“");
   await p2.close();
+}
+
+// --- Bereiche: Gruppe, Lore, Weltkarte, Wichtige Personen, Quests, Notizen
+{
+  const k = { ...STANDARD, position: "leiste", oberflaeche: "sichtbar", gruppeZeigen: false, gruppe: ["Actor.ailinn", "Actor.borin"],
+    personen: [{ uuid: "Actor.haendler", kategorie: 0, status: "lebt", beziehung: "freundlich", sichtbar: true }, { uuid: "Actor.schurke", kategorie: 1, status: "unbekannt", beziehung: "feindlich", sichtbar: false }],
+    eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }, { art: "spalten", ziel: "JournalEntry.konzepte JournalEntry.orgs JournalEntry.ereignisse" }, { art: "karte", ziel: "/icons/karte.svg" }, { art: "personen" }, { art: "auftraege", ziel: "JournalEntry.quests" }] };
+  const vorher = `window.__oberflaecheBauen(); await game.settings.set("fantasy-hauptmenue", "konfiguration", ${JSON.stringify(k)});`;
+  const page = await seite({ vorher, breite: 1920, hoehe: 1080 });
+  await page.waitForTimeout(1500);
+
+  // Gruppe
+  await page.click('.fhm-eintrag[data-art="gruppe"]');
+  await page.waitForSelector(".fhm-karte");
+  const karten = await page.$$eval(".fhm-karte", (l) => l.map((c) => [c.querySelector("h3").textContent, c.querySelector(".fhm-stufe span")?.textContent, c.querySelector(".fhm-herkunft").textContent, c.querySelector(".fhm-tp span")?.textContent, c.classList.contains("fhm-eigen")].join("|")));
+  pruefe(karten.join(" / ") === "Ailinn Sturmfeder|6|Elfe · Klerikerin|54 / 78|true / Borin Eisenfaust|6|Zwerg · Kämpfer|90 / 90|false", "Gruppe: Karten mit Stufe, Abstammung, Klasse, Trefferpunkten; eigener Charakter erkannt");
+  pruefe(new Set(await page.$$eval(".fhm-menue li", (l) => l.map((li) => li.offsetTop))).size === 1, "Leiste bleibt bei sechs Einträgen einzeilig");
+  pruefe(await page.$eval(".fhm-eintrag.fhm-aktiv", (b) => b.dataset.art) === "gruppe" && !(await page.$eval(".fhm-heim", (b) => b.hidden)), "aktiver Eintrag markiert, „Zurück (Home)“ sichtbar");
+  pruefe(await page.$$eval(".fhm-karte-knoepfe button[data-bereich-aktion=bogen] span", (l) => l.map((e) => e.textContent).join()) === "Bearbeiten,Bogen", "eigener Bogen „Bearbeiten“, fremder „Bogen“");
+  await page.waitForTimeout(1200);
+  if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-bereich-gruppe.png") });
+  await page.click('.fhm-karte:nth-child(2) [data-bereich-aktion="bogen"]');
+  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bild:Borin Eisenfaust"))), "fremder Bogen ohne Leserecht: Bild, Startseite bleibt");
+
+  // Notizen
+  await page.click('.fhm-karte:nth-child(2) [data-bereich-aktion="notizen"]');
+  await page.waitForSelector(".fhm-leser textarea.fhm-notiz");
+  await page.fill(".fhm-leser textarea.fhm-notiz", "Schuldet uns 20 Gold.");
+  await page.waitForFunction(() => document.querySelector(".fhm-notiz-stand")?.textContent === "Gespeichert.");
+  pruefe(await page.evaluate(() => game.user.flags["fantasy-hauptmenue"]?.notizen?.Actor_borin) === "Schuldet uns 20 Gold.", "Notiz am eigenen Benutzer gespeichert (Schlüssel ohne Punkte)");
+  if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-bereich-notiz.png") });
+  await page.keyboard.press("Escape");
+  pruefe(!(await page.$(".fhm-leser")) && (await page.$(".fhm-karte")), "Esc schließt erst das Lesefenster, der Bereich bleibt");
+  await page.waitForTimeout(400);
+  pruefe(await page.$eval('.fhm-karte:nth-child(2) [data-bereich-aktion="notizen"]', (b) => b.classList.contains("fhm-hat-notiz")), "Karte zeigt vorhandene Notiz an");
+  await page.evaluate(() => { window.__benutzerSperre = true; });
+  await page.click('.fhm-karte:nth-child(1) [data-bereich-aktion="notizen"]');
+  await page.fill(".fhm-leser textarea.fhm-notiz", "Lokal.");
+  await page.waitForFunction(() => document.querySelector(".fhm-notiz-stand")?.textContent === "Nur in diesem Browser gespeichert.");
+  pruefe(true, "ohne Schreibrecht am Benutzer: Notiz im Browser");
+  await page.evaluate(() => { window.__benutzerSperre = false; });
+  await page.click(".fhm-leser-zu");
+
+  // Lore
+  await page.click('.fhm-eintrag[data-art="spalten"]');
+  await page.waitForSelector(".fhm-spalte");
+  const spalten = await page.$$eval(".fhm-spalte", (l) => l.map((sp) => `${sp.querySelector("h3").textContent}:${[...sp.querySelectorAll("li")].map((li) => li.textContent).join("+") || sp.querySelector(".fhm-spalte-leer")?.textContent}`));
+  pruefe(spalten.join(" | ") === "Konzepte:Die Ascheklauen | Organisationen:Noch nichts bekannt. | Ereignisse:Der Brand von Breachill", "Lore: Journale als Spalten, nur freigegebene Seiten, leere Spalte mit Hinweis");
+  await page.click('.fhm-spalte button[data-uuid="JournalEntry.konzepte.JournalEntryPage.k1"]');
+  await page.waitForSelector(".fhm-leser .fhm-text p");
+  pruefe(await page.$eval(".fhm-leser h2", (h) => h.textContent) === "Die Ascheklauen" && (await page.$eval(".fhm-leser .fhm-text", (d) => d.textContent)).includes("Feuer"), "Lore-Seite im Lesefenster der Startseite");
+  if (FOTOS) { await page.waitForTimeout(400); await page.screenshot({ path: join(FOTOS, "test-bereich-lore.png") }); }
+  await page.click('.fhm-leser [data-bereich-aktion="journal"]');
+  pruefe(await page.evaluate(() => window.__geoeffnet.includes("journal:k1")), "„Im Journal öffnen“ aus dem Lesefenster");
+  await page.click(".fhm-leser-zu");
+  // Spielleitung gibt eine Seite frei: Spalte aktualisiert sich von selbst
+  await page.evaluate(async () => {
+    const p = await fromUuid("JournalEntry.konzepte.JournalEntryPage.k2");
+    p.testUserPermission = () => true;
+    Hooks.callAll("updateJournalEntryPage", p);
+  });
+  await page.waitForFunction(() => [...document.querySelectorAll(".fhm-spalte li")].some((li) => li.textContent === "Das Geheimnis von Dahak"));
+  pruefe(true, "freigegebene Seite erscheint ohne Neuladen");
+
+  // Weltkarte
+  await page.click('.fhm-eintrag[data-art="karte"]');
+  await page.waitForSelector(".fhm-landkarte-bild");
+  await page.waitForTimeout(300);
+  const vorZoom = await page.$eval(".fhm-landkarte-bild", (i) => i.style.transform);
+  await page.click('.fhm-landkarte-knoepfe button[title="Näher heran"]');
+  const nachZoom = await page.$eval(".fhm-landkarte-bild", (i) => i.style.transform);
+  pruefe(vorZoom.includes("scale") && vorZoom !== nachZoom, "Weltkarte eingepasst und zoombar");
+  const box = await page.$eval(".fhm-landkarte-rahmen", (r) => { const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+  await page.mouse.move(box.x, box.y); await page.mouse.down(); await page.mouse.move(box.x + 120, box.y + 40); await page.mouse.up();
+  pruefe(await page.$eval(".fhm-landkarte-bild", (i) => i.style.transform) !== nachZoom, "Weltkarte lässt sich ziehen");
+
+  // Wichtige Personen (Spieler: verborgene erscheinen nicht)
+  await page.click('.fhm-eintrag[data-art="personen"]');
+  await page.waitForSelector(".fhm-person");
+  pruefe(await page.$$eval(".fhm-person .fhm-person-name", (l) => l.map((e) => e.textContent).join()) === "Händler Ostrich" && (await page.$$eval(".fhm-personen-kategorien button", (l) => l.map((b) => b.textContent).join())) === "Wichtige NSCs", "Personen: nur sichtbare, nur belegte Kategorien");
+  pruefe(await page.$eval(".fhm-person .fhm-zeichen.fhm-status-lebt", (b) => b.disabled) && (await page.$$(".fhm-person [data-bereich-aktion=person-sichtbar]")).length === 0, "Spieler können Status nicht ändern");
+  await page.click(".fhm-person-bild");
+  await page.waitForSelector(".fhm-leser .fhm-person-daten");
+  pruefe(await page.$eval(".fhm-leser .fhm-person-daten", (u) => u.textContent) === "lebtfreundlich" && !!(await page.$(".fhm-leser textarea.fhm-notiz")), "Personendetail: Status, Beziehung, eigene Notizen");
+  await page.click(".fhm-leser-zu");
+
+  // Quests
+  await page.click('.fhm-eintrag[data-art="auftraege"]');
+  await page.waitForSelector(".fhm-auftraege");
+  pruefe(await page.$$eval(".fhm-auftrag h4", (l) => l.map((h) => h.textContent).join()) === "Die Zitadelle säubern,Ohne Status"
+    && (await page.$$eval(".fhm-auftraege-kopf nav b", (l) => l.map((b) => b.textContent).join())) === "2,1,0", "Quests: offene Aufträge (ohne Status zählt als offen), Zähler je Status");
+  if (FOTOS) { await page.waitForTimeout(500); await page.screenshot({ path: join(FOTOS, "test-bereich-quests.png") }); }
+  await page.click(".fhm-auftrag");
+  await page.click('.fhm-leser [data-bereich-aktion="quest-status"][data-status="erledigt"]');
+  await page.waitForFunction(() => document.querySelector('.fhm-auftraege-kopf nav button[aria-pressed="true"]')?.dataset.filter === "erledigt");
+  pruefe(await page.$$eval(".fhm-auftrag h4", (l) => l.map((h) => h.textContent).join()) === "Die Zitadelle säubern,Warbal finden", "Quest als erledigt markiert, Ansicht wechselt");
+  await page.click('.fhm-auftraege [data-bereich-aktion="quest-neu"]');
+  await page.waitForFunction(() => window.__geoeffnet.some((x) => x.startsWith("seite:neu")));
+  pruefe(await page.$$eval(".fhm-auftrag h4", (l) => l.map((h) => h.textContent).join()).then((t) => t.includes("Neuer Auftrag")), "Neuer Auftrag angelegt und zum Bearbeiten geöffnet");
+
+  await page.click(".fhm-heim");
+  pruefe(await page.$eval(".fhm-panel", (p) => p.hidden) && !(await page.$(".fhm-eintrag.fhm-aktiv")) && (await offen(page)), "„Zurück (Home)“ schließt den Bereich");
+  await page.close();
+
+  // Spielleitung: verborgene Personen sehen, Status per Klick ändern
+  const sl = await seite({ vorher: `game.user = game.users[0]; ${vorher}`, breite: 1920, hoehe: 1080 });
+  await sl.click('.fhm-eintrag[data-art="personen"]');
+  await sl.waitForSelector(".fhm-person");
+  pruefe((await sl.$$eval(".fhm-personen-kategorien button", (l) => l.length)) === 2, "Spielleitung sieht auch Kategorien mit verborgenen Personen");
+  await sl.click('.fhm-personen-kategorien button[data-kategorie="1"]');
+  await sl.waitForSelector(".fhm-person.fhm-verborgen");
+  await sl.click('.fhm-person [data-bereich-aktion="person-status"]');
+  await sl.waitForSelector(".fhm-person .fhm-status-lebt");
+  await sl.click('.fhm-person [data-bereich-aktion="person-sichtbar"]');
+  await sl.waitForSelector(".fhm-person:not(.fhm-verborgen)");
+  const gesp = await sl.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration").personen[1]);
+  pruefe(gesp.status === "lebt" && gesp.sichtbar === true, "Status-Klick (unbekannt → lebt) und Freigabe werden gespeichert");
+  if (FOTOS) { await sl.waitForTimeout(500); await sl.screenshot({ path: join(FOTOS, "test-bereich-personen.png") }); }
+  await sl.close();
 }
 
 // --- Leiste unten, Foundry-Oberfläche sichtbar, Untermenü
@@ -342,6 +456,19 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig li[data-mitglied="2"]', (li) => li.textContent) === "Händler Ostrich", "NSC per Ablegen hinzugefügt");
   await page.click('#fantasy-hauptmenue-konfig [data-gruppe-zug="weg"][data-i="1"]');
   await page.check('#fantasy-hauptmenue-konfig input[name="ausgenommen"][value="tisch"]');
+  // Rechte setzen (mit Rückfrage)
+  await page.click('#fantasy-hauptmenue-konfig [data-knopf="rechte"]');
+  await page.waitForFunction(() => window.__aktualisiert?.length);
+  pruefe(await page.evaluate(async () => window.__nachgefragt && (await fromUuid("Actor.ailinn")).ownership.b === 2 && (await fromUuid("Actor.ailinn")).ownership.a === 3 && (await fromUuid("Actor.haendler")).ownership.c === 2), "Rechte: andere Spieler Beobachter, Besitzer bleiben Besitzer");
+  // Wichtige Personen anlegen
+  await page.evaluate(() => {
+    const ziel = document.querySelector('#fantasy-hauptmenue-konfig [data-ablage="personen"]');
+    const dt = new DataTransfer(); dt.setData("text/plain", JSON.stringify({ type: "Actor", uuid: "Actor.schurke" }));
+    ziel.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt }));
+  });
+  await page.waitForSelector('#fantasy-hauptmenue-konfig li[data-person="0"]');
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="p.0.beziehung"]', "feindlich");
+  pruefe(!(await page.$eval('#fantasy-hauptmenue-konfig input[name="p.0.sichtbar"]', (c) => c.checked)), "neue Person zunächst verborgen");
   // Vorlage „Zeit der Asche“
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="vorlage"]', "zda");
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="vorlage"]');
@@ -352,11 +479,15 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="alle"]');
   const gespeichert = await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration"));
   // Die Vorlage hat Effekt, Akzentfarbe und Titelausrichtung gesetzt und „Die Gruppe“ nach „Fortsetzen“ eingefügt
-  pruefe(gespeichert.anzeigen === "alle" && gespeichert.effekt === "glut" && gespeichert.akzent === "" && gespeichert.eintraege[5].ziel === "https://example.org/regeln" && gespeichert.eintraege[1].art === "gruppe", "„Speichern und allen zeigen“ speichert");
+  const arten = gespeichert.eintraege.map((e) => e.art);
+  pruefe(gespeichert.anzeigen === "alle" && gespeichert.effekt === "glut" && gespeichert.akzent === "" && gespeichert.eintraege.find((e) => e.art === "url")?.ziel === "https://example.org/regeln"
+    && arten.slice(0, 6).join() === "fortsetzen,gruppe,spalten,karte,personen,auftraege", "„Speichern und allen zeigen“ speichert, Vorlage ergänzt die Bereiche nach „Fortsetzen“");
   pruefe(gespeichert.akte[0].name === "Höllenritterhügel" && gespeichert.akte[0].bild === "welt/akt2.jpg", "Akte aus der Vorlage gespeichert");
   pruefe(gespeichert.gruppe.join() === "Actor.ailinn,Actor.haendler" && gespeichert.ausgenommen.join() === "tisch", "Gruppe und ausgenommene Konten gespeichert");
+  pruefe(gespeichert.personen.length === 1 && gespeichert.personen[0].beziehung === "feindlich" && gespeichert.personen[0].sichtbar === false, "wichtige Personen gespeichert");
   pruefe(await page.evaluate(async () => { const n = await game.modules.get("fantasy-hauptmenue").api.aktSetzen(2); return n === 2 && game.settings.get("fantasy-hauptmenue", "konfiguration").aktuellerAkt === 1; }), "aktSetzen(2) per Makro");
-  pruefe(gespeichert.position === "leiste" && gespeichert.titelAusrichtung === "rechts" && gespeichert.oberflaeche === "sichtbar" && gespeichert.eintraege[3].art === "untermenue" && gespeichert.eintraege[4].ebene === 1, "… mit Leiste, Ausrichtung, Oberfläche und Einrückung");
+  const um = arten.indexOf("untermenue");
+  pruefe(gespeichert.position === "leiste" && gespeichert.titelAusrichtung === "rechts" && gespeichert.oberflaeche === "sichtbar" && um > 0 && gespeichert.eintraege[um + 1].ebene === 1, "… mit Leiste, Ausrichtung, Oberfläche und Einrückung");
   pruefe(await page.evaluate(() => window.__socket.gesendet.some(([n, d]) => n === "module.fantasy-hauptmenue" && d.aktion === "zeigen")), "… und sendet an alle");
   await page.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');
   pruefe(!(await page.$("#fantasy-hauptmenue-konfig")), "Speichern schließt das Fenster");

@@ -10,8 +10,12 @@
       "einstellungen": "Settings",
       "abmelden": "Leave Game",
       "untermenue": "Submenu",
-      "gruppe": "The Party",
-      "akteur": "Show actor"
+      "gruppe": "Party",
+      "akteur": "Show actor",
+      "spalten": "Lore",
+      "karte": "World Map",
+      "personen": "Important People",
+      "auftraege": "Quests"
     },
     "Gruppe": "The Party",
     "Online": "online",
@@ -95,7 +99,7 @@
       "TippsHinweis": "One per line. They rotate at the bottom like a loading screen.",
       "GruppeZeigen": "Show party",
       "Eintraege": "Menu entries",
-      "EintraegeHinweis": "Journals, scenes and macros by UUID, or drag them from the sidebar onto the target field. A journal opens readable inside the menu. Indent entries under a \"Submenu\" to show them only after it is chosen, with \"Back (Home)\".",
+      "EintraegeHinweis": "Areas (Party, Lore, World Map, Important People, Quests) open above the bar. Lore: drop several journals on the target field, each becomes a column; players only see pages you reveal to them. Quests: a journal owned by all players. Indent entries under a “Submenu” to show them only after choosing it.",
       "Aktiv": "show",
       "Name": "Label",
       "Ziel": "Target",
@@ -125,7 +129,9 @@
         "url": "https://…",
         "obertitel": "e.g. The Chains of",
         "aktname": "Name of the act",
-        "aktbild": "worlds/…/akt1.webp"
+        "aktbild": "worlds/…/akt1.webp",
+        "datei": "Image file, e.g. worlds/…/golarion.webp",
+        "uuids": "Drop journals here (several in turn)"
       },
       "SchriftHinweis": "Add your own fonts in Foundry's settings under \"Fonts\"; they then appear here.",
       "Gewicht": "Font weight",
@@ -150,7 +156,7 @@
       "VorlageHinweis": "Sets layout, title and interface (bar at the bottom, title top right, Foundry interface visible). “Age of Ashes” also fills in the six chapters; existing act images are kept. Menu entries are kept. Nothing changes until you save.",
       "VorlageAngewendet": "Preset filled in. Check, then save.",
       "GruppeTitel": "Party",
-      "GruppeHinweis": "Who appears in the party box and in the menu entry “The Party”. Clicking a member opens their sheet above the landing page (without permission only the portrait).",
+      "GruppeHinweis": "Who appears in the “Party” area and the party box. Players see other sheets only with permission; otherwise only the portrait.",
       "GruppeLeer": "Nobody set yet. Shown automatically: {namen}",
       "GruppeAblegen": "Drag characters or NPCs from the actor sidebar here",
       "GruppeUebernehmen": "Add player characters",
@@ -159,7 +165,16 @@
       "JournalAnzeige": "Open journals",
       "JournalAnzeigeHinweis": "The Foundry window shows every page type (including PDFs and videos); the reading panel matches the landing page but shows only text and images.",
       "Ausgenommen": "Never show automatically to",
-      "AusgenommenHinweis": "For display accounts such as a table screen. The key or a macro still opens it there."
+      "AusgenommenHinweis": "For display accounts such as a table screen. The key or a macro still opens it there.",
+      "GruppeRechte": "Set party permissions",
+      "GruppeRechteHinweis": "For all party members: owners stay owners, every other player becomes observer. Everyone sees all sheets and edits only their own.",
+      "GruppeRechteFrage": "For {namen}, every player who is not an owner becomes observer. Continue?",
+      "GruppeRechteFertig": "Permissions changed on {n} actor(s).",
+      "Personen": "Important people",
+      "PersonenHinweis": "Drag NPCs from the actor sidebar here. New entries start hidden from players (eye). Status and relation can also be clicked directly on the landing page.",
+      "PersonenKategorien": "Categories (one per line)",
+      "PersonSichtbar": "visible to players",
+      "PersonenAblegen": "Drop NPCs here"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -193,6 +208,55 @@
     "Vorlage": {
       "kino": "Cinema bar (as in the reference)",
       "zda": "Age of Ashes (PF2e)"
+    },
+    "Bereich": {
+      "GruppeLeer": "No party set yet.",
+      "NochNichts": "Nothing known yet.",
+      "Stufe": "Level",
+      "TP": "Hit points",
+      "BogenBearbeiten": "Edit",
+      "BogenAnsehen": "Sheet",
+      "Notizen": "Notes",
+      "Naeher": "Zoom in",
+      "Weiter": "Zoom out",
+      "Einpassen": "Whole map",
+      "PersonenLeer": "No important people known yet.",
+      "KategorienStandard": "Major NPCs|Minor NPCs|Creatures & Others|Entities",
+      "Status": {
+        "lebt": "alive",
+        "tot": "dead",
+        "unbekannt": "unknown"
+      },
+      "Beziehung": {
+        "freundlich": "friendly",
+        "neutral": "neutral",
+        "feindlich": "hostile",
+        "unbekannt": "unknown"
+      },
+      "KlickAendern": "click to change",
+      "Verbergen": "hide from players",
+      "Zeigen": "show to players",
+      "Quest": {
+        "offen": "Open",
+        "erledigt": "Done",
+        "gescheitert": "Failed"
+      },
+      "QuestNeu": "New quest",
+      "QuestNeuName": "New quest",
+      "QuestOhneText": "No description yet.",
+      "QuestLeer": {
+        "offen": "No open quests.",
+        "erledigt": "Nothing done yet.",
+        "gescheitert": "Nothing failed. Yet."
+      },
+      "Bearbeiten": "Edit",
+      "MeineNotizen": "My notes",
+      "NotizHinweis": "Only visible to you, saved as you type.",
+      "NotizPlatzhalter": "What do you know about this character? What do you want to remember?",
+      "NotizSpeichert": "Saving …",
+      "NotizGespeichert": "Saved.",
+      "NotizBrowser": "Saved in this browser only.",
+      "NotizFehler": "Could not save."
     }
   }
 }

@@ -10,8 +10,12 @@
       "url": "Abrir enlace",
       "einstellungen": "Ajustes",
       "abmelden": "Salir de la partida",
-      "gruppe": "El grupo",
-      "akteur": "Ver actor"
+      "gruppe": "Grupo",
+      "akteur": "Ver actor",
+      "spalten": "Lore",
+      "karte": "Mapa del mundo",
+      "personen": "Personas importantes",
+      "auftraege": "Misiones"
     },
     "Gruppe": "El grupo",
     "Online": "presente",

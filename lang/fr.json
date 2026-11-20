@@ -10,8 +10,12 @@
       "url": "Ouvrir le lien",
       "einstellungen": "Paramètres",
       "abmelden": "Quitter la partie",
-      "gruppe": "Le groupe",
-      "akteur": "Voir l'acteur"
+      "gruppe": "Groupe",
+      "akteur": "Voir l'acteur",
+      "spalten": "Lore",
+      "karte": "Carte du monde",
+      "personen": "Personnages importants",
+      "auftraege": "Quêtes"
     },
     "Gruppe": "Le groupe",
     "Online": "présent",

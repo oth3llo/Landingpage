@@ -1,22 +1,11 @@
 // Das Hauptmenü selbst: Vollbild-Überlagerung über Foundrys Oberfläche.
-import { ARTEN, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
+import { ARTEN, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
 import { partikelStarten } from "./partikel.mjs";
+import { el, icon, wenigBewegung } from "./dom.mjs";
+import { akteurOeffnen, besitzer, gruppenAkteure } from "./akteure.mjs";
+import { BEREICHE, bereichKlick, bereichZeichnen, leserSchliessen } from "./bereiche.mjs";
 
-export const el = (tag, attrs = {}, ...kinder) => {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k === "text") e.textContent = v;
-    else if (k === "style" && typeof v === "object") for (const [n, w] of Object.entries(v)) e.style.setProperty(n, w); // auch --Variablen
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const k of kinder.flat(Infinity)) if (k !== null && k !== undefined && k !== false) e.append(k);
-  return e;
-};
-const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
-const wenigBewegung = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
+export { el };
 let offen = null; // { wurzel, k, stopp: [], musik, ... }
 
 export const istOffen = () => !!offen;
@@ -39,34 +28,9 @@ export function sichtbareEintraege(k, nutzer = game.user) {
     menue = null;
     if (!darfSehen(e, nutzer)) continue;
     if (e.art === "untermenue") { menue = { ...e, kinder: [] }; oben.push(menue); }
-    else if (e.art === "gruppe") oben.push({ ...e, kinder: gruppenAkteure(k).map((a) => ({ art: "akteur", name: a.name, ziel: a.uuid, sichtbar: "alle", aktiv: true, ebene: 1 })) });
     else oben.push(e);
   }
-  return oben.filter((e) => !["untermenue", "gruppe"].includes(e.art) || e.kinder.length);
-}
-
-/**
- * Mitglieder der Gruppe: die im Fenster festgelegten Akteure; ohne Festlegung die PF2e-Gruppe
- * (game.actors.party) und sonst die den Spielern zugewiesenen Charaktere. Benutzerkonten ohne
- * Charakter (etwa Anzeigekonten) erscheinen nie.
- */
-export function gruppenAkteure(k) {
-  const holen = (uuid) => { try { return globalThis.fromUuidSync?.(uuid) ?? null; } catch { return null; } };
-  if (k.gruppe.length) return k.gruppe.map(holen).filter((a) => a?.documentName === "Actor");
-  const pf2e = game.actors?.party?.members;
-  if (pf2e && [...pf2e].length) return [...pf2e];
-  return [...new Set(game.users.filter((u) => !u.isGM && u.character).map((u) => u.character))];
-}
-
-/** Besitzende Spieler eines Akteurs (ohne Spielleitung). */
-const besitzer = (a) => game.users.filter((u) => !u.isGM && (a.testUserPermission?.(u, "OWNER") || u.character === a));
-
-/** Bogen über der Startseite öffnen; ohne Leserecht nur das Bild. */
-function akteurOeffnen(a) {
-  if (!a) return;
-  if (a.testUserPermission?.(game.user, "LIMITED") ?? true) return a.sheet?.render(true);
-  const Popout = foundry.applications?.apps?.ImagePopout ?? globalThis.ImagePopout;
-  if (Popout) new Popout({ src: a.img, uuid: a.uuid, window: { title: a.name } }).render(true);
+  return oben.filter((e) => e.art !== "untermenue" || e.kinder.length);
 }
 
 const beschriftung = (e) => e.name || t(`Art.${e.art}`);
@@ -182,18 +146,20 @@ export async function oeffnen(vorschau = null) {
     el("section", { class: "fhm-panel", hidden: true, "aria-live": "polite" })),
   fuss(k));
 
-  offen = { wurzel, k, baum, liste: baum, ebene: null, stopp: [], musik: null, zuletzt: -1 };
+  offen = { wurzel, k, baum, liste: baum, ebene: null, bereich: null, zustand: {}, vorschau: !!vorschau, stopp: [], musik: null, zuletzt: -1 };
   menueZeichnen();
   einhaengen(wurzel, sichtbar);
   titelEinpassen(wurzel);
-  const passen = () => titelEinpassen(wurzel);
+  leisteEinpassen(wurzel);
+  const passen = () => { titelEinpassen(wurzel); leisteEinpassen(wurzel); };
   window.addEventListener("resize", passen);
   offen.stopp.push(() => window.removeEventListener("resize", passen));
   document.fonts?.ready?.then(passen); // Schrift kann später laden und breiter sein
   document.body.classList.add("fhm-aktiv");
 
   // Bedienung
-  wurzel.addEventListener("click", (ev) => {
+  wurzel.addEventListener("click", async (ev) => {
+    if (offen && await bereichKlick(ev, { wurzel, k: offen.k, zustand: offen.zustand, neu: bereichNeu })) { klang(offen?.k.klangKlick); return; }
     const knopf = ev.target.closest("[data-index], [data-aktion], [data-akteur]");
     if (!knopf) return;
     if (knopf.dataset.aktion) return aktion(knopf.dataset.aktion, knopf);
@@ -231,6 +197,23 @@ export async function oeffnen(vorschau = null) {
     offen.stopp.push(() => Hooks.off("userConnected", id));
   }
 
+  // Offenen Bereich aktuell halten: freigegebene Journalseiten, neue Quests, Bögen, Personen
+  let takt = null;
+  const spaeter = () => { clearTimeout(takt); takt = setTimeout(() => bereichNeu(), 250); };
+  for (const name of ["updateActor", "createJournalEntryPage", "updateJournalEntryPage", "deleteJournalEntryPage", "updateJournalEntry", "userConnected"]) {
+    const id = Hooks.on(name, spaeter);
+    offen.stopp.push(() => Hooks.off(name, id));
+  }
+  const einst = Hooks.on("updateSetting", (s) => {
+    if (s?.key !== `${MODUL_ID}.konfiguration` || !offen || offen.vorschau) return;
+    offen.k = konfigurationLesen();
+    spaeter();
+  });
+  offen.stopp.push(() => Hooks.off("updateSetting", einst), () => clearTimeout(takt));
+  wurzel.addEventListener("fhm-leser-zu", () => bereichNeu());
+  // Markierung auf der Linie kehrt zum geöffneten Bereich zurück
+  wurzel.querySelector(".fhm-menue").addEventListener("pointerleave", () => zeigerSetzen(wurzel.querySelector(".fhm-eintrag.fhm-aktiv")));
+
   if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent));
   if (k.musik) musikStarten(k.musik);
 
@@ -264,6 +247,46 @@ function titelEinpassen(wurzel) {
   }
 }
 
+/** Öffnet einen Bereich (Gruppe, Lore, Karte, Personen, Quests) über der Leiste. */
+async function bereichOeffnen(e) {
+  if (!offen) return;
+  leserSchliessen(offen.wurzel);
+  if (offen.bereich !== e) offen.zustand = {};
+  offen.bereich = e;
+  await bereichNeu(true);
+}
+
+async function bereichNeu(neuEingeblendet = false) {
+  if (!offen?.bereich) return;
+  const { wurzel, bereich: e } = offen;
+  const inhalt = await bereichZeichnen({ k: offen.k, wurzel, eintrag: e, zustand: offen.zustand });
+  if (!offen || offen.bereich !== e) return; // inzwischen gewechselt
+  const panel = wurzel.querySelector(".fhm-panel");
+  panel.className = `fhm-panel fhm-panel-frei fhm-bereich fhm-bereich-${e.art}${neuEingeblendet ? " fhm-einblenden" : ""}`;
+  panel.replaceChildren(inhalt);
+  panel.hidden = false;
+  wurzel.classList.add("fhm-liest", "fhm-im-bereich");
+  const i = offen.liste.indexOf(e);
+  for (const b of wurzel.querySelectorAll(".fhm-eintrag")) b.classList.toggle("fhm-aktiv", Number(b.dataset.index) === i);
+  wurzel.querySelector(".fhm-heim").hidden = false;
+  if (!wurzel.querySelector(".fhm-menue").matches(":hover")) zeigerSetzen(wurzel.querySelector(".fhm-eintrag.fhm-aktiv"));
+}
+
+/** Leiste einzeilig halten: Schrift verkleinern, bis alle Einträge in einer Reihe stehen. */
+function leisteEinpassen(wurzel) {
+  const ul = wurzel.querySelector(".fhm-menue ul");
+  if (!ul || !wurzel.classList.contains("fhm-pos-leiste")) return;
+  ul.style.removeProperty("--fhm-leiste-schrift");
+  const punkte = [...ul.children];
+  if (punkte.length < 2 || getComputedStyle(ul).flexDirection !== "row") return;
+  let groesse = parseFloat(getComputedStyle(punkte[0].firstElementChild).fontSize);
+  const einzeilig = () => { const oben = punkte.map((li) => li.offsetTop); return Math.max(...oben) - Math.min(...oben) < 4; };
+  for (let i = 0; i < 30 && groesse > 14 && !einzeilig(); i++) {
+    groesse *= 0.94;
+    ul.style.setProperty("--fhm-leiste-schrift", `${groesse}px`);
+  }
+}
+
 /** Zeichnet die aktuelle Ebene des Menüs (oberste Ebene oder ein Untermenü). */
 function menueZeichnen() {
   const { wurzel, liste, ebene } = offen;
@@ -275,6 +298,7 @@ function menueZeichnen() {
   titel.hidden = !ebene;
   titel.textContent = ebene ? beschriftung(ebene) : "";
   nav.querySelector(".fhm-heim").hidden = !ebene;
+  leisteEinpassen(wurzel);
   nav.classList.toggle("fhm-in-ebene", !!ebene);
   offen.zuletzt = -1;
   const linie = nav.querySelector(".fhm-linie");
@@ -297,7 +321,8 @@ function ebeneWechseln(menue) {
 /** Markierung auf der Zierlinie unter den gewählten Eintrag schieben (Leiste). */
 function zeigerSetzen(knopf) {
   const linie = offen?.wurzel.querySelector(".fhm-linie");
-  if (!linie || !knopf) return;
+  if (!linie) return;
+  if (!knopf) { linie.style.removeProperty("--fhm-zeiger-x"); return; }
   if (linie.getAnimations?.().some((a) => a.playState === "running")) return; // Linie blendet noch ein: Maße stimmen nicht
   const l = linie.getBoundingClientRect(), b = knopf.getBoundingClientRect();
   linie.style.setProperty("--fhm-zeiger-x", `${b.left + b.width / 2 - l.left}px`);
@@ -361,6 +386,8 @@ function tastatur(ev) {
   const knoepfe = [...w.querySelectorAll(".fhm-eintrag")];
   const imPanel = !w.querySelector(".fhm-panel").hidden;
   const i = knoepfe.indexOf(document.activeElement);
+  if (ev.key === "Escape" && leserSchliessen(w)) { halt(); return; }
+  if (ev.target.closest?.("input, textarea")) { ev.stopImmediatePropagation(); return; } // Notizen tippen
   if (ev.key === "Escape" || (ev.key === "Backspace" && (offen.ebene || imPanel))) {
     if (imPanel) { halt(); return panelSchliessen(); }
     if (offen.ebene) { halt(); return ebeneWechseln(null); }
@@ -385,7 +412,7 @@ function aktion(name, knopf) {
     knopf.querySelector("i").className = `fa-solid ${gedaempft ? "fa-volume-xmark" : "fa-volume-high"}`;
   }
   if (name === "zurueck") panelSchliessen();
-  if (name === "heim") ebeneWechseln(null);
+  if (name === "heim") { if (offen?.ebene) ebeneWechseln(null); else panelSchliessen(); }
   if (name === "journalOeffnen") offen?.journal?.sheet.render(true);
 }
 
@@ -394,7 +421,8 @@ async function ausfuehren(e) {
   klang(offen?.k.klangKlick);
   switch (e.art) {
     case "fortsetzen": return schliessen();
-    case "untermenue": case "gruppe": return ebeneWechseln(e);
+    case "untermenue": return ebeneWechseln(e);
+    case "gruppe": case "spalten": case "karte": case "personen": case "auftraege": return bereichOeffnen(e);
     case "charakter": return akteurOeffnen(game.user.character);
     case "akteur": { const a = await fromUuid(e.ziel); return a ? akteurOeffnen(a) : fehlt(e); }
     case "journal": return offen?.k.journalAnzeige === "menue" ? journalZeigen(e) : journalFenster(e);
@@ -461,9 +489,15 @@ async function journalZeigen(e) {
 function panelSchliessen() {
   if (!offen) return;
   const panel = offen.wurzel.querySelector(".fhm-panel");
+  leserSchliessen(offen.wurzel);
   panel.hidden = true;
+  panel.className = "fhm-panel";
   panel.replaceChildren();
-  offen.wurzel.classList.remove("fhm-liest");
+  offen.bereich = null;
+  offen.wurzel.classList.remove("fhm-liest", "fhm-im-bereich");
+  for (const b of offen.wurzel.querySelectorAll(".fhm-eintrag.fhm-aktiv")) b.classList.remove("fhm-aktiv");
+  offen.wurzel.querySelector(".fhm-heim").hidden = !offen.ebene;
+  zeigerSetzen(null);
   offen.wurzel.querySelectorAll(".fhm-eintrag")[Math.max(0, offen.zuletzt)]?.focus({ preventScroll: true });
 }
 

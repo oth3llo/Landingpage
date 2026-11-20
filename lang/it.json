@@ -10,8 +10,12 @@
       "url": "Apri collegamento",
       "einstellungen": "Impostazioni",
       "abmelden": "Esci dal gioco",
-      "gruppe": "Il gruppo",
-      "akteur": "Mostra attore"
+      "gruppe": "Gruppo",
+      "akteur": "Mostra attore",
+      "spalten": "Lore",
+      "karte": "Mappa del mondo",
+      "personen": "Personaggi importanti",
+      "auftraege": "Missioni"
     },
     "Gruppe": "Il gruppo",
     "Online": "presente",

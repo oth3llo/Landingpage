@@ -10,6 +10,9 @@ export const THEMEN = {
   frost: { akzent: "#9fd3ff", text: "#e8f3fb", schatten: "#050b14", tiefe: "#0e1c2c" },    // Nordlande
 };
 
+export const STATUS = ["lebt", "tot", "unbekannt"];
+export const BEZIEHUNGEN = ["freundlich", "neutral", "feindlich", "unbekannt"];
+export const QUESTSTATUS = ["offen", "erledigt", "gescheitert"];
 export const EFFEKTE = ["glut", "staub", "nebel", "gluehwuermchen", "schnee", "keine"];
 export const POSITIONEN = ["links", "mitte", "leiste"];
 export const TITELSTILE = ["glanz", "leuchten", "schlicht"];
@@ -24,7 +27,11 @@ export const ARTEN = {
   fortsetzen: { icon: "fa-solid fa-play", ziel: null },
   charakter: { icon: "fa-solid fa-user-shield", ziel: null },
   untermenue: { icon: "fa-solid fa-folder-open", ziel: null },
-  gruppe: { icon: "fa-solid fa-users", ziel: null },          // Untermenü mit den Gruppenmitgliedern
+  gruppe: { icon: "fa-solid fa-users", ziel: null },            // Bereich: Charakterkarten der Gruppe
+  spalten: { icon: "fa-solid fa-book-open-reader", ziel: "uuids" }, // Bereich: Journale als Spalten (Lore)
+  karte: { icon: "fa-solid fa-map-location-dot", ziel: "datei" },  // Bereich: Weltkarte zum Ziehen und Zoomen
+  personen: { icon: "fa-solid fa-masks-theater", ziel: null },     // Bereich: wichtige Personen
+  auftraege: { icon: "fa-solid fa-scroll", ziel: "uuid" },         // Bereich: Quests aus einem Journal der Gruppe
   akteur: { icon: "fa-solid fa-user", ziel: "uuid" },
   journal: { icon: "fa-solid fa-book-open", ziel: "uuid" },
   szene: { icon: "fa-solid fa-map", ziel: "uuid" },
@@ -65,6 +72,8 @@ export const STANDARD = {
   gruppe: [],               // UUIDs der Akteure (Charaktere und NSCs); leer: PF2e-Gruppe bzw. zugewiesene Spielercharaktere
   journalAnzeige: "fenster", // fenster: Foundrys Journalfenster über der Startseite; menue: Lesefeld im Menü
   ausgenommen: [],          // Benutzer-IDs, denen die Startseite nie von selbst erscheint (z. B. Anzeigekonten)
+  personen: [],             // wichtige Personen: { uuid, kategorie, status, beziehung, sichtbar }
+  personenKategorien: "",   // eine Kategorie je Zeile; leer: Vorgabe der Sprache
   anzeigen: "alle",         // wem das Menü beim Betreten der Welt erscheint: alle, spieler, sl, aus
   einmalProSitzung: false,  // nach Neuladen im selben Tab nicht erneut zeigen
   eintraege: [
@@ -94,6 +103,13 @@ export function vervollstaendigen(roh) {
   k.gruppe = uuids(k.gruppe);
   k.ausgenommen = uuids(k.ausgenommen);
   if (!["fenster", "menue"].includes(k.journalAnzeige)) k.journalAnzeige = STANDARD.journalAnzeige;
+  k.personenKategorien = String(k.personenKategorien ?? "");
+  const gesehen = new Set();
+  k.personen = (Array.isArray(k.personen) ? k.personen : []).filter((p) => p && typeof p.uuid === "string" && p.uuid && !gesehen.has(p.uuid) && gesehen.add(p.uuid)).map((p) => ({
+    uuid: p.uuid, kategorie: Math.max(0, Math.floor(Number(p.kategorie) || 0)),
+    status: STATUS.includes(p.status) ? p.status : "lebt", beziehung: BEZIEHUNGEN.includes(p.beziehung) ? p.beziehung : "unbekannt",
+    sichtbar: p.sichtbar !== false,
+  }));
   k.gewicht = String(k.gewicht);
   if (!GEWICHTE.includes(k.gewicht)) k.gewicht = STANDARD.gewicht;
   k.vignette = Math.min(100, Math.max(0, Number(k.vignette) || 0));
@@ -186,9 +202,12 @@ export function vorlageAnwenden(roh, name, weltId = "welt") {
     if (k.aktuellerAkt < 0) k.aktuellerAkt = 0;
     Object.assign(k, { thema: "gold", akzent: "", titel: "", titelAusAkt: true, obertitel: "Zeit der Asche · Kapitel {nr}", untertitel: "" });
   }
-  if (!k.eintraege.some((e) => e.art === "gruppe")) {
-    const nach = k.eintraege.findIndex((e) => e.art === "fortsetzen");
-    k.eintraege.splice(nach + 1, 0, { art: "gruppe", name: "", ziel: "", sichtbar: "alle", aktiv: true, ebene: 0 });
+  // Fehlende Bereiche nach „Fortsetzen“ ergänzen (Ziele trägt die Spielleitung danach ein)
+  let nach = k.eintraege.findIndex((e) => e.art === "fortsetzen");
+  for (const art of ["gruppe", "spalten", "karte", "personen", "auftraege"]) {
+    const da = k.eintraege.findIndex((e) => e.art === art);
+    if (da >= 0) { nach = Math.max(nach, da); continue; }
+    k.eintraege.splice(++nach, 0, { art, name: "", ziel: "", sichtbar: "alle", aktiv: true, ebene: 0 });
   }
   return vervollstaendigen(k);
 }

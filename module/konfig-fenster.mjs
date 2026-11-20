@@ -1,6 +1,8 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
-import { el, gruppenAkteure, istOffen, oeffnen } from "./menue.mjs";
+import { ARTEN, BEZIEHUNGEN, STATUS, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { el, istOffen, oeffnen } from "./menue.mjs";
+import { akteurHolen, gruppenAkteure, gruppenRechteSetzen } from "./akteure.mjs";
+import { kategorien } from "./bereiche.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
@@ -110,7 +112,27 @@ export class KonfigFenster extends ApplicationV2 {
           }))
           : el("p", { class: "hint", text: t("Konfig.GruppeLeer", { namen: automatisch.map((a) => a.name).join(", ") || "–" }) }),
         el("div", { class: "fhm-ablage", "data-ablage": "gruppe", text: t("Konfig.GruppeAblegen") }),
-        el("button", { type: "button", "data-gruppe-zug": "uebernehmen" }, icon("fa-solid fa-user-plus"), el("span", { text: t("Konfig.GruppeUebernehmen") }))),
+        el("div", { class: "fhm-knopfreihe" },
+          el("button", { type: "button", "data-gruppe-zug": "uebernehmen" }, icon("fa-solid fa-user-plus"), el("span", { text: t("Konfig.GruppeUebernehmen") })),
+          el("button", { type: "button", "data-knopf": "rechte" }, icon("fa-solid fa-user-lock"), el("span", { text: t("Konfig.GruppeRechte") }))),
+        el("p", { class: "hint", text: t("Konfig.GruppeRechteHinweis") })),
+
+      el("fieldset", { class: "fhm-personenfeld" }, el("legend", { text: t("Konfig.Personen") }),
+        el("p", { class: "hint", text: t("Konfig.PersonenHinweis") }),
+        zeile(t("Konfig.PersonenKategorien"), el("textarea", { name: "personenKategorien", rows: "3", placeholder: t("Bereich.KategorienStandard").split("|").join("\n") }, k.personenKategorien)),
+        k.personen.length ? el("ol", { class: "fhm-gruppenliste fhm-personenliste" }, k.personen.map((p, i) => {
+          const a = akteurHolen(p.uuid);
+          const kats = kategorien(k);
+          return el("li", { "data-person": String(i) },
+            el("img", { src: a?.img || "icons/svg/mystery-man.svg", alt: "" }),
+            el("span", { text: a?.name ?? `${p.uuid} (${t("Konfig.GruppeFehlt")})` }),
+            auswahl(`p.${i}.kategorie`, kats.map((_, n) => String(n)), String(Math.min(p.kategorie, kats.length - 1)), (n) => kats[Number(n)]),
+            auswahl(`p.${i}.status`, STATUS, p.status, (w) => t(`Bereich.Status.${w}`)),
+            auswahl(`p.${i}.beziehung`, BEZIEHUNGEN, p.beziehung, (w) => t(`Bereich.Beziehung.${w}`)),
+            el("label", { class: "fhm-sichtbar-schalter", title: t("Konfig.PersonSichtbar") }, el("input", { type: "checkbox", name: `p.${i}.sichtbar`, checked: p.sichtbar }), icon("fa-solid fa-eye")),
+            el("button", { type: "button", "data-person-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")));
+        })) : null,
+        el("div", { class: "fhm-ablage", "data-ablage": "personen", text: t("Konfig.PersonenAblegen") })),
 
       el("fieldset", { class: "fhm-eintraege" }, el("legend", { text: t("Konfig.Eintraege") }),
         el("p", { class: "hint", text: t("Konfig.EintraegeHinweis") }),
@@ -118,9 +140,13 @@ export class KonfigFenster extends ApplicationV2 {
           el("input", { type: "checkbox", name: `e.${i}.aktiv`, checked: e.aktiv, title: t("Konfig.Aktiv"), "aria-label": t("Konfig.Aktiv") }),
           auswahl(`e.${i}.art`, Object.keys(ARTEN), e.art, (w) => t(`Art.${w}`)),
           el("input", { type: "text", name: `e.${i}.name`, value: e.name, placeholder: t(`Art.${e.art}`), "aria-label": t("Konfig.Name") }),
-          ARTEN[e.art].ziel
-            ? el("input", { type: "text", name: `e.${i}.ziel`, value: e.ziel, class: "fhm-ziel", placeholder: t(`Konfig.Platzhalter.${ARTEN[e.art].ziel}`), "aria-label": t("Konfig.Ziel") })
-            : el("span", { class: "fhm-ziel fhm-leer" }),
+          ARTEN[e.art].ziel === "datei"
+            ? el("span", { class: "fhm-pfad fhm-ziel-pfad" },
+              el("input", { type: "text", name: `e.${i}.ziel`, value: e.ziel, placeholder: t("Konfig.Platzhalter.datei"), "aria-label": t("Konfig.Ziel") }),
+              el("button", { type: "button", "data-datei": `e.${i}.ziel`, "data-typ": "image", title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import")))
+            : ARTEN[e.art].ziel
+              ? el("input", { type: "text", name: `e.${i}.ziel`, value: e.ziel, class: `fhm-ziel${ARTEN[e.art].ziel === "uuids" ? " fhm-ziel-mehrere" : ""}`, placeholder: t(`Konfig.Platzhalter.${ARTEN[e.art].ziel}`), "aria-label": t("Konfig.Ziel") })
+              : el("span", { class: "fhm-ziel fhm-leer" }),
           auswahl(`e.${i}.sichtbar`, SICHTBAR, e.sichtbar, (w) => t(`Sichtbar.${w}`)),
           el("span", { class: "fhm-zeilenknoepfe" },
             el("button", { type: "button", "data-zug": "ebene", "data-i": String(i), disabled: !this.#einrueckbar(i), title: t(e.ebene ? "Konfig.Ausruecken" : "Konfig.Einruecken"), "aria-label": t(e.ebene ? "Konfig.Ausruecken" : "Konfig.Einruecken") }, icon(e.ebene ? "fa-solid fa-outdent" : "fa-solid fa-indent")),
@@ -179,11 +205,16 @@ export class KonfigFenster extends ApplicationV2 {
       ev.preventDefault();
       let d = null;
       try { d = JSON.parse(ev.dataTransfer.getData("text/plain")); } catch { return; /* kein Foundry-Dokument */ }
-      if (feld && d?.uuid) feld.value = d.uuid;
+      if (feld && d?.uuid) {
+        // Lore: mehrere Journale nacheinander ablegen
+        if (feld.classList.contains("fhm-ziel-mehrere")) { if (!feld.value.split(/\s+/).includes(d.uuid)) feld.value = `${feld.value.trim()} ${d.uuid}`.trim(); }
+        else feld.value = d.uuid;
+      }
       if (ablage && d?.uuid) {
         if (d.type !== "Actor") return ui.notifications?.warn(t("Konfig.NurAkteure"));
         const k = this.lesen();
-        if (!k.gruppe.includes(d.uuid)) k.gruppe.push(d.uuid);
+        if (ablage.dataset.ablage === "gruppe" && !k.gruppe.includes(d.uuid)) k.gruppe.push(d.uuid);
+        if (ablage.dataset.ablage === "personen" && !k.personen.some((p) => p.uuid === d.uuid)) k.personen.push({ uuid: d.uuid, kategorie: 0, status: "lebt", beziehung: "unbekannt", sichtbar: false });
         this.entwurf = vervollstaendigen(k);
         this.render();
       }
@@ -204,6 +235,10 @@ export class KonfigFenster extends ApplicationV2 {
       musik: wert("musik").trim(), klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
       gruppe: this.entwurf.gruppe, journalAnzeige: wert("journalAnzeige"),
+      personenKategorien: wert("personenKategorien"),
+      personen: this.entwurf.personen.map((p, i) => ({
+        uuid: p.uuid, kategorie: Number(wert(`p.${i}.kategorie`) || 0), status: wert(`p.${i}.status`), beziehung: wert(`p.${i}.beziehung`), sichtbar: f[`p.${i}.sichtbar`]?.checked ?? p.sichtbar,
+      })),
       ausgenommen: [...this.element.querySelectorAll('input[name="ausgenommen"]:checked')].map((c) => c.value),
       anzeigen: wert("anzeigen"), einmalProSitzung: f.einmalProSitzung.checked,
       akte: this.entwurf.akte.map((_, i) => ({ name: wert(`a.${i}.name`), bild: wert(`a.${i}.bild`), akzent: wert(`a.${i}.akzent`).trim() })),
@@ -223,6 +258,12 @@ export class KonfigFenster extends ApplicationV2 {
       const feld = this.element.elements[b.dataset.datei];
       const FP = foundry.applications.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
       return new FP({ type: b.dataset.typ, current: feld.value, callback: (p) => { feld.value = p; } }).render(true);
+    }
+    if (b.dataset.personZug) {
+      const k = this.lesen();
+      k.personen.splice(Number(b.dataset.i), 1);
+      this.entwurf = vervollstaendigen(k);
+      return this.render();
     }
     if (b.dataset.gruppeZug) {
       const k = this.lesen(), i = Number(b.dataset.i), g = k.gruppe;
@@ -266,6 +307,15 @@ export class KonfigFenster extends ApplicationV2 {
         game.socket.emit(`module.${MODUL_ID}`, { aktion: "zeigen" });
         ui.notifications?.info(t("Konfig.AnAlleGesendet"));
         return;
+      case "rechte": {
+        const akteure = gruppenAkteure(this.lesen());
+        const Dialog = foundry.applications?.api?.DialogV2;
+        const ja = Dialog?.confirm ? await Dialog.confirm({ window: { title: t("Konfig.GruppeRechte") }, content: `<p>${t("Konfig.GruppeRechteFrage", { namen: akteure.map((a) => a.name).join(", ") })}</p>` }) : true;
+        if (!ja) return;
+        const n = await gruppenRechteSetzen(akteure);
+        ui.notifications?.info(t("Konfig.GruppeRechteFertig", { n }));
+        return;
+      }
       case "vorlage":
         this.entwurf = vorlageAnwenden(this.lesen(), this.element.elements.vorlage.value, game.world?.id);
         ui.notifications?.info(t("Konfig.VorlageAngewendet"));
