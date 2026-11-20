@@ -434,10 +434,17 @@
 #fantasy-hauptmenue.fhm-pos-leiste .fhm-unter .fhm-tipp { text-align: center; }
 #fantasy-hauptmenue.fhm-pos-leiste .fhm-in-ebene .fhm-tipp { display: none; }
 
-/* ---------------------------------------------------------------- Foundry-Oberfläche sichtbar */
+/* ---------------------------------------------------------------- Foundrys Oberfläche auf der Startseite ausblenden
+   Werkzeuge, Seitenleiste, Hotbar, Chat, Spielerliste, Token-HUD, Pausenbild und Kameras. Auch die Nachfahren,
+   denn Foundry setzt einzelnen Elementen (etwa Zeilen der Spielerliste) selbst visibility: visible.
+   Fenster wie Bögen und Journale sowie Meldungen bleiben sichtbar. */
+body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views),
+body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visibility: hidden !important; }
+
+/* ---------------------------------------------------------------- Tastatur bei Foundry (Option „sichtbar“) */
 #fantasy-hauptmenue.fhm-oberflaeche-sichtbar .fhm-inhalt {
   inset: 0;
-  padding: calc(var(--fhm-rand-oben, 0px) + clamp(20px, 5vh, 56px)) calc(var(--fhm-rand-rechts, 0px) + clamp(20px, 3vw, 48px)) calc(var(--fhm-rand-unten, 0px) + 14px) calc(var(--fhm-rand-links, 0px) + clamp(20px, 3vw, 48px));
+  padding: clamp(20px, 5vh, 56px) clamp(20px, 3vw, 48px) 14px;
 }
 #fantasy-hauptmenue.fhm-oberflaeche-sichtbar .fhm-fuss { display: none; }
 #fantasy-hauptmenue.fhm-oberflaeche-sichtbar { background: transparent; }
@@ -638,7 +645,7 @@
 /* ---------------------------------------------------------------- Lesefenster */
 #fantasy-hauptmenue .fhm-leser {
   position: absolute; inset: 0; z-index: 20; display: grid; place-items: center;
-  padding: calc(var(--fhm-rand-oben, 0px) + 24px) calc(var(--fhm-rand-rechts, 0px) + 24px) calc(var(--fhm-rand-unten, 0px) + 24px) calc(var(--fhm-rand-links, 0px) + 24px);
+  padding: 24px;
   background: rgba(0, 0, 0, 0.55); animation: fhm-ein-unten 0.3s both; user-select: text;
 }
 #fantasy-hauptmenue .fhm-leser-rahmen { --f: 18px; width: min(920px, 100%); max-height: 100%; display: flex; flex-direction: column; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8); }

@@ -138,8 +138,8 @@
       "Obertitel": "Zeile über dem Titel",
       "TitelStil": "Titelstil",
       "TitelAusrichtung": "Titel",
-      "Oberflaeche": "Foundry-Oberfläche",
-      "OberflaecheHinweis": "Sichtbar: Werkzeuge, Seitenleiste und Hotbar bleiben bedienbar, Fenster öffnen sich über der Startseite, Esc gehört weiter Foundry.",
+      "Oberflaeche": "Tastatur",
+      "OberflaecheHinweis": "Foundrys eigene Bedienelemente (Werkzeuge, Seitenleiste, Hotbar, Chat) sind auf der Startseite immer ausgeblendet; Bögen und Journale öffnen sich darüber. Bei Foundry: Die Startseite nimmt keinen Fokus, Esc und Tasten gehören weiter Foundry.",
       "Einruecken": "unter das Untermenü darüber einrücken",
       "Ausruecken": "ausrücken",
       "Akte": "Akte der Kampagne",
@@ -153,7 +153,7 @@
       "TitelAusAktHinweis": "Der Name des laufenden Akts wird zum großen Titel. In Zeile über dem Titel und Untertitel stehen {nr} bzw. {roem} für die Nummer des Akts, z. B. „Zeit der Asche · Kapitel {nr}“.",
       "Vorlage": "Vorlage",
       "VorlageAnwenden": "Anwenden",
-      "VorlageHinweis": "Setzt Anordnung, Titel und Oberfläche wie besprochen (Leiste unten, Titel oben rechts, Foundry-Oberfläche sichtbar). „Zeit der Asche“ trägt zusätzlich die sechs Kapitel ein; vorhandene Aktbilder bleiben. Menüeinträge bleiben erhalten. Erst „Speichern“ übernimmt es.",
+      "VorlageHinweis": "Setzt Anordnung, Titel und Oberfläche wie besprochen (Leiste unten, Titel oben rechts, Tastatur bei Foundry). „Zeit der Asche“ trägt zusätzlich die sechs Kapitel ein; vorhandene Aktbilder bleiben. Menüeinträge bleiben erhalten. Erst „Speichern“ übernimmt es.",
       "VorlageAngewendet": "Vorlage eingetragen. Prüfen, dann speichern.",
       "GruppeTitel": "Gruppe",
       "GruppeHinweis": "Wer im Bereich „Gruppe“ und im Gruppenkasten erscheint. Spieler sehen die Bögen der anderen nur mit Leserecht; ohne sehen sie nur das Bild.",
@@ -193,8 +193,8 @@
       "rechts": "rechts"
     },
     "Oberflaeche": {
-      "verdecken": "verdecken (Vollbild)",
-      "sichtbar": "sichtbar lassen (Startseite in der Spielfläche)"
+      "verdecken": "im Menü (Pfeiltasten, Enter, Esc)",
+      "sichtbar": "bei Foundry"
     },
     "Hoehe": {
       "oben": "oben",

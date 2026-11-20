@@ -338,10 +338,10 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const page = await seite({ vorher: `window.__oberflaecheBauen(); await game.settings.set("fantasy-hauptmenue", "konfiguration", ${JSON.stringify(k)});` });
   const lage = await page.evaluate(() => {
     const w = document.getElementById("fantasy-hauptmenue");
-    return { davor: w.nextElementSibling?.id, z: w.style.zIndex, links: w.style.getPropertyValue("--fhm-rand-links"), rechts: w.style.getPropertyValue("--fhm-rand-rechts"), unten: w.style.getPropertyValue("--fhm-rand-unten"), rolle: w.getAttribute("role") };
+    return { dahinter: w.previousElementSibling?.id, z: w.style.zIndex, versteckt: ["#interface", "#ui-left", "#sidebar", "#hotbar"].every((s) => getComputedStyle(document.querySelector(s)).visibility === "hidden"), rolle: w.getAttribute("role") };
   });
-  pruefe(lage.davor === "interface" && lage.z === "30", "sichtbar: direkt vor #interface mit gleicher Stapelhöhe");
-  pruefe(lage.links === "100px" && lage.rechts === "300px" && lage.unten === "60px", "Ränder nach Werkzeugleiste, Seitenleiste und Hotbar");
+  pruefe(lage.dahinter === "interface" && lage.z === "30", "Foundry 13: direkt hinter #interface mit gleicher Stapelhöhe");
+  pruefe(lage.versteckt, "Werkzeuge, Seitenleiste und Hotbar auf der Startseite ausgeblendet");
   pruefe(lage.rolle === "region", "keine modale Rolle, wenn Foundry bedienbar bleibt");
   pruefe(await page.$eval(".fhm-hintergrund img", (i) => i.getAttribute("src")) === "welt/akt1.jpg" && (await page.$eval(".fhm-untertitel", (e) => e.textContent)) === "Akt I: Der Dschungel", "Hintergrund und Untertitel aus dem laufenden Akt");
   pruefe(await page.$eval("#fantasy-hauptmenue", (e) => e.style.getPropertyValue("--fhm-akzent")) === "#9fd36c", "Akzentfarbe des Akts");
@@ -392,28 +392,30 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 // --- Foundry 14: #interface ohne Stapelhöhe, #board und #pause dahinter im DOM
 {
   const oben = (sel) => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === t || e.contains(t); };
-  const k = { ...STANDARD, position: "leiste", oberflaeche: "sichtbar", effekt: "keine", eintraege: [{ art: "fortsetzen" }, { art: "charakter" }, { art: "einstellungen" }] };
-  const page = await seite({ vorher: `window.__oberflaecheBauen14(); await game.settings.set("fantasy-hauptmenue", "konfiguration", ${JSON.stringify(k)});` });
-  await page.waitForTimeout(2600);
-  const lage = await page.evaluate((o) => {
-    const oben = new Function(`return (${o})`)();
-    const w = document.getElementById("fantasy-hauptmenue");
-    return { davor: w.previousElementSibling?.id, z: w.style.zIndex, eintraege: [...w.querySelectorAll(".fhm-eintrag")].every((b, i) => oben(`.fhm-eintrag[data-index="${i}"]`)), ui: ["#ui-left", "#hotbar", "#sidebar"].every(oben), unten: w.style.getPropertyValue("--fhm-rand-unten") };
-  }, oben.toString());
-  pruefe(lage.davor === "board" && lage.z === "29", `Foundry 14 sichtbar: hinter #board, knapp unter der Oberfläche (z ${lage.z})`);
-  pruefe(lage.eintraege, "Foundry 14 sichtbar: Einträge liegen über Spielfläche und Pausenbild");
-  pruefe(lage.ui && lage.unten === "60px", "Foundry 14 sichtbar: Werkzeuge, Hotbar und Seitenleiste bleiben frei");
-  await page.click('.fhm-eintrag[data-art="charakter"]');
-  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen:ailinn"))), "Foundry 14 sichtbar: Klick auf einen Eintrag kommt an");
-  await page.evaluate(async () => {
-    const m = await import("/modules/fantasy-hauptmenue/module/menue.mjs");
-    await m.schliessen();
-    await m.oeffnen({ ...game.settings.get("fantasy-hauptmenue", "konfiguration"), oberflaeche: "verdecken" });
-  });
-  await page.waitForTimeout(300);
-  const voll = await page.evaluate((o) => { const oben = new Function(`return (${o})`)(); return { z: document.getElementById("fantasy-hauptmenue").style.zIndex, ui: ["#ui-left", "#hotbar", "#sidebar"].some(oben) }; }, oben.toString());
-  pruefe(voll.z === "31" && !voll.ui, `Foundry 14 Vollbild: über der Oberfläche, unter den Fenstern (z ${voll.z})`);
-  await page.close();
+  // Alle sichtbaren Bedienelemente außerhalb der Leiste (Foundrys wie die eigenen)
+  const fremdeKnoepfe = () => [...document.querySelectorAll("button, a, input, textarea, select, [role=button]")]
+    .filter((e) => !e.closest(".fhm-menue") && e.getBoundingClientRect().width > 1 && getComputedStyle(e).visibility !== "hidden")
+    .map((e) => e.id || e.className || e.tagName);
+  const k = { ...STANDARD, position: "leiste", oberflaeche: "sichtbar", effekt: "keine", gruppeZeigen: true, gruppe: ["Actor.ailinn"], musik: "musik.ogg", ankuendigung: "Freitag",
+    eintraege: [{ art: "fortsetzen" }, { art: "charakter" }, { art: "einstellungen" }] };
+  for (const modus of ["sichtbar", "verdecken"]) {
+    const page = await seite({ vorher: `window.__oberflaecheBauen14(); await game.settings.set("fantasy-hauptmenue", "konfiguration", ${JSON.stringify({ ...k, oberflaeche: modus })});` });
+    await page.waitForTimeout(2600);
+    const lage = await page.evaluate(([o, f]) => {
+      const oben = new Function(`return (${o})`)(), fremde = new Function(`return (${f})`)();
+      const w = document.getElementById("fantasy-hauptmenue");
+      return { dahinter: w.previousElementSibling?.id, z: w.style.zIndex, eintraege: [...w.querySelectorAll(".fhm-eintrag")].every((b, i) => oben(`.fhm-eintrag[data-index="${i}"]`)), fremde: fremde(), ankuendigung: !!w.querySelector(".fhm-ankuendigung") };
+    }, [oben.toString(), fremdeKnoepfe.toString()]);
+    pruefe(lage.dahinter === "board" && lage.z === "31", `Foundry 14 (${modus}): hinter #board, über der Oberfläche, unter den Fenstern (z ${lage.z})`);
+    pruefe(lage.eintraege, `Foundry 14 (${modus}): Einträge liegen über Spielfläche und Pausenbild`);
+    pruefe(!lage.fremde.length && lage.ankuendigung, `Foundry 14 (${modus}): außer der Leiste keine Knöpfe, auch nicht Foundrys eigene (${lage.fremde.join()})`);
+    await page.click('.fhm-eintrag[data-art="charakter"]');
+    pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen:ailinn"))), `Foundry 14 (${modus}): Klick auf einen Eintrag kommt an`);
+    await page.click('.fhm-eintrag[data-art="fortsetzen"]');
+    await page.waitForTimeout(100);
+    pruefe(await page.evaluate(() => ["#ui-left", "#hotbar", "#sidebar", "#spielerzeile"].every((s) => getComputedStyle(document.querySelector(s)).visibility === "visible")), `Foundry 14 (${modus}): nach „Fortsetzen“ ist Foundrys Oberfläche zurück`);
+    await page.close();
+  }
 }
 
 // --- Spielleitung: Anzeige-Regeln und Einstellungsfenster

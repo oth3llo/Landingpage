@@ -138,8 +138,8 @@
       "Obertitel": "Line above the title",
       "TitelStil": "Title style",
       "TitelAusrichtung": "Title",
-      "Oberflaeche": "Foundry interface",
-      "OberflaecheHinweis": "Visible: tools, sidebar and hotbar stay usable, windows open above the landing page, Esc stays with Foundry.",
+      "Oberflaeche": "Keyboard",
+      "OberflaecheHinweis": "Foundry's own controls (tools, sidebar, hotbar, chat) are always hidden on the landing page; sheets and journals open above it. With Foundry: the landing page takes no focus, Esc and keys stay with Foundry.",
       "Einruecken": "indent under the submenu above",
       "Ausruecken": "outdent",
       "Akte": "Campaign acts",
@@ -153,7 +153,7 @@
       "TitelAusAktHinweis": "The current act's name becomes the large title. In the line above and the subtitle, {nr} and {roem} stand for the act number, e.g. \"Age of Ashes · Chapter {nr}\".",
       "Vorlage": "Preset",
       "VorlageAnwenden": "Apply",
-      "VorlageHinweis": "Sets layout, title and interface (bar at the bottom, title top right, Foundry interface visible). “Age of Ashes” also fills in the six chapters; existing act images are kept. Menu entries are kept. Nothing changes until you save.",
+      "VorlageHinweis": "Sets layout, title and interface (bar at the bottom, title top right, keyboard with Foundry). “Age of Ashes” also fills in the six chapters; existing act images are kept. Menu entries are kept. Nothing changes until you save.",
       "VorlageAngewendet": "Preset filled in. Check, then save.",
       "GruppeTitel": "Party",
       "GruppeHinweis": "Who appears in the “Party” area and the party box. Players see other sheets only with permission; otherwise only the portrait.",
@@ -193,8 +193,8 @@
       "rechts": "right"
     },
     "Oberflaeche": {
-      "verdecken": "cover (full screen)",
-      "sichtbar": "keep visible (landing page in the play area)"
+      "verdecken": "in the menu (arrow keys, Enter, Esc)",
+      "sichtbar": "with Foundry"
     },
     "Hoehe": {
       "oben": "top",
