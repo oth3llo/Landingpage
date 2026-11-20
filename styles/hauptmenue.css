@@ -5,8 +5,7 @@
 @font-face { font-family: "Alegreya"; src: url("../schriften/Alegreya-700.woff2") format("woff2"); font-weight: 600 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Alegreya"; src: url("../schriften/Alegreya-400-kursiv.woff2") format("woff2"); font-weight: 400 800; font-style: italic; font-display: swap; }
 @font-face { font-family: "Alegreya SC"; src: url("../schriften/AlegreyaSC-700.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
-/* Pixelschriften für die Midgard-Karten (SIL Open Font License, schriften/OFL-*.txt) */
-@font-face { font-family: "Jacquarda Bastarda 9"; src: url("../schriften/JacquardaBastarda9-400.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+/* Pixelschrift Pixelify Sans: Midgard-Karten, wählbar für Titel und Menü (SIL Open Font License, schriften/OFL-PixelifySans.txt) */
 @font-face { font-family: "Pixelify Sans"; src: url("../schriften/PixelifySans-400.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Pixelify Sans"; src: url("../schriften/PixelifySans-700.woff2") format("woff2"); font-weight: 600 800; font-style: normal; font-display: swap; }
 
@@ -940,10 +939,16 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-stufe-titel b { display: none; }
 
 /* --- midgard */
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karten { container-type: size; perspective: 1400px; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karten {
+  container-type: size; perspective: 1400px; overflow-y: auto; overflow-x: hidden;
+  /* festes Raster: bis vier in einer Reihe, ab fünf zwei gleich lange Reihen (3 + 3 statt 4 + 2) */
+  display: grid; grid-template-columns: repeat(var(--fhm-reihe), max-content); justify-content: center; align-content: safe center; gap: 24px;
+  padding: 10px 0 14px; mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte {
   aspect-ratio: 2 / 3; height: auto; max-height: none; container-type: inline-size; flex: 0 0 auto;
-  width: min(calc((100cqw - (var(--fhm-anzahl) - 1) * 24px) / var(--fhm-anzahl)), calc(100cqh * 2 / 3), 360px);
+  /* Breite aus Reihenlänge und verfügbarer Höhe, nie unter 230 px (Lesbarkeit), nie über 400 px */
+  width: clamp(230px, min(calc((100cqw - (var(--fhm-reihe) - 1) * 24px) / var(--fhm-reihe)), calc((100cqh - (var(--fhm-zeilen) - 1) * 24px) / var(--fhm-zeilen) * 2 / 3)), 400px);
   filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.75));
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte:hover { filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(232, 196, 108, 0.3)); }
@@ -963,19 +968,19 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte:hover .fhm-karte-bild { transform: scale(1.04); }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf h3 {
   left: 7.23%; top: 6.51%; width: 85.55%; height: 5.86%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
-  font: 400 6.6cqw/1 var(--fhm-karte-name); color: #f3e1b0; letter-spacing: 0.02em; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 700 max(6.2cqw, 13px)/1 var(--fhm-karte-name); color: #f3e1b0; letter-spacing: 0.02em; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: none; border: 0; box-shadow: none; clip-path: none; text-shadow: 0 0.3cqw 0 #000, 0 0 2cqw rgba(0, 0, 0, 0.7);
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler {
   left: 21.29%; top: 14.39%; width: 57.42%; height: 2.41%; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; padding: 0;
-  font: 400 3.6cqw/1 var(--fhm-karte-text); font-style: normal; color: #e6d3a8; background: none; border: 0; opacity: 1; text-shadow: 0 0.2cqw 0 #000;
+  font: 400 max(3.6cqw, 10px)/1 var(--fhm-karte-text); font-style: normal; color: #e6d3a8; background: none; border: 0; opacity: 1; text-shadow: 0 0.2cqw 0 #000;
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler::after { content: none; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler .fhm-status { width: 1.6cqw; height: 1.6cqw; }
 /* Grad bzw. Stufe in der schmalen Platte unter dem Siegel, senkrecht mittig */
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel {
   left: 25.20%; top: 68.10%; width: 49.22%; height: 2.41%; display: flex; align-items: center; justify-content: center; gap: 0.5em; line-height: 1;
-  font: 400 2.8cqw/1 var(--fhm-karte-text); letter-spacing: 0.06em; color: #e6d3a8; text-shadow: 0 0.2cqw 0 #000; /* Platte ist nur ~3,6 cqw hoch */
+  font: 400 max(3cqw, 10px)/1 var(--fhm-karte-text); letter-spacing: 0.06em; color: #e6d3a8; text-shadow: 0 0.2cqw 0 #000; /* Platte ist nur ~3,6 cqw hoch */
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel::after { content: none; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel span, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel b { display: block; line-height: 1; }
@@ -983,7 +988,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 /* Abstammung bzw. Rasse und Klasse bzw. Typ */
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-herkunft {
   left: 10.16%; top: 72.46%; width: 79.69%; height: 4.56%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
-  font: 400 5cqw/1 var(--fhm-karte-text); letter-spacing: 0.02em; color: #f0dfb4; text-transform: none; text-shadow: 0 0.25cqw 0 #000; white-space: nowrap; overflow: hidden;
+  font: 400 max(5cqw, 12px)/1 var(--fhm-karte-text); letter-spacing: 0.02em; color: #f0dfb4; text-transform: none; text-shadow: 0 0.25cqw 0 #000; white-space: nowrap; overflow: hidden;
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-herkunft::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-herkunft::after { content: none; }
 /* Leisten in der roten Platte: LP oben, AP unten; Trefferpunkte (PF2e) mittig */
@@ -993,12 +998,12 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-balken-tp { left: 10.94%; top: 79.95%; width: 78.12%; height: 2.60%; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-tp i { background: linear-gradient(#c8392c, #8e2116); }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-balken-ap i { background: linear-gradient(#58a34a, #2e6b34); }
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-tp span { display: flex; align-items: center; justify-content: center; height: 100%; font: 700 3cqw/1 var(--fhm-karte-text); color: #fff; text-shadow: 0 0.2cqw 0 #000; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-tp span { display: flex; align-items: center; justify-content: center; height: 100%; font: 700 max(3cqw, 10px)/1 var(--fhm-karte-text); color: #fff; text-shadow: 0 0.2cqw 0 #000; }
 /* Knöpfe auf den blauen Platten */
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe { left: 8.89%; top: 85.74%; width: 82.13%; height: 5.14%; display: grid; grid-template-columns: 1fr 1fr; gap: 3.2%; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe button {
   height: 100%; padding: 0; gap: 0.5em; border: 0; border-radius: 0.6cqw; box-shadow: none; filter: none; clip-path: none;
-  background: none; font: 700 4cqw/1 var(--fhm-karte-text); letter-spacing: 0.03em; text-transform: none; color: #f3e1b0; text-shadow: 0 0.25cqw 0 #000;
+  background: none; font: 700 max(4cqw, 11px)/1 var(--fhm-karte-text); letter-spacing: 0.03em; text-transform: none; color: #f3e1b0; text-shadow: 0 0.25cqw 0 #000;
   transition: background 0.2s, box-shadow 0.2s, color 0.2s;
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe button i { color: #e8c46c; }
@@ -1008,10 +1013,16 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 @media (max-width: 900px) { #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte { width: min(260px, 80vw); } }
 
 /* --- pathfinder */
-#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karten { container-type: size; perspective: 1400px; }
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karten {
+  container-type: size; perspective: 1400px; overflow-y: auto; overflow-x: hidden;
+  /* festes Raster: bis vier in einer Reihe, ab fünf zwei gleich lange Reihen (3 + 3 statt 4 + 2) */
+  display: grid; grid-template-columns: repeat(var(--fhm-reihe), max-content); justify-content: center; align-content: safe center; gap: 24px;
+  padding: 10px 0 14px; mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte {
   aspect-ratio: 2 / 3; height: auto; max-height: none; container-type: inline-size; flex: 0 0 auto;
-  width: min(calc((100cqw - (var(--fhm-anzahl) - 1) * 24px) / var(--fhm-anzahl)), calc(100cqh * 2 / 3), 360px);
+  /* Breite aus Reihenlänge und verfügbarer Höhe, nie unter 230 px (Lesbarkeit), nie über 400 px */
+  width: clamp(230px, min(calc((100cqw - (var(--fhm-reihe) - 1) * 24px) / var(--fhm-reihe)), calc((100cqh - (var(--fhm-zeilen) - 1) * 24px) / var(--fhm-zeilen) * 2 / 3)), 400px);
   filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.75));
 }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte:hover { filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(232, 196, 108, 0.3)); }
@@ -1031,19 +1042,19 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte:hover .fhm-karte-bild { transform: scale(1.04); }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-kopf h3 {
   left: 8.98%; top: 6.25%; width: 82.23%; height: 5.86%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
-  font: 400 6.6cqw/1 var(--fhm-karte-name); color: #f3e1b0; letter-spacing: 0.02em; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 700 max(6.2cqw, 13px)/1 var(--fhm-karte-name); color: #f3e1b0; letter-spacing: 0.02em; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: none; border: 0; box-shadow: none; clip-path: none; text-shadow: 0 0.3cqw 0 #000, 0 0 2cqw rgba(0, 0, 0, 0.7);
 }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-spieler {
   left: 21.29%; top: 14.06%; width: 57.23%; height: 2.86%; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; padding: 0;
-  font: 400 3.6cqw/1 var(--fhm-karte-text); font-style: normal; color: #e6d3a8; background: none; border: 0; opacity: 1; text-shadow: 0 0.2cqw 0 #000;
+  font: 400 max(3.6cqw, 10px)/1 var(--fhm-karte-text); font-style: normal; color: #e6d3a8; background: none; border: 0; opacity: 1; text-shadow: 0 0.2cqw 0 #000;
 }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-spieler::before, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-spieler::after { content: none; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-spieler .fhm-status { width: 1.6cqw; height: 1.6cqw; }
 /* Grad bzw. Stufe in der schmalen Platte unter dem Siegel, senkrecht mittig */
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-stufe-titel {
   left: 24.61%; top: 67.84%; width: 50.39%; height: 2.60%; display: flex; align-items: center; justify-content: center; gap: 0.5em; line-height: 1;
-  font: 400 2.8cqw/1 var(--fhm-karte-text); letter-spacing: 0.06em; color: #e6d3a8; text-shadow: 0 0.2cqw 0 #000; /* Platte ist nur ~3,6 cqw hoch */
+  font: 400 max(3cqw, 10px)/1 var(--fhm-karte-text); letter-spacing: 0.06em; color: #e6d3a8; text-shadow: 0 0.2cqw 0 #000; /* Platte ist nur ~3,6 cqw hoch */
 }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-stufe-titel::before, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-stufe-titel::after { content: none; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-stufe-titel span, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-stufe-titel b { display: block; line-height: 1; }
@@ -1051,7 +1062,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 /* Abstammung bzw. Rasse und Klasse bzw. Typ */
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-herkunft {
   left: 9.67%; top: 72.40%; width: 80.47%; height: 4.56%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
-  font: 400 5cqw/1 var(--fhm-karte-text); letter-spacing: 0.02em; color: #f0dfb4; text-transform: none; text-shadow: 0 0.25cqw 0 #000; white-space: nowrap; overflow: hidden;
+  font: 400 max(5cqw, 12px)/1 var(--fhm-karte-text); letter-spacing: 0.02em; color: #f0dfb4; text-transform: none; text-shadow: 0 0.25cqw 0 #000; white-space: nowrap; overflow: hidden;
 }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-herkunft::before, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-herkunft::after { content: none; }
 /* Leisten in der roten Platte: LP oben, AP unten; Trefferpunkte (PF2e) mittig */
@@ -1061,12 +1072,12 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-balken-tp { left: 10.74%; top: 79.95%; width: 78.32%; height: 2.47%; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-tp i { background: linear-gradient(#c8392c, #8e2116); }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-balken-ap i { background: linear-gradient(#58a34a, #2e6b34); }
-#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-tp span { display: flex; align-items: center; justify-content: center; height: 100%; font: 700 3cqw/1 var(--fhm-karte-text); color: #fff; text-shadow: 0 0.2cqw 0 #000; }
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-tp span { display: flex; align-items: center; justify-content: center; height: 100%; font: 700 max(3cqw, 10px)/1 var(--fhm-karte-text); color: #fff; text-shadow: 0 0.2cqw 0 #000; }
 /* Knöpfe auf den blauen Platten */
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-knoepfe { left: 8.40%; top: 85.48%; width: 82.91%; height: 5.66%; display: grid; grid-template-columns: 1fr 1fr; gap: 2.7%; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-knoepfe button {
   height: 100%; padding: 0; gap: 0.5em; border: 0; border-radius: 0.6cqw; box-shadow: none; filter: none; clip-path: none;
-  background: none; font: 700 4cqw/1 var(--fhm-karte-text); letter-spacing: 0.03em; text-transform: none; color: #f3e1b0; text-shadow: 0 0.25cqw 0 #000;
+  background: none; font: 700 max(4cqw, 11px)/1 var(--fhm-karte-text); letter-spacing: 0.03em; text-transform: none; color: #f3e1b0; text-shadow: 0 0.25cqw 0 #000;
   transition: background 0.2s, box-shadow 0.2s, color 0.2s;
 }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-knoepfe button i { color: #e8c46c; }
@@ -1075,9 +1086,29 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 }
 @media (max-width: 900px) { #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte { width: min(260px, 80vw); } }
 
-/* Midgard: Pixelify Sans braucht 1,2 em Höhe, die Grad-Platte ist innen ~3,6 cqw hoch */
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel { font-size: 2.55cqw; }
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel b { font-size: 1.12em; }
+/* Grad/Stufe: Platte nur ~2,4 % der Kartenhöhe; Pixelify-Versalien (0,7 em) passen bei 10 px auch in kleine Karten.
+   Ober- und Unterlänge dürfen über die Platte ragen, die Zeile bleibt senkrecht mittig. */
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-stufe-titel { overflow: visible; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-stufe-titel b { font-size: 1.1em; }
+/* LP und AP: eine gemeinsame Zeile über beiden Leisten (einzeln wären sie nur ~6 px hoch) */
+#fantasy-hauptmenue .fhm-leisten-text { display: none; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-leisten-text {
+  display: flex; align-items: center; justify-content: center; z-index: 4; pointer-events: none;
+  font: 700 max(3.2cqw, 10px)/1 var(--fhm-karte-text); letter-spacing: 0.03em; color: #fff;
+  text-shadow: 0 0 0.6cqw #000, 0 0.25cqw 0 #000, 0 0 1.2cqw #000;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-leisten-text { left: 10.94%; top: 79.36%; width: 78.13%; height: 3.84%; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-leisten-text ~ .fhm-tp span { visibility: hidden; }
+/* über den Leisten (die allgemeine Regel für Kinder des Kartenfußes setzt sonst z-index 3) */
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-karte-fuss > .fhm-leisten-text { z-index: 4; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-leisten-text ~ .fhm-tp i { opacity: 0.78; }
+
+/* Pixelschrift für Titel und Menü: Versalien und weite Sperrung machen Pixelglyphen schwer lesbar (Z/2, C/O),
+   daher gemischte Schreibung, enge Sperrung, ganze Schriftstärken */
+#fantasy-hauptmenue.fhm-pixelschrift :is(.fhm-titel, .fhm-obertitel, .fhm-untertitel, .fhm-eintrag, .fhm-heim, .fhm-ebenentitel, .fhm-panelkopf h2) {
+  text-transform: none !important; letter-spacing: 0.02em !important; margin-right: 0 !important; font-synthesis: none;
+}
+#fantasy-hauptmenue.fhm-pixelschrift .fhm-titel { line-height: 1.05; }
 
 /* Schließen-X als Siegel */
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-zu { border-radius: 50%; transform: none; color: #e9c877; background: var(--fhm-nacht); border: 1px solid var(--fhm-blattgold); }

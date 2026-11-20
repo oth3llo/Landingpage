@@ -17,8 +17,8 @@ export const PROFILE = {
     lese: '"Alegreya", "Palatino Linotype", Georgia, serif',
     marke: '"Alegreya SC", "Alegreya", Georgia, serif',
     kartengrafik: true, // grafiken/midgard/karte.webp: gemalter Kartenrahmen statt CSS-Rahmen
-    // Pixelschriften passend zum Pixel-Rahmen (beide SIL OFL, liegen bei)
-    karteName: '"Jacquarda Bastarda 9", "Pixelify Sans", "Alegreya SC", serif',
+    // Pixelschrift passend zum Pixel-Rahmen; bewusst eine gut lesbare (Pixelify Sans, SIL OFL, liegt bei)
+    karteName: '"Pixelify Sans", "Alegreya SC", sans-serif',
     karteText: '"Pixelify Sans", "Alegreya SC", sans-serif',
   },
 };

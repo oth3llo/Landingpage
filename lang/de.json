@@ -185,7 +185,9 @@
       "PauseSchliessen": "Nach der Pause wieder schließen",
       "Stil": "Stil",
       "StilHinweis": "Bestimmt Schriften, Rahmen, Knöpfe und Begriffe. „Automatisch“ erkennt Midgard am Spielsystem; sonst gilt der Pathfinder-Stil. Farben kommen weiter aus dem Farbthema.",
-      "SchriftAuto": "passend zum Stil"
+      "SchriftAuto": "passend zum Stil",
+      "SchriftPixel": "Pixelify Sans (Pixelschrift, mitgeliefert)",
+      "SchriftMitgeliefert": "mitgeliefert"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {

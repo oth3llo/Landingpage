@@ -39,7 +39,8 @@ function gruppeBereich({ k }) {
   const kulisse = wirksam(k).hintergrund || game.world?.background || "";
   const fensterStil = kulisse ? { "--fhm-fenster-bild": `url("${kulisse.replace(/"/g, "%22")}")` } : null;
   if (!akteure.length) return leer(t("Bereich.GruppeLeer"));
-  return el("div", { class: "fhm-karten", style: { "--fhm-anzahl": String(akteure.length) } }, akteure.map((a, i) => {
+  const n = akteure.length, reihe = n > 4 ? Math.ceil(n / 2) : n;
+  return el("div", { class: "fhm-karten", style: { "--fhm-anzahl": String(n), "--fhm-reihe": String(reihe), "--fhm-zeilen": String(Math.ceil(n / reihe)) } }, akteure.map((a, i) => {
     const s = steckbrief(a);
     const spieler = besitzer(a);
     const da = spieler.some((u) => u.active);
@@ -54,6 +55,7 @@ function gruppeBereich({ k }) {
           s.stufe !== null ? el("div", { class: "fhm-siegelzeile" }, el("div", { class: "fhm-stufe", title: begriff(k, "Bereich.Stufe"), "data-titel": begriff(k, "Bereich.Stufe") }, el("span", { text: String(s.stufe) }))) : null,
           s.stufe !== null ? el("p", { class: "fhm-stufe-titel" }, el("span", { text: begriff(k, "Bereich.Stufe") }), el("b", { text: ` ${s.stufe}` })) : null,
           el("p", { class: "fhm-herkunft", text: [s.abstammung, s.klasse].filter(Boolean).join(" · ") }),
+          s.balken.length > 1 ? el("p", { class: "fhm-leisten-text", "aria-hidden": "true", text: s.balken.map((v) => `${begriff(k, `Bereich.${v.art.toUpperCase()}`)} ${v.wert}/${v.max}`).join(" · ") }) : null,
           s.balken.map((v) => {
             const name = begriff(k, `Bereich.${v.art.toUpperCase()}`);
             return el("div", { class: `fhm-tp fhm-balken-${v.art}`, title: `${name} ${v.wert}/${v.max}` },

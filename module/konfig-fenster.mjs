@@ -34,7 +34,10 @@ export class KonfigFenster extends ApplicationV2 {
     // Foundrys Schriften und die in Einstellungen › Schriften selbst hinzugefügten
     let eigene = {};
     try { eigene = game.settings.get("core", "fonts") ?? {}; } catch { /* ältere Fassungen */ }
-    const schriften = [...new Set([STANDARD.schrift, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), ...Object.keys(eigene && typeof eigene === "object" ? eigene : {}), k.schrift])];
+    // Mitgelieferte Schriften zuerst (Pixelify Sans: gut lesbare Pixelschrift), dann Foundrys und eigene
+    const MITGELIEFERT = ["Pixelify Sans", "Alegreya SC", "Alegreya"];
+    const schriften = [...new Set([STANDARD.schrift, ...MITGELIEFERT, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), ...Object.keys(eigene && typeof eigene === "object" ? eigene : {}), k.schrift])];
+    const schriftName = (w) => (!w ? t("Konfig.SchriftAuto") : w === "Pixelify Sans" ? t("Konfig.SchriftPixel") : MITGELIEFERT.includes(w) ? `${w} (${t("Konfig.SchriftMitgeliefert")})` : w);
     const pfad = (name, typ) => el("span", { class: "fhm-pfad" },
       el("input", { type: "text", name, value: k[name], placeholder: t(`Konfig.Platzhalter.${name}`) }),
       el("button", { type: "button", "data-datei": name, "data-typ": typ, title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import")));
@@ -53,7 +56,7 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.Akzent"), el("span", { class: "fhm-farbe" },
           el("input", { type: "text", name: "akzent", value: k.akzent, placeholder: THEMEN[k.thema].akzent, pattern: "#[0-9a-fA-F]{6}" }),
           el("input", { type: "color", "data-farbe": "akzent", value: k.akzent || THEMEN[k.thema].akzent })), t("Konfig.AkzentHinweis")),
-        zeile(t("Konfig.Schrift"), auswahl("schrift", schriften, k.schrift, (w) => w || t("Konfig.SchriftAuto")), t("Konfig.SchriftHinweis")),
+        zeile(t("Konfig.Schrift"), auswahl("schrift", schriften, k.schrift, schriftName), t("Konfig.SchriftHinweis")),
         zeile(t("Konfig.Gewicht"), auswahl("gewicht", GEWICHTE, k.gewicht, (w) => t(`Gewicht.${w}`))),
         zeile(t("Konfig.Hintergrund"), pfad("hintergrund", "imagevideo"), t("Konfig.HintergrundHinweis")),
         zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),

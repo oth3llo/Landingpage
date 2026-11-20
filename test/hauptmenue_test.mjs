@@ -56,7 +56,8 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
 const kartenLage = (page, sel) => page.$eval(".fhm-karte", (karte, sel) => {
   const k = karte.getBoundingClientRect(), e = karte.querySelector(sel), r = e.getBoundingClientRect();
   const bereich = document.createRange(); bereich.selectNodeContents(e); const t = bereich.getBoundingClientRect();
-  return { oben: (r.top - k.top) / k.height * 100, unten: (r.bottom - k.top) / k.height * 100, text: e.textContent, drin: t.top >= r.top - 1 && t.bottom <= r.bottom + 1 && t.left >= r.left - 1 && t.right <= r.right + 1 };
+  return { oben: (r.top - k.top) / k.height * 100, unten: (r.bottom - k.top) / k.height * 100, mitte: ((t.top + t.bottom) / 2 - k.top) / k.height * 100,
+    groesse: parseFloat(getComputedStyle(e).fontSize), text: e.textContent, drin: t.top >= r.top - 1 && t.bottom <= r.bottom + 1 && t.left >= r.left - 1 && t.right <= r.right + 1 };
 }, sel);
 
 const browser = await chromium.launch();
@@ -422,9 +423,13 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(rahmen.grafik && rahmen.url?.endsWith("grafiken/midgard/karte.webp") && rahmen.ok, "Midgard: gemalter Kartenrahmen wird geladen");
   pruefe(Math.abs(rahmen.verhaeltnis - 2 / 3) < 0.01, `Karte im Seitenverhältnis 2:3 (${rahmen.verhaeltnis.toFixed(3)})`);
   const grad = await kartenLage(page, ".fhm-stufe-titel"), herkunftM = await kartenLage(page, ".fhm-herkunft");
-  pruefe(grad.text === "Grad 4" && Math.abs(grad.oben - 1046 / 15.36) < 0.5 && Math.abs(grad.unten - 1083 / 15.36) < 0.5 && grad.drin, `Midgard: „Grad 4“ in der Platte unter dem Siegel (${grad.oben.toFixed(1)}–${grad.unten.toFixed(1)} %)`);
+  pruefe(grad.text === "Grad 4" && Math.abs(grad.mitte - (1046 + 1083) / 2 / 15.36) < 0.6 && grad.groesse >= 10, `Midgard: „Grad 4“ mittig in der Platte unter dem Siegel, mindestens 10 px (Mitte ${grad.mitte.toFixed(1)} %, ${grad.groesse.toFixed(1)} px)`);
   pruefe(herkunftM.text === "Mensch · Barde" && Math.abs(herkunftM.oben - 1113 / 15.36) < 0.5 && herkunftM.drin, "Midgard: Rasse und Typ in der breiten Platte darunter");
-  pruefe(await page.$eval(".fhm-karte-kopf h3", (h) => getComputedStyle(h).fontFamily.startsWith('"Jacquarda Bastarda 9"')) && (await page.evaluate(async () => { await document.fonts.load('20px "Jacquarda Bastarda 9"'); await document.fonts.load('20px "Pixelify Sans"'); return document.fonts.check('20px "Jacquarda Bastarda 9"') && document.fonts.check('20px "Pixelify Sans"'); })), "Midgard-Karten: Pixelschriften geladen");
+  pruefe(await page.$eval(".fhm-karte-kopf h3", (h) => getComputedStyle(h).fontFamily.startsWith('"Pixelify Sans"')) && (await page.evaluate(async () => { await document.fonts.load('700 20px "Pixelify Sans"'); return document.fonts.check('700 20px "Pixelify Sans"'); })), "Midgard-Karten: gut lesbare Pixelschrift (Pixelify Sans) geladen");
+  const leisten = await kartenLage(page, ".fhm-leisten-text");
+  const oben = await page.$eval(".fhm-leisten-text", (e) => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === e || e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }).catch(() => false);
+  pruefe(Number(await page.$eval(".fhm-leisten-text", (e) => getComputedStyle(e).zIndex)) > Number(await page.$eval(".fhm-tp", (e) => getComputedStyle(e).zIndex)), "LP/AP-Zeile liegt über den Leisten");
+  pruefe(leisten.text === "LP 11/14 · AP 20/31" && leisten.groesse >= 10 && leisten.drin, `LP und AP als eine lesbare Zeile über beiden Leisten (${leisten.groesse.toFixed(1)} px)`);
   await page.waitForTimeout(1200);
   if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-midgard-gruppe.png") });
   await page.close();
@@ -435,6 +440,31 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const fest = await seite({ vorher: `game.system = { id: "pf2e" }; await game.settings.set("fantasy-hauptmenue", "konfiguration", { stil: "midgard", schrift: "Signika" });` });
   pruefe(await fest.$eval("#fantasy-hauptmenue", (w) => w.classList.contains("fhm-stil-midgard") && w.style.getPropertyValue("--fhm-schrift").startsWith('"Signika"')), "Stil fest einstellbar, eigene Schrift geht vor");
   await fest.close();
+  const pixel = await seite({ vorher: `game.system = { id: "pf2e" }; await game.settings.set("fantasy-hauptmenue", "konfiguration", { schrift: "Pixelify Sans", position: "leiste", titelStil: "leuchten", titel: "Kult der Asche" });` });
+  const px = await pixel.$eval("#fantasy-hauptmenue", (w) => { const t = w.querySelector(".fhm-titel"), e = w.querySelector(".fhm-eintrag"); return { klasse: w.classList.contains("fhm-pixelschrift"), schrift: getComputedStyle(t).fontFamily, gross: [getComputedStyle(t).textTransform, getComputedStyle(e).textTransform], sperr: parseFloat(getComputedStyle(t).letterSpacing) / parseFloat(getComputedStyle(t).fontSize) }; });
+  pruefe(px.klasse && px.schrift.startsWith('"Pixelify Sans"') && px.gross.join() === "none,none" && px.sperr <= 0.03, "Pixelschrift für Titel und Menü: ohne Versalien, enge Sperrung");
+  await pixel.close();
+}
+
+// --- Lesbarkeit bei vielen Charakteren auf kleinem Bildschirm
+{
+  const vorher = `
+    game.system = { id: "midgard5-cmt", title: "Midgard 5" };
+    const m = (i) => ({ id: "h" + i, uuid: "Actor.h" + i, documentName: "Actor", name: "Held Nummer " + i, img: "icons/svg/mystery-man.svg", ownership: { a: 3 },
+      testUserPermission: () => true, sheet: { render() {} }, items: { find: () => null }, system: { grad: i, rasse: "Mensch", typName: "Krieger", lp: { wert: 10, max: 15 }, ap: { wert: 5, max: 20 } } });
+    const liste = Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => ["Actor.h" + i, m(i)]));
+    const altS = window.fromUuidSync; window.fromUuidSync = (u) => liste[u] ?? altS(u);
+    await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", gruppe: Object.keys(liste), eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }] });`;
+  const page = await seite({ vorher, breite: 1366, hoehe: 768 });
+  await page.click('.fhm-eintrag[data-art="gruppe"]');
+  await page.waitForSelector(".fhm-karte");
+  await page.waitForTimeout(1200);
+  const lage = await page.$$eval(".fhm-karte", (l) => ({ breite: Math.min(...l.map((k) => k.getBoundingClientRect().width)), reihen: new Set(l.map((k) => k.offsetTop)).size, proReihe: l.filter((k) => k.offsetTop === l[0].offsetTop).length }));
+  const kleinste = await page.$eval(".fhm-karten", (c) => Math.min(...[...c.querySelectorAll(".fhm-karte-kopf h3, .fhm-spieler, .fhm-stufe-titel, .fhm-herkunft, .fhm-leisten-text, .fhm-karte-knoepfe button")].map((e) => parseFloat(getComputedStyle(e).fontSize))));
+  pruefe(lage.reihen === 2 && lage.proReihe === 3 && lage.breite >= 229, `sechs Charaktere auf 1366 × 768: zwei Reihen zu je drei, Karten mindestens 230 px (${lage.breite.toFixed(0)} px)`);
+  pruefe(kleinste >= 10, `kein Kartentext unter 10 px (${kleinste.toFixed(1)} px)`);
+  if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-sechs-karten.png") });
+  await page.close();
 }
 
 // --- Leiste unten, Foundry-Oberfläche sichtbar, Untermenü

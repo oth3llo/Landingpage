@@ -185,7 +185,9 @@
       "PauseSchliessen": "Close again after the pause",
       "Stil": "Style",
       "StilHinweis": "Sets fonts, frames, buttons and terms. “Automatic” detects Midgard from the game system; otherwise the Pathfinder style applies. Colours still come from the colour theme.",
-      "SchriftAuto": "matching the style"
+      "SchriftAuto": "matching the style",
+      "SchriftPixel": "Pixelify Sans (pixel font, bundled)",
+      "SchriftMitgeliefert": "bundled"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
