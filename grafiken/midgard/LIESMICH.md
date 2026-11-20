@@ -8,3 +8,5 @@ Die Flächen für Name, Spieler, Grad, Rasse/Typ, LP/AP und Knöpfe sind in `sty
 mit anderem Aufbau müssen diese Werte angepasst werden.
 
 Schablonen für überarbeitete Rahmen: `midgard/schablone.png` und `pathfinder/schablone.png` (glattes Siegel für die Zahl, keine Grad-Platte, LP/AP-Felder bzw. ein TP-Feld). Nach dem Einbau einer neuen Grafik die Flächen in `styles/hauptmenue.css` neu ausmessen und `siegelAbdecken` im Profil (`module/stile.mjs`) abschalten.
+
+Stand 1.11.0: beide Rahmen nach den Schablonen überarbeitet (glattes Siegel, LP/AP- bzw. TP-Feld, keine Grad-Platte), neu ausgemessen; `siegelAbdecken` ist aus.

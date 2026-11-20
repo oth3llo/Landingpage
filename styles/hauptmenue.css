@@ -961,18 +961,18 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fuss { display: contents; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-siegelzeile, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe { display: none; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen > *, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf > *, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fuss > * { position: absolute; z-index: 3; margin: 0; }
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster { left: 11.52%; top: 18.88%; width: 76.95%; height: 43.49%; z-index: 1; flex: none; border: 0; border-radius: 3%; box-shadow: none; background: var(--fhm-fenster-bild, linear-gradient(#5b6f94, #c9b98f)) center / cover; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster { left: 14.06%; top: 20.44%; width: 71.97%; height: 39.45%; z-index: 1; flex: none; border: 0; border-radius: 3%; box-shadow: none; background: var(--fhm-fenster-bild, linear-gradient(#5b6f94, #c9b98f)) center / cover; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster::before { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(2px) brightness(0.8); transform: scale(1.06); }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 6cqw rgba(0, 0, 0, 0.55); }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-bild { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte:hover .fhm-karte-bild { transform: scale(1.04); }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf h3 {
-  left: 7.23%; top: 6.51%; width: 85.55%; height: 5.86%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
+  left: 10.35%; top: 6.97%; width: 78.91%; height: 5.86%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
   font: 700 max(6.2cqw, 13px)/1 var(--fhm-karte-name); color: #f3e1b0; letter-spacing: 0.02em; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: none; border: 0; box-shadow: none; clip-path: none; text-shadow: 0 0.3cqw 0 #000, 0 0 2cqw rgba(0, 0, 0, 0.7);
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler {
-  left: 21.29%; top: 14.39%; width: 57.42%; height: 2.41%; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; padding: 0;
+  left: 22.66%; top: 15.23%; width: 55.08%; height: 2.73%; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; padding: 0;
   font: 400 max(3.6cqw, 10px)/1 var(--fhm-karte-text); font-style: normal; color: #e6d3a8; background: none; border: 0; opacity: 1; text-shadow: 0 0.2cqw 0 #000;
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-spieler::after { content: none; }
@@ -987,7 +987,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe-titel b { font: 700 1.15em/1 var(--fhm-karte-text); color: #f3c46a; }
 /* Abstammung bzw. Rasse und Klasse bzw. Typ */
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-herkunft {
-  left: 10.16%; top: 72.46%; width: 79.69%; height: 4.56%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
+  left: 8.79%; top: 68.82%; width: 83.30%; height: 5.14%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
   font: 400 max(5cqw, 12px)/1 var(--fhm-karte-text); letter-spacing: 0.02em; color: #f0dfb4; text-transform: none; text-shadow: 0 0.25cqw 0 #000; white-space: nowrap; overflow: hidden;
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-herkunft::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-herkunft::after { content: none; }
@@ -1000,7 +1000,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-balken-ap i { background: linear-gradient(#58a34a, #2e6b34); }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-tp span { display: flex; align-items: center; justify-content: center; height: 100%; font: 700 max(3cqw, 10px)/1 var(--fhm-karte-text); color: #fff; text-shadow: 0 0.2cqw 0 #000; }
 /* Knöpfe auf den blauen Platten */
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe { left: 8.89%; top: 85.74%; width: 82.13%; height: 5.14%; display: grid; grid-template-columns: 1fr 1fr; gap: 3.2%; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe { left: 9.28%; top: 84.96%; width: 82.23%; height: 5.27%; display: grid; grid-template-columns: 1fr 1fr; gap: 5.3%; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-knoepfe button {
   height: 100%; padding: 0; gap: 0.5em; border: 0; border-radius: 0.6cqw; box-shadow: none; filter: none; clip-path: none;
   background: none; font: 700 max(4cqw, 11px)/1 var(--fhm-karte-text); letter-spacing: 0.03em; text-transform: none; color: #f3e1b0; text-shadow: 0 0.25cqw 0 #000;
@@ -1035,18 +1035,18 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-kopf, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fuss { display: contents; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-kopf::before, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-siegelzeile, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-stufe { display: none; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-innen > *, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-kopf > *, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fuss > * { position: absolute; z-index: 3; margin: 0; }
-#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fenster { left: 11.62%; top: 18.82%; width: 76.66%; height: 43.49%; z-index: 1; flex: none; border: 0; border-radius: 3%; box-shadow: none; background: var(--fhm-fenster-bild, linear-gradient(#5b6f94, #c9b98f)) center / cover; }
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fenster { left: 12.70%; top: 19.40%; width: 74.61%; height: 40.36%; z-index: 1; flex: none; border: 0; border-radius: 3%; box-shadow: none; background: var(--fhm-fenster-bild, linear-gradient(#5b6f94, #c9b98f)) center / cover; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fenster::before { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(2px) brightness(0.8); transform: scale(1.06); }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fenster::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 6cqw rgba(0, 0, 0, 0.55); }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-bild { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte:hover .fhm-karte-bild { transform: scale(1.04); }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-kopf h3 {
-  left: 8.98%; top: 6.25%; width: 82.23%; height: 5.86%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
+  left: 12.21%; top: 6.18%; width: 75.20%; height: 5.79%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
   font: 700 max(6.2cqw, 13px)/1 var(--fhm-karte-name); color: #f3e1b0; letter-spacing: 0.02em; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: none; border: 0; box-shadow: none; clip-path: none; text-shadow: 0 0.3cqw 0 #000, 0 0 2cqw rgba(0, 0, 0, 0.7);
 }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-spieler {
-  left: 21.29%; top: 14.06%; width: 57.23%; height: 2.86%; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; padding: 0;
+  left: 21.97%; top: 14.26%; width: 55.96%; height: 3.06%; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; padding: 0;
   font: 400 max(3.6cqw, 10px)/1 var(--fhm-karte-text); font-style: normal; color: #e6d3a8; background: none; border: 0; opacity: 1; text-shadow: 0 0.2cqw 0 #000;
 }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-spieler::before, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-spieler::after { content: none; }
@@ -1061,7 +1061,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-stufe-titel b { font: 700 1.15em/1 var(--fhm-karte-text); color: #f3c46a; }
 /* Abstammung bzw. Rasse und Klasse bzw. Typ */
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-herkunft {
-  left: 9.67%; top: 72.40%; width: 80.47%; height: 4.56%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
+  left: 7.62%; top: 68.29%; width: 84.77%; height: 4.88%; display: flex; align-items: center; justify-content: center; padding: 0 3%;
   font: 400 max(5cqw, 12px)/1 var(--fhm-karte-text); letter-spacing: 0.02em; color: #f0dfb4; text-transform: none; text-shadow: 0 0.25cqw 0 #000; white-space: nowrap; overflow: hidden;
 }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-herkunft::before, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-herkunft::after { content: none; }
@@ -1074,7 +1074,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-balken-ap i { background: linear-gradient(#58a34a, #2e6b34); }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-tp span { display: flex; align-items: center; justify-content: center; height: 100%; font: 700 max(3cqw, 10px)/1 var(--fhm-karte-text); color: #fff; text-shadow: 0 0.2cqw 0 #000; }
 /* Knöpfe auf den blauen Platten */
-#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-knoepfe { left: 8.40%; top: 85.48%; width: 82.91%; height: 5.66%; display: grid; grid-template-columns: 1fr 1fr; gap: 2.7%; }
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-knoepfe { left: 7.91%; top: 84.11%; width: 83.98%; height: 5.47%; display: grid; grid-template-columns: 1fr 1fr; gap: 4.5%; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-knoepfe button {
   height: 100%; padding: 0; gap: 0.5em; border: 0; border-radius: 0.6cqw; box-shadow: none; filter: none; clip-path: none;
   background: none; font: 700 max(4cqw, 11px)/1 var(--fhm-karte-text); letter-spacing: 0.03em; text-transform: none; color: #f3e1b0; text-shadow: 0 0.25cqw 0 #000;
@@ -1097,8 +1097,8 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; z-index: 4;
   font-family: var(--fhm-karte-text); color: #fff; text-shadow: 0 0.25cqw 0 #000, 0 0 1cqw rgba(0, 0, 0, 0.8);
 }
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-werte { left: 10.16%; top: 78.97%; width: 79.69%; height: 4.62%; }
-#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-werte { left: 9.77%; top: 78.91%; width: 80.47%; height: 4.56%; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-werte { left: 9.28%; top: 76.76%; width: 82.23%; height: 5.27%; }
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-werte { left: 7.71%; top: 75.52%; width: 84.38%; height: 5.86%; }
 #fantasy-hauptmenue.fhm-kartengrafik .fhm-wert { display: flex; align-items: center; justify-content: center; gap: 0.5em; min-width: 0; }
 /* Trenner zwischen den Feldern: Goldlinie, oben und unten ausgeblendet */
 #fantasy-hauptmenue.fhm-kartengrafik .fhm-wert + .fhm-wert { box-shadow: -1px 0 0 rgba(232, 196, 108, 0.55); }
@@ -1125,8 +1125,8 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
   display: grid; place-items: center; position: absolute; z-index: 4; margin: 0; padding: 0; transform: none; outline: 0; border: 0;
   border-radius: 50%; background: none; box-shadow: none;
 }
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-stufe { left: 44.14%; top: 58.79%; width: 11.72%; height: 7.81%; }
-#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-innen .fhm-stufe { left: 44.43%; top: 59.24%; width: 11.13%; height: 7.42%; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-stufe { left: 44.24%; top: 57.10%; width: 11.52%; height: 7.68%; }
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-innen .fhm-stufe { left: 43.95%; top: 56.71%; width: 12.11%; height: 8.07%; }
 #fantasy-hauptmenue.fhm-siegel-abdecken.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-stufe {
   background: radial-gradient(circle at 40% 35%, #b5463a 0%, #8f2a20 45%, #6e1a13 80%, #5a130d 100%);
   box-shadow: inset 0 0 0 0.5cqw rgba(0, 0, 0, 0.25), inset 0 -1cqw 1.6cqw rgba(0, 0, 0, 0.35), inset 0 0.8cqw 1.2cqw rgba(255, 190, 170, 0.18);
@@ -1149,6 +1149,10 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
   font-family: "Alegreya SC", "Alegreya", Georgia, serif; font-variant-numeric: lining-nums tabular-nums;
 }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-stufe span { font-size: max(8.5cqw, 18px); }
+
+/* Midgard: LP und AP sind in der Grafik zwei getrennte Felder (Lücke 45 px), daher Spaltenabstand statt Trennlinie */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-karte-fuss > .fhm-werte { column-gap: 5.3%; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-wert + .fhm-wert { box-shadow: none; }
 
 /* Schließen-X als Siegel */
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-zu { border-radius: 50%; transform: none; color: #e9c877; background: var(--fhm-nacht); border: 1px solid var(--fhm-blattgold); }

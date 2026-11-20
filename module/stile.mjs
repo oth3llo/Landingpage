@@ -8,7 +8,7 @@ export const PROFILE = {
     lese: '"Amiri", "Signika", Georgia, serif',
     marke: '"Signika", "Roboto", sans-serif',
     kartengrafik: true, // grafiken/pathfinder/karte.webp
-    siegelAbdecken: true, // Siegel der Grafik ist geprägt: glatte Wachsfläche darüberlegen, sonst nur die Zahl
+    siegelAbdecken: false, // Siegel der Grafik ist geprägt: glatte Wachsfläche darüberlegen, sonst nur die Zahl
     karteName: '"Modesto Condensed", "Amiri", serif',
     karteText: '"Signika", "Roboto", sans-serif',
   },
@@ -18,7 +18,7 @@ export const PROFILE = {
     lese: '"Alegreya", "Palatino Linotype", Georgia, serif',
     marke: '"Alegreya SC", "Alegreya", Georgia, serif',
     kartengrafik: true, // grafiken/midgard/karte.webp: gemalter Kartenrahmen statt CSS-Rahmen
-    siegelAbdecken: true,
+    siegelAbdecken: false,
     // Pixelschrift passend zum Pixel-Rahmen; bewusst eine gut lesbare (Pixelify Sans, SIL OFL, liegt bei)
     karteName: '"Pixelify Sans", "Alegreya SC", sans-serif',
     karteText: '"Pixelify Sans", "Alegreya SC", sans-serif',
