@@ -1115,6 +1115,41 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 }
 #fantasy-hauptmenue.fhm-pixelschrift .fhm-titel { line-height: 1.05; }
 
+/* Grad bzw. Stufe als Zahl im Siegel (keine eigene Zeile). Ist das Siegel der Grafik geprägt, deckt eine glatte
+   Wachsfläche die Innenfläche ab; Rand bzw. Goldring der Grafik bleiben sichtbar. */
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-stufe-titel { display: none; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-siegelzeile { display: contents; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-siegelzeile::before,
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-siegelzeile::after { content: none; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-stufe {
+  display: grid; place-items: center; position: absolute; z-index: 4; margin: 0; padding: 0; transform: none; outline: 0; border: 0;
+  border-radius: 50%; background: none; box-shadow: none;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-stufe { left: 44.14%; top: 58.79%; width: 11.72%; height: 7.81%; }
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-innen .fhm-stufe { left: 44.43%; top: 59.24%; width: 11.13%; height: 7.42%; }
+#fantasy-hauptmenue.fhm-siegel-abdecken.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-stufe {
+  background: radial-gradient(circle at 40% 35%, #b5463a 0%, #8f2a20 45%, #6e1a13 80%, #5a130d 100%);
+  box-shadow: inset 0 0 0 0.5cqw rgba(0, 0, 0, 0.25), inset 0 -1cqw 1.6cqw rgba(0, 0, 0, 0.35), inset 0 0.8cqw 1.2cqw rgba(255, 190, 170, 0.18);
+}
+#fantasy-hauptmenue.fhm-siegel-abdecken.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-innen .fhm-stufe {
+  background: radial-gradient(circle at 40% 35%, #9e3a33 0%, #7c2621 50%, #5c1915 100%);
+  box-shadow: inset 0 0 0 0.4cqw rgba(0, 0, 0, 0.3), inset 0 -1cqw 1.6cqw rgba(0, 0, 0, 0.35);
+}
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-stufe span {
+  display: block; height: auto; transform: none; text-align: center;
+  font: 700 max(7.5cqw, 16px)/1 var(--fhm-karte-text); color: #f8e4bf;
+  text-shadow: 0 0.35cqw 0 rgba(0, 0, 0, 0.6), 0 -0.15cqw 0 rgba(255, 200, 170, 0.25);
+}
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-innen .fhm-stufe span { color: #f3cf7a; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-stufe::after { content: none; }
+
+/* Zahlen auf den Midgard-Karten: Pixelify Sans verwechselt 5/S/8 und 2/Z, daher Alegreya SC mit Versalziffern */
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-stufe span,
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-wert b {
+  font-family: "Alegreya SC", "Alegreya", Georgia, serif; font-variant-numeric: lining-nums tabular-nums;
+}
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen .fhm-stufe span { font-size: max(8.5cqw, 18px); }
+
 /* Schließen-X als Siegel */
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-zu { border-radius: 50%; transform: none; color: #e9c877; background: var(--fhm-nacht); border: 1px solid var(--fhm-blattgold); }
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-zu i { transform: none; }

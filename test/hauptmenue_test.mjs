@@ -238,8 +238,9 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(karten.join(" / ") === "Ailinn Sturmfeder|6|Elfe · Klerikerin|54 / 78|true / Borin Eisenfaust|6|Zwerg · Kämpfer|90 / 90|false", "Gruppe: Karten mit Stufe, Abstammung, Klasse, Trefferpunkten; eigener Charakter erkannt");
   pruefe(new Set(await page.$$eval(".fhm-menue li", (l) => l.map((li) => li.offsetTop))).size === 1, "Leiste bleibt bei sechs Einträgen einzeilig");
   await page.waitForTimeout(900);
-  const stufe = await kartenLage(page, ".fhm-stufe-titel"), herkunftP = await kartenLage(page, ".fhm-herkunft");
-  pruefe(stufe.text === "Stufe 6" && Math.abs(stufe.oben - 1042 / 15.36) < 0.5 && Math.abs(stufe.unten - 1082 / 15.36) < 0.5 && stufe.drin, `Pathfinder: „Stufe 6“ in der Platte unter dem Siegel (${stufe.oben.toFixed(1)}–${stufe.unten.toFixed(1)} %)`);
+  const herkunftP = await kartenLage(page, ".fhm-herkunft");
+  const siegelP = await kartenLage(page, ".fhm-stufe span");
+  pruefe(siegelP.text === "6" && Math.abs(siegelP.mitte - 967 / 15.36) < 0.8 && siegelP.groesse >= 16, `Pathfinder: Stufe als Zahl im Siegel (Mitte ${siegelP.mitte.toFixed(1)} %)`);
   const fensterP = await kartenLage(page, ".fhm-karte-fenster");
   pruefe(Math.abs(fensterP.oben - 289 / 15.36) < 0.5 && Math.abs(fensterP.unten - 957 / 15.36) < 0.5, `Porträt sitzt im Fenster des Rahmens (${fensterP.oben.toFixed(1)}–${fensterP.unten.toFixed(1)} %)`);
   pruefe(herkunftP.text === "Elfe · Klerikerin" && Math.abs(herkunftP.oben - 1112 / 15.36) < 0.5 && herkunftP.drin, "Pathfinder: Abstammung und Klasse in der breiten Platte darunter");
@@ -422,8 +423,11 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   });
   pruefe(rahmen.grafik && rahmen.url?.endsWith("grafiken/midgard/karte.webp") && rahmen.ok, "Midgard: gemalter Kartenrahmen wird geladen");
   pruefe(Math.abs(rahmen.verhaeltnis - 2 / 3) < 0.01, `Karte im Seitenverhältnis 2:3 (${rahmen.verhaeltnis.toFixed(3)})`);
-  const grad = await kartenLage(page, ".fhm-stufe-titel"), herkunftM = await kartenLage(page, ".fhm-herkunft");
-  pruefe(grad.text === "Grad 4" && Math.abs(grad.mitte - (1046 + 1083) / 2 / 15.36) < 0.6 && grad.groesse >= 10, `Midgard: „Grad 4“ mittig in der Platte unter dem Siegel, mindestens 10 px (Mitte ${grad.mitte.toFixed(1)} %, ${grad.groesse.toFixed(1)} px)`);
+  const herkunftM = await kartenLage(page, ".fhm-herkunft");
+  const siegel = await kartenLage(page, ".fhm-stufe span");
+  pruefe(siegel.text === "4" && Math.abs(siegel.mitte - 963 / 15.36) < 0.8 && siegel.groesse >= 16, `Midgard: Grad als Zahl im Siegel (Mitte ${siegel.mitte.toFixed(1)} %, ${siegel.groesse.toFixed(1)} px)`);
+  pruefe(await page.$eval(".fhm-karte .fhm-stufe span", (e) => getComputedStyle(e).fontFamily.startsWith('"Alegreya SC"') && getComputedStyle(e).fontVariantNumeric.includes("lining-nums")), "Midgard: Zahlen in eindeutiger Schrift (Alegreya SC, Versalziffern)");
+  pruefe(await page.$eval(".fhm-karte .fhm-stufe-titel", (e) => getComputedStyle(e).display) === "none" && (await page.$eval(".fhm-karte .fhm-stufe", (e) => e.title)) === "Grad", "keine eigene Grad-Zeile mehr; Bezeichnung als Hinweis am Siegel");
   pruefe(herkunftM.text === "Mensch · Barde" && Math.abs(herkunftM.oben - 1113 / 15.36) < 0.5 && herkunftM.drin, "Midgard: Rasse und Typ in der breiten Platte darunter");
   pruefe(await page.$eval(".fhm-karte-kopf h3", (h) => getComputedStyle(h).fontFamily.startsWith('"Pixelify Sans"')) && (await page.evaluate(async () => { await document.fonts.load('700 20px "Pixelify Sans"'); return document.fonts.check('700 20px "Pixelify Sans"'); })), "Midgard-Karten: gut lesbare Pixelschrift (Pixelify Sans) geladen");
   const felder = await page.$$eval(".fhm-karte:first-child .fhm-wert", (l) => l.map((f) => ({ text: f.textContent, groesse: parseFloat(getComputedStyle(f.querySelector("b")).fontSize), sichtbar: f.getBoundingClientRect().width > 20 })));
@@ -461,7 +465,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.waitForSelector(".fhm-karte");
   await page.waitForTimeout(1200);
   const lage = await page.$$eval(".fhm-karte", (l) => ({ breite: Math.min(...l.map((k) => k.getBoundingClientRect().width)), reihen: new Set(l.map((k) => k.offsetTop)).size, proReihe: l.filter((k) => k.offsetTop === l[0].offsetTop).length }));
-  const kleinste = await page.$eval(".fhm-karten", (c) => Math.min(...[...c.querySelectorAll(".fhm-karte-kopf h3, .fhm-spieler, .fhm-stufe-titel, .fhm-herkunft, .fhm-wert span, .fhm-wert b, .fhm-karte-knoepfe button")].map((e) => parseFloat(getComputedStyle(e).fontSize))));
+  const kleinste = await page.$eval(".fhm-karten", (c) => Math.min(...[...c.querySelectorAll(".fhm-karte-kopf h3, .fhm-spieler, .fhm-stufe span, .fhm-herkunft, .fhm-wert span, .fhm-wert b, .fhm-karte-knoepfe button")].map((e) => parseFloat(getComputedStyle(e).fontSize))));
   pruefe(lage.reihen === 2 && lage.proReihe === 3 && lage.breite >= 229, `sechs Charaktere auf 1366 × 768: zwei Reihen zu je drei, Karten mindestens 230 px (${lage.breite.toFixed(0)} px)`);
   pruefe(await page.$$eval(".fhm-wert.fhm-knapp", (l) => l.length) === 6, "AP von 5/20 als knapp markiert (Farbe und Zeichen)");
   pruefe(kleinste >= 10, `kein Kartentext unter 10 px (${kleinste.toFixed(1)} px)`);

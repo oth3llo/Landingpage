@@ -125,7 +125,7 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   const f = farben(k);
   const baum = sichtbareEintraege(k);
   const sichtbar = k.oberflaeche === "sichtbar";
-  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", /pixel/i.test(k.schrift) ? "fhm-pixelschrift" : "", wenigBewegung() ? "fhm-ruhig" : ""];
+  const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", PROFILE[stilVon(k)].siegelAbdecken ? "fhm-siegel-abdecken" : "", /pixel/i.test(k.schrift) ? "fhm-pixelschrift" : "", wenigBewegung() ? "fhm-ruhig" : ""];
   const sch = schriften(k);
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
