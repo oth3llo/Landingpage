@@ -1090,18 +1090,23 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
    Ober- und Unterlänge dürfen über die Platte ragen, die Zeile bleibt senkrecht mittig. */
 #fantasy-hauptmenue.fhm-kartengrafik .fhm-stufe-titel { overflow: visible; }
 #fantasy-hauptmenue.fhm-kartengrafik .fhm-stufe-titel b { font-size: 1.1em; }
-/* LP und AP: eine gemeinsame Zeile über beiden Leisten (einzeln wären sie nur ~6 px hoch) */
-#fantasy-hauptmenue .fhm-leisten-text { display: none; }
-#fantasy-hauptmenue.fhm-kartengrafik .fhm-leisten-text {
-  display: flex; align-items: center; justify-content: center; z-index: 4; pointer-events: none;
-  font: 700 max(3.2cqw, 10px)/1 var(--fhm-karte-text); letter-spacing: 0.03em; color: #fff;
-  text-shadow: 0 0 0.6cqw #000, 0 0.25cqw 0 #000, 0 0 1.2cqw #000;
+/* LP und AP (Midgard) bzw. TP (PF2e) als Felder in der roten Platte; ohne Kartengrafik bleiben die Leisten */
+#fantasy-hauptmenue .fhm-werte { display: none; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-tp { display: none; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-karte-fuss > .fhm-werte {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; z-index: 4;
+  font-family: var(--fhm-karte-text); color: #fff; text-shadow: 0 0.25cqw 0 #000, 0 0 1cqw rgba(0, 0, 0, 0.8);
 }
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-leisten-text { left: 10.94%; top: 79.36%; width: 78.13%; height: 3.84%; }
-#fantasy-hauptmenue.fhm-kartengrafik .fhm-leisten-text ~ .fhm-tp span { visibility: hidden; }
-/* über den Leisten (die allgemeine Regel für Kinder des Kartenfußes setzt sonst z-index 3) */
-#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-karte-fuss > .fhm-leisten-text { z-index: 4; }
-#fantasy-hauptmenue.fhm-kartengrafik .fhm-leisten-text ~ .fhm-tp i { opacity: 0.78; }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-werte { left: 10.16%; top: 78.97%; width: 79.69%; height: 4.62%; }
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-werte { left: 9.77%; top: 78.91%; width: 80.47%; height: 4.56%; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-wert { display: flex; align-items: center; justify-content: center; gap: 0.5em; min-width: 0; }
+/* Trenner zwischen den Feldern: Goldlinie, oben und unten ausgeblendet */
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-wert + .fhm-wert { box-shadow: -1px 0 0 rgba(232, 196, 108, 0.55); }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-wert span { font: 700 max(3cqw, 10px)/1 var(--fhm-karte-text); letter-spacing: 0.08em; color: #f3d9a0; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-wert b { font: 700 max(5cqw, 13px)/1 var(--fhm-karte-text); color: #fff; white-space: nowrap; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-wert small { font-size: 0.7em; color: #e6d3a8; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-wert.fhm-knapp b { color: #ffb4a6; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-wert.fhm-knapp span::after { content: " !"; color: #ffb4a6; }
 
 /* Pixelschrift für Titel und Menü: Versalien und weite Sperrung machen Pixelglyphen schwer lesbar (Z/2, C/O),
    daher gemischte Schreibung, enge Sperrung, ganze Schriftstärken */

@@ -279,7 +279,10 @@
       "GruppenNotizPlatzhalter": "What does the party know about this person?",
       "GruppenNotizGespeichert": "Saved for the party.",
       "LP": "LP",
-      "AP": "AP"
+      "AP": "AP",
+      "LPKurz": "LP",
+      "APKurz": "AP",
+      "TPKurz": "HP"
     },
     "Schliessen": "Close landing page",
     "BereichSchliessen": "Close area",

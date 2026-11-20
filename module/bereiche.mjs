@@ -55,7 +55,12 @@ function gruppeBereich({ k }) {
           s.stufe !== null ? el("div", { class: "fhm-siegelzeile" }, el("div", { class: "fhm-stufe", title: begriff(k, "Bereich.Stufe"), "data-titel": begriff(k, "Bereich.Stufe") }, el("span", { text: String(s.stufe) }))) : null,
           s.stufe !== null ? el("p", { class: "fhm-stufe-titel" }, el("span", { text: begriff(k, "Bereich.Stufe") }), el("b", { text: ` ${s.stufe}` })) : null,
           el("p", { class: "fhm-herkunft", text: [s.abstammung, s.klasse].filter(Boolean).join(" · ") }),
-          s.balken.length > 1 ? el("p", { class: "fhm-leisten-text", "aria-hidden": "true", text: s.balken.map((v) => `${begriff(k, `Bereich.${v.art.toUpperCase()}`)} ${v.wert}/${v.max}`).join(" · ") }) : null,
+          // Werte als Felder (Kartengrafik); die Leisten darunter dienen dem CSS-Rahmen ohne Grafik
+          s.balken.length ? el("div", { class: `fhm-werte fhm-werte-${s.balken.length}` }, s.balken.map((v) => {
+            const name = begriff(k, `Bereich.${v.art.toUpperCase()}`), kurz = begriff(k, `Bereich.${v.art.toUpperCase()}Kurz`);
+            return el("div", { class: `fhm-wert fhm-wert-${v.art}${v.wert <= v.max / 4 ? " fhm-knapp" : ""}`, title: `${name} ${v.wert}/${v.max}` },
+              el("span", { text: kurz }), el("b", {}, String(v.wert), el("small", { text: `/${v.max}` })));
+          })) : null,
           s.balken.map((v) => {
             const name = begriff(k, `Bereich.${v.art.toUpperCase()}`);
             return el("div", { class: `fhm-tp fhm-balken-${v.art}`, title: `${name} ${v.wert}/${v.max}` },

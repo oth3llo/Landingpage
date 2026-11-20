@@ -279,7 +279,10 @@
       "GruppenNotizPlatzhalter": "Was weiß die Gruppe über diese Person?",
       "GruppenNotizGespeichert": "Für die Gruppe gespeichert.",
       "LP": "LP",
-      "AP": "AP"
+      "AP": "AP",
+      "LPKurz": "LP",
+      "APKurz": "AP",
+      "TPKurz": "TP"
     },
     "Schliessen": "Startseite schließen",
     "BereichSchliessen": "Bereich schließen",
