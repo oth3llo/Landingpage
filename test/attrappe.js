@@ -153,6 +153,22 @@
     Object.assign(ui.style, { position: "fixed", inset: "0", zIndex: "30", pointerEvents: "none" });
     document.body.append(board, ui);
   };
+  // Foundry 14: #interface ohne Stapelhöhe, seine Abschnitte tragen sie (30); #board und #pause stehen dahinter
+  window.__oberflaecheBauen14 = () => {
+    const ui = document.createElement("div");
+    ui.id = "interface";
+    Object.assign(ui.style, { position: "relative", width: "100%", height: "100vh", pointerEvents: "none" });
+    ui.innerHTML = `<section id="ui-left" style="position:absolute;left:0;top:0;bottom:0;width:100px;z-index:30;background:#222c;pointer-events:all"></section>
+      <section id="ui-middle" style="position:absolute;left:400px;right:400px;bottom:0;height:60px;z-index:30"><div id="hotbar" style="height:60px;background:#222c;pointer-events:all"></div></section>
+      <section id="ui-right" style="position:absolute;right:0;top:0;bottom:0;width:300px;z-index:30"><aside id="sidebar" style="height:100%;background:#222c;pointer-events:all"></aside></section>`;
+    const board = document.createElement("canvas");
+    board.id = "board";
+    Object.assign(board.style, { position: "absolute", inset: "0", width: "100%", height: "100%", background: "#264", zIndex: "0" });
+    const pause = document.createElement("figure");
+    pause.id = "pause";
+    Object.assign(pause.style, { position: "fixed", inset: "0", margin: "0", zIndex: "1", pointerEvents: "none", background: "#0008" });
+    document.body.append(ui, board, pause);
+  };
 
   window.__spracheLaden = async (pfad) => { sprache = await (await fetch(pfad)).json(); };
 })();

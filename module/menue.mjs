@@ -330,19 +330,32 @@ function zeigerSetzen(knopf) {
 }
 
 /**
- * Verdecken: als oberste Ebene ans Ende von body. Sichtbar: direkt vor Foundrys #interface mit gleicher
- * Stapelhöhe, also über der Spielfläche und unter Werkzeugen, Seitenleiste, Hotbar und allen Fenstern.
+ * Verdecken: über Spielfläche und Oberfläche, unter allen Fenstern. Sichtbar: über der Spielfläche und unter
+ * Werkzeugen, Seitenleiste, Hotbar und allen Fenstern. Foundrys Fenster liegen am Ende von body mit eigener,
+ * höherer Stapelhöhe und damit in beiden Fällen darüber.
  * Die Ränder richten sich nach den tatsächlich belegten Flächen der Oberfläche.
  */
 function einhaengen(wurzel, sichtbar) {
   const oberflaeche = document.getElementById("interface");
   if (!oberflaeche) { document.body.append(wurzel); return; }
-  const z = getComputedStyle(oberflaeche).zIndex;
-  wurzel.style.zIndex = z === "auto" ? "0" : z;
-  // Gleiche Stapelhöhe wie #interface: davor eingefügt liegt die Startseite unter der Oberfläche, dahinter
-  // verdeckt sie sie. Foundrys Fenster kommen später ans Ende von body und liegen so in beiden Fällen darüber.
-  if (!sichtbar) { oberflaeche.after(wurzel); return; }
-  oberflaeche.before(wurzel);
+  const zahl = (e) => { const z = e ? parseInt(getComputedStyle(e).zIndex, 10) : NaN; return Number.isFinite(z) ? z : null; };
+  const eigen = zahl(oberflaeche);
+  if (eigen !== null) {
+    // Foundry 13: #interface hat eine eigene Stapelhöhe. Gleiche Höhe: davor eingefügt liegt die Startseite
+    // unter der Oberfläche, dahinter verdeckt sie sie.
+    wurzel.style.zIndex = String(eigen);
+    if (!sichtbar) { oberflaeche.after(wurzel); return; }
+    oberflaeche.before(wurzel);
+  } else {
+    // Foundry 14: #interface ohne Stapelhöhe; die tragen seine Abschnitte (#ui-left, #ui-middle, #ui-right).
+    // #board, #hud und #pause stehen im DOM dahinter; die Startseite muss über ihnen liegen, sonst verdeckt die
+    // Spielfläche sie (und fängt die Klicks ab) bzw. dunkelt das Pausenbild sie ab.
+    const ui = Math.max(0, ...[...oberflaeche.children].map(zahl).filter((z) => z !== null));
+    const brett = document.getElementById("board");
+    (brett ?? oberflaeche).after(wurzel);
+    wurzel.style.zIndex = String(sichtbar ? Math.max(zahl(brett) ?? 0, ui - 1) : ui + 1);
+    if (!sichtbar) return;
+  }
   const messen = () => {
     const b = window.innerWidth, h = window.innerHeight;
     const rechteck = (sel) => [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);

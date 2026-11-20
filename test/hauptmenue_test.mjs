@@ -389,6 +389,33 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.close();
 }
 
+// --- Foundry 14: #interface ohne Stapelhöhe, #board und #pause dahinter im DOM
+{
+  const oben = (sel) => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === t || e.contains(t); };
+  const k = { ...STANDARD, position: "leiste", oberflaeche: "sichtbar", effekt: "keine", eintraege: [{ art: "fortsetzen" }, { art: "charakter" }, { art: "einstellungen" }] };
+  const page = await seite({ vorher: `window.__oberflaecheBauen14(); await game.settings.set("fantasy-hauptmenue", "konfiguration", ${JSON.stringify(k)});` });
+  await page.waitForTimeout(2600);
+  const lage = await page.evaluate((o) => {
+    const oben = new Function(`return (${o})`)();
+    const w = document.getElementById("fantasy-hauptmenue");
+    return { davor: w.previousElementSibling?.id, z: w.style.zIndex, eintraege: [...w.querySelectorAll(".fhm-eintrag")].every((b, i) => oben(`.fhm-eintrag[data-index="${i}"]`)), ui: ["#ui-left", "#hotbar", "#sidebar"].every(oben), unten: w.style.getPropertyValue("--fhm-rand-unten") };
+  }, oben.toString());
+  pruefe(lage.davor === "board" && lage.z === "29", `Foundry 14 sichtbar: hinter #board, knapp unter der Oberfläche (z ${lage.z})`);
+  pruefe(lage.eintraege, "Foundry 14 sichtbar: Einträge liegen über Spielfläche und Pausenbild");
+  pruefe(lage.ui && lage.unten === "60px", "Foundry 14 sichtbar: Werkzeuge, Hotbar und Seitenleiste bleiben frei");
+  await page.click('.fhm-eintrag[data-art="charakter"]');
+  pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen:ailinn"))), "Foundry 14 sichtbar: Klick auf einen Eintrag kommt an");
+  await page.evaluate(async () => {
+    const m = await import("/modules/fantasy-hauptmenue/module/menue.mjs");
+    await m.schliessen();
+    await m.oeffnen({ ...game.settings.get("fantasy-hauptmenue", "konfiguration"), oberflaeche: "verdecken" });
+  });
+  await page.waitForTimeout(300);
+  const voll = await page.evaluate((o) => { const oben = new Function(`return (${o})`)(); return { z: document.getElementById("fantasy-hauptmenue").style.zIndex, ui: ["#ui-left", "#hotbar", "#sidebar"].some(oben) }; }, oben.toString());
+  pruefe(voll.z === "31" && !voll.ui, `Foundry 14 Vollbild: über der Oberfläche, unter den Fenstern (z ${voll.z})`);
+  await page.close();
+}
+
 // --- Spielleitung: Anzeige-Regeln und Einstellungsfenster
 {
   const page = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "spieler" });` });
