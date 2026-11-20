@@ -33,7 +33,11 @@ export function stilVon(k) {
 /** Schriften als CSS-Variablen; eine eigene Wahl im Fenster geht für Titel und Leiste vor. */
 export function schriften(k) {
   const p = PROFILE[stilVon(k)];
-  return { titel: k.schrift ? `"${k.schrift}", ${p.titel}` : p.titel, lese: p.lese, marke: p.marke, karteName: p.karteName, karteText: p.karteText };
+  const eigen = (name, rueckfall) => (name ? `"${name.replace(/"/g, "")}", ${rueckfall}` : rueckfall);
+  return {
+    titel: eigen(k.schrift, p.titel), lese: eigen(k.leseSchrift, p.lese), marke: p.marke,
+    karteName: eigen(k.kartenSchrift, p.karteName), karteText: eigen(k.kartenSchrift, p.karteText),
+  };
 }
 
 /** Begriff je Stil: zuerst HAUPTMENUE.Stil.<stil>.<schluessel>, sonst der allgemeine. */

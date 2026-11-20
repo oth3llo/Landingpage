@@ -109,7 +109,11 @@
     applications: {
       api: { ApplicationV2, DialogV2: { confirm: async () => { window.__nachgefragt = true; return true; } } },
       apps: {
-        FilePicker: { implementation: class { constructor(o) { window.__dateiwahl = o; } render() { return this; } } },
+        FilePicker: { implementation: class {
+          constructor(o) { window.__dateiwahl = o; } render() { return this; }
+          static async createDirectory(quelle, pfad) { (window.__ordner ??= []).push(pfad); }
+          static async upload(quelle, pfad, datei) { (window.__hochgeladen ??= []).push({ pfad, name: datei.name, typ: datei.type, groesse: datei.size }); return { status: "success", path: `/hochgeladen/${pfad}/${datei.name}` }; }
+        } },
         ImagePopout: class { constructor(o) { this.o = o; } render() { window.__geoeffnet.push(`bild:${this.o.window?.title}`); return this; } },
       },
       settings: { SettingsConfig: class { render() { window.__geoeffnet.push("einstellungen"); } } },

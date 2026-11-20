@@ -50,6 +50,8 @@ export const STANDARD = {
   akzent: "",
   stil: "auto",
   schrift: "",              // leer: passend zum Stil (Pathfinder: Modesto Condensed, Midgard: Alegreya SC)
+  kartenSchrift: "",        // leer: passend zum Stil (Midgard: Pixelify Sans)
+  leseSchrift: "",          // Fließtext (Lesefenster, Notizen, Tipps); leer: passend zum Stil
   gewicht: "400",           // Schriftstärke für Titel und Menü (300 für dünne Schriften)
   oberflaeche: "verdecken", // verdecken: Vollbild über allem; sichtbar: unter Foundrys Bedienelementen
   obertitel: "",            // kleine Zeile über dem Titel
@@ -106,6 +108,8 @@ export function vervollstaendigen(roh) {
   if (!THEMEN[k.thema]) k.thema = STANDARD.thema;
   if (!STILE.includes(k.stil)) k.stil = STANDARD.stil;
   k.schrift = String(k.schrift ?? "");
+  k.kartenSchrift = String(k.kartenSchrift ?? "");
+  k.leseSchrift = String(k.leseSchrift ?? "");
   if (!EFFEKTE.includes(k.effekt)) k.effekt = STANDARD.effekt;
   if (!POSITIONEN.includes(k.position)) k.position = STANDARD.position;
   if (![...SICHTBAR, "aus"].includes(k.anzeigen)) k.anzeigen = STANDARD.anzeigen;

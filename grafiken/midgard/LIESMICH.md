@@ -6,3 +6,5 @@ Das Porträtfenster wurde aus der Vorlage freigestellt (helle, farblose Pixel vo
 Die Flächen für Name, Spieler, Grad, Rasse/Typ, LP/AP und Knöpfe sind in `styles/hauptmenue.css`
 (Abschnitt „Gemalte Kartenrahmen“, Tabelle je Stil) als Prozentwerte dieser Vorlage hinterlegt. Bei einer neuen Grafik
 mit anderem Aufbau müssen diese Werte angepasst werden.
+
+Schablonen für überarbeitete Rahmen: `midgard/schablone.png` und `pathfinder/schablone.png` (glattes Siegel für die Zahl, keine Grad-Platte, LP/AP-Felder bzw. ein TP-Feld). Nach dem Einbau einer neuen Grafik die Flächen in `styles/hauptmenue.css` neu ausmessen und `siegelAbdecken` im Profil (`module/stile.mjs`) abschalten.

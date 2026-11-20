@@ -66,9 +66,20 @@ const fehler = [];
 async function seite({ vorher = "", breite = 1600, hoehe = 900, ruhig = false, skala = 1 } = {}) {
   const page = await browser.newPage({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: skala, reducedMotion: ruhig ? "reduce" : "no-preference" });
   page.on("pageerror", (e) => { console.log("Seitenfehler:", e.message); fehler.push(e.message); });
+  // Google Fonts nachgebildet: CSS mit Teilmengen (kyrillisch wird verworfen), Schnitte je nach Anfrage, 400 bei unbekanntem Namen
+  await page.route("https://fonts.googleapis.com/**", (route) => {
+    const u = new URL(route.request().url());
+    const familie = (u.searchParams.getAll("family")[0] ?? "").split(":")[0];
+    if (/Gibtsnicht/.test(familie)) return route.fulfill({ status: 400, body: "" });
+    const gewichte = /wght@400;700/.test(u.search) && familie !== "MedievalSharp" ? [400, 700] : [400];
+    const block = (teil, g) => `/* ${teil} */\n@font-face {\n  font-family: '${familie}';\n  font-style: normal;\n  font-weight: ${g};\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/x/${teil}-${g}.woff2) format('woff2');\n  unicode-range: U+0000-00FF;\n}\n`;
+    route.fulfill({ contentType: "text/css", headers: { "access-control-allow-origin": "*" }, body: gewichte.flatMap((g) => ["cyrillic", "latin-ext", "latin"].map((t) => block(t, g))).join("") });
+  });
+  await page.route("https://fonts.gstatic.com/**", (route) => route.fulfill({ contentType: "font/woff2", headers: { "access-control-allow-origin": "*" }, body: readFileSync(join(MODUL, "schriften", "Alegreya-400.woff2")) }));
   await page.route(`${BASIS}**`, (route) => {
     const pfad = decodeURIComponent(new URL(route.request().url()).pathname);
     if (pfad === "/") return route.fulfill({ contentType: "text/html", body: `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/modules/fantasy-hauptmenue/styles/hauptmenue.css"><script src="/attrappe.js"></script></head><body style="margin:0;font:14px sans-serif;background:#333"></body></html>` });
+    if (pfad.startsWith("/hochgeladen/")) return route.fulfill({ contentType: "font/woff2", body: readFileSync(join(MODUL, "schriften", "Alegreya-400.woff2")) });
     if (pfad.startsWith("/icons/")) return route.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='#6b5a45'/><circle cx='5' cy='4' r='2' fill='#2a2118'/><rect x='2' y='7' width='6' height='3' fill='#2a2118'/></svg>" });
     const datei = pfad === "/attrappe.js" ? join(HIER, "attrappe.js") : join(MODUL, pfad.replace(/^\/modules\/fantasy-hauptmenue\//, ""));
     if (!existsSync(datei)) return route.fulfill({ status: 404, body: "" });
@@ -683,6 +694,57 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
     await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
     await page.waitForSelector("#fantasy-hauptmenue-konfig .fhm-konfig-inhalt");
   }
+  await page.close();
+}
+
+// --- Google Fonts importieren
+{
+  // Startseite beim Start nicht zeigen (in der Attrappe hätten Fenster sonst keine Stapelhöhe über ihr)
+  const page = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2 });` });
+  pruefe(await page.evaluate(() => window.__menues["fantasy-hauptmenue.schriften"]?.restricted === true), "Menü „Google Fonts importieren“ nur für die Spielleitung");
+  await page.evaluate(() => new window.__menues["fantasy-hauptmenue.schriften"].type().render(true));
+  await page.waitForSelector("#fantasy-hauptmenue-schriften .fhm-schriften-liste li");
+  const anzahl = await page.$$eval("#fantasy-hauptmenue-schriften .fhm-schriften-liste li", (l) => l.length);
+  pruefe(anzahl >= 40 && (await page.$eval('#fantasy-hauptmenue-schriften .fhm-schriften-liste li .fhm-schriftprobe', (e) => e.style.fontFamily.includes("Cinzel"))), `vorgeprüfte Fantasy-Liste mit Schriftprobe (${anzahl})`);
+  await page.click('#fantasy-hauptmenue-schriften [data-schrift-filter="pixel"]');
+  pruefe((await page.$$eval("#fantasy-hauptmenue-schriften .fhm-schriften-liste .fhm-schriftprobe", (l) => l.map((e) => e.textContent))).includes("Press Start 2P"), "Filter „Pixel“");
+  await page.click('#fantasy-hauptmenue-schriften [data-schrift-filter="alle"]');
+  await page.fill('#fantasy-hauptmenue-schriften input[name="suche"]', "cinz");
+  await page.waitForFunction(() => document.querySelectorAll("#fantasy-hauptmenue-schriften .fhm-schriften-liste li").length === 2);
+  pruefe(await page.$$eval("#fantasy-hauptmenue-schriften .fhm-schriften-liste .fhm-schriftprobe", (l) => l.map((e) => e.textContent).join()) === "Cinzel,Cinzel Decorative", "Suche filtert die Liste");
+  await page.click('#fantasy-hauptmenue-schriften .fhm-schriften-liste button[data-name="Cinzel"]');
+  await page.waitForSelector("#fantasy-hauptmenue-schriften .fhm-ok");
+  const imp = await page.evaluate(() => ({ s: game.settings.get("fantasy-hauptmenue", "googleSchriften"), hoch: window.__hochgeladen, ordner: window.__ordner, css: document.getElementById("fhm-google-schriften")?.textContent ?? "" }));
+  pruefe(imp.s.length === 1 && imp.s[0].familie === "Cinzel" && imp.s[0].dateien.length === 4 && imp.hoch.every((h) => h.pfad === "worlds/welt/fantasy-hauptmenue/schriften" && h.typ === "font/woff2" && !h.name.includes("cyrillic")), "Import: latin und latin-ext je Schnitt in den Welt-Ordner hochgeladen, kyrillisch verworfen");
+  pruefe(imp.ordner.join() === "worlds,worlds/welt,worlds/welt/fantasy-hauptmenue,worlds/welt/fantasy-hauptmenue/schriften", "Ordner werden Stufe für Stufe angelegt");
+  pruefe(imp.css.includes('font-family: "Cinzel"') && imp.css.includes("/hochgeladen/worlds/welt/fantasy-hauptmenue/schriften/cinzel-700-latin.woff2"), "@font-face zeigt auf die Dateien im Welt-Ordner");
+  pruefe(await page.evaluate(async () => { await document.fonts.load('16px "Cinzel"'); return document.fonts.check('16px "Cinzel"'); }), "importierte Schrift lädt");
+  pruefe(await page.$eval("#fantasy-hauptmenue-schriften .fhm-schriften-importiert li", (li) => li.querySelector("strong").textContent === "Cinzel" && li.querySelector(".fhm-schriftprobe-text").style.fontFamily.includes("Cinzel") && li.textContent.includes("400, 700")), "importierte Schrift mit Schriftprobe und Schnitten");
+  await page.fill('#fantasy-hauptmenue-schriften input[name="suche"]', "MedievalSharp");
+  await page.press('#fantasy-hauptmenue-schriften input[name="suche"]', "Enter");
+  await page.waitForFunction(() => game.settings.get("fantasy-hauptmenue", "googleSchriften").length === 2);
+  pruefe(await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "googleSchriften")[1].dateien.length === 2), "Schrift mit nur einem Schnitt: zweiter Versuch ohne Schnittangabe");
+  await page.fill('#fantasy-hauptmenue-schriften input[name="suche"]', "Gibtsnicht Schrift");
+  await page.click('#fantasy-hauptmenue-schriften .fhm-schriften-suche button');
+  await page.waitForSelector("#fantasy-hauptmenue-schriften .fhm-fehler");
+  pruefe((await page.$eval("#fantasy-hauptmenue-schriften .fhm-fehler", (e) => e.textContent)).includes("gibt es bei Google Fonts nicht"), "unbekannter Name: verständliche Fehlermeldung");
+  await page.fill('#fantasy-hauptmenue-schriften input[name="suche"]', "cinzel");
+  await page.click('#fantasy-hauptmenue-schriften .fhm-schriften-suche button');
+  await page.waitForSelector("#fantasy-hauptmenue-schriften .fhm-fehler");
+  pruefe((await page.$eval("#fantasy-hauptmenue-schriften .fhm-fehler", (e) => e.textContent)).includes("bereits importiert"), "doppelter Import wird abgefangen");
+  if (FOTOS) { await page.fill('#fantasy-hauptmenue-schriften input[name="suche"]', ""); await page.waitForTimeout(300); await (await page.$("#fantasy-hauptmenue-schriften")).screenshot({ path: join(FOTOS, "test-schriften.png") }); }
+
+  // Auswahl im Gestaltungsfenster, Wirkung auf die Startseite
+  await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await page.waitForSelector('#fantasy-hauptmenue-konfig select[name="leseSchrift"]');
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="kartenSchrift"]', (s) => [...s.options].some((o) => o.value === "Cinzel" && o.textContent.includes("Google Fonts"))), "importierte Schriften in den Auswahlen (Titel, Karten, Fließtext)");
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="leseSchrift"]', "Cinzel");
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="kartenSchrift"]', "MedievalSharp");
+  await page.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');
+  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.oeffnen());
+  pruefe(await page.$eval("#fantasy-hauptmenue", (w) => w.style.getPropertyValue("--fhm-lese").startsWith('"Cinzel"') && w.style.getPropertyValue("--fhm-karte-name").startsWith('"MedievalSharp"')), "Fließtext- und Kartenschrift greifen");
+  await page.evaluate(async () => { const { schriftEntfernen } = await import("/modules/fantasy-hauptmenue/module/schriftimport.mjs"); await schriftEntfernen("Cinzel"); });
+  pruefe(await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "googleSchriften").map((s) => s.familie).join() === "MedievalSharp" && !document.getElementById("fhm-google-schriften").textContent.includes("Cinzel")), "Entfernen nimmt die Schrift aus Liste und Seite");
   await page.close();
 }
 

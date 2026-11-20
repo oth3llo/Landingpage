@@ -187,7 +187,10 @@
       "StilHinweis": "Bestimmt Schriften, Rahmen, Knöpfe und Begriffe. „Automatisch“ erkennt Midgard am Spielsystem; sonst gilt der Pathfinder-Stil. Farben kommen weiter aus dem Farbthema.",
       "SchriftAuto": "passend zum Stil",
       "SchriftPixel": "Pixelify Sans (Pixelschrift, mitgeliefert)",
-      "SchriftMitgeliefert": "mitgeliefert"
+      "SchriftMitgeliefert": "mitgeliefert",
+      "KartenSchrift": "Schrift für Karten",
+      "LeseSchrift": "Schrift für Fließtext",
+      "LeseSchriftHinweis": "Lesefenster, Notizen, Ankündigung und Tipps."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -306,6 +309,38 @@
           "Stufe": "Grad"
         }
       }
+    },
+    "Schriften": {
+      "Menue": "Schriften",
+      "MenueKnopf": "Google Fonts importieren",
+      "MenueHinweis": "Schriften von Google Fonts in die Welt übernehmen und für Titel, Menü, Karten und Fließtext verwenden.",
+      "Kurz": "Google Fonts",
+      "Titel": "Google Fonts importieren",
+      "Hinweis": "Die Schrift wird einmal von Google geladen und in den Welt-Ordner hochgeladen; danach kommt sie von deinem Foundry-Server. Liste: vorgeprüfte Schriften für Fantasy-Rollenspiele. Jeder andere Name von fonts.google.com lässt sich ebenfalls eintippen.",
+      "Suche": "Schrift suchen oder exakten Google-Fonts-Namen eingeben",
+      "Importieren": "Importieren",
+      "ExaktHinweis": "„{name}“ ist nicht in der Liste. „Importieren“ sucht den Namen direkt bei Google Fonts (Schreibweise wie auf fonts.google.com).",
+      "Art": {
+        "alle": "Alle",
+        "titel": "Titel",
+        "zier": "Zierschrift",
+        "text": "Lesetext",
+        "pixel": "Pixel"
+      },
+      "Importiert": "importiert",
+      "NichtsGefunden": "Keine Schrift in der Liste passt. Mit „Importieren“ direkt bei Google suchen.",
+      "ImportierteTitel": "Importierte Schriften",
+      "KeineImportiert": "Noch keine Schrift importiert.",
+      "Probe": "Die Gruppe rastet am Lagerfeuer. Äöüß 0123456789",
+      "Schnitte": "Schnitte: {schnitte}",
+      "Leer": "Bitte einen Schriftnamen eingeben.",
+      "SchonDa": "„{name}“ ist bereits importiert.",
+      "Unbekannt": "„{name}“ gibt es bei Google Fonts nicht. Schreibweise prüfen (wie auf fonts.google.com).",
+      "KeineDateien": "Für „{name}“ gibt es keine Dateien mit lateinischen Buchstaben.",
+      "Laedt": "„{name}“ wird geladen und hochgeladen …",
+      "Fertig": "„{name}“ importiert ({anzahl} Dateien). Jetzt in „Hauptmenü gestalten“ auswählbar.",
+      "Fehler": "Import fehlgeschlagen. Ist der Rechner der Spielleitung mit dem Internet verbunden?",
+      "Entfernt": "„{name}“ entfernt. Die Dateien bleiben im Welt-Ordner."
     }
   }
 }

@@ -2,6 +2,7 @@
 import { MODUL_ID, STANDARD, bereicheErgaenzen, konfigurationLesen, t } from "./module/konfiguration.mjs";
 import { istOffen, oeffnen, oeffnungsgrund, schliessen } from "./module/menue.mjs";
 import { KonfigFenster } from "./module/konfig-fenster.mjs";
+import { SchriftenFenster, schriftenEinbinden } from "./module/schriftimport.mjs";
 
 const SITZUNG = `${MODUL_ID}.gezeigt`;
 
@@ -11,6 +12,12 @@ Hooks.once("init", () => {
     icon: "fa-solid fa-dungeon", type: KonfigFenster, restricted: true,
   });
   game.settings.register(MODUL_ID, "konfiguration", { scope: "world", config: false, type: Object, default: STANDARD });
+  game.settings.registerMenu(MODUL_ID, "schriften", {
+    name: "HAUPTMENUE.Schriften.Menue", label: "HAUPTMENUE.Schriften.MenueKnopf", hint: "HAUPTMENUE.Schriften.MenueHinweis",
+    icon: "fa-brands fa-google", type: SchriftenFenster, restricted: true,
+  });
+  // importierte Google Fonts: Liste der Familien mit den hochgeladenen Dateien im Welt-Ordner
+  game.settings.register(MODUL_ID, "googleSchriften", { scope: "world", config: false, type: Array, default: [], onChange: () => schriftenEinbinden() });
   game.settings.register(MODUL_ID, "ueberspringen", {
     name: "HAUPTMENUE.Einstellung.Ueberspringen", hint: "HAUPTMENUE.Einstellung.UeberspringenHinweis",
     scope: "client", config: true, type: Boolean, default: false,
@@ -24,6 +31,7 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", async () => {
+  schriftenEinbinden();
   // Einmalig: Einstellungen aus Fassungen vor den Bereichen um Gruppe, Lore, Karte, Personen, Quests ergänzen
   if (game.user.isGM) {
     const roh = game.settings.get(MODUL_ID, "konfiguration");

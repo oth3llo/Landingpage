@@ -187,7 +187,10 @@
       "StilHinweis": "Sets fonts, frames, buttons and terms. “Automatic” detects Midgard from the game system; otherwise the Pathfinder style applies. Colours still come from the colour theme.",
       "SchriftAuto": "matching the style",
       "SchriftPixel": "Pixelify Sans (pixel font, bundled)",
-      "SchriftMitgeliefert": "bundled"
+      "SchriftMitgeliefert": "bundled",
+      "KartenSchrift": "Font for cards",
+      "LeseSchrift": "Font for body text",
+      "LeseSchriftHinweis": "Reader, notes, announcement and tips."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -306,6 +309,38 @@
           "Stufe": "Grade"
         }
       }
+    },
+    "Schriften": {
+      "Menue": "Fonts",
+      "MenueKnopf": "Import Google Fonts",
+      "MenueHinweis": "Bring Google Fonts into the world and use them for title, menu, cards and body text.",
+      "Kurz": "Google Fonts",
+      "Titel": "Import Google Fonts",
+      "Hinweis": "The font is fetched from Google once and uploaded to the world folder; afterwards it is served by your Foundry server. The list holds fonts checked for fantasy RPGs. Any other name from fonts.google.com can be typed in too.",
+      "Suche": "Search fonts or enter an exact Google Fonts name",
+      "Importieren": "Import",
+      "ExaktHinweis": "“{name}” is not in the list. “Import” looks the name up on Google Fonts directly (spelling as on fonts.google.com).",
+      "Art": {
+        "alle": "All",
+        "titel": "Title",
+        "zier": "Decorative",
+        "text": "Body text",
+        "pixel": "Pixel"
+      },
+      "Importiert": "imported",
+      "NichtsGefunden": "No font in the list matches. Use “Import” to search Google directly.",
+      "ImportierteTitel": "Imported fonts",
+      "KeineImportiert": "No fonts imported yet.",
+      "Probe": "The party rests by the campfire. Äöüß 0123456789",
+      "Schnitte": "Weights: {schnitte}",
+      "Leer": "Please enter a font name.",
+      "SchonDa": "“{name}” is already imported.",
+      "Unbekannt": "Google Fonts has no family “{name}”. Check the spelling (as on fonts.google.com).",
+      "KeineDateien": "“{name}” has no files with Latin characters.",
+      "Laedt": "Fetching and uploading “{name}” …",
+      "Fertig": "“{name}” imported ({anzahl} files). Now selectable in “Design main menu”.",
+      "Fehler": "Import failed. Is the GM's computer online?",
+      "Entfernt": "“{name}” removed. The files stay in the world folder."
     }
   }
 }

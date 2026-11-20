@@ -4,6 +4,7 @@ import { el, istOffen, oeffnen } from "./menue.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
 import { kategorien } from "./bereiche.mjs";
 import { stilVon } from "./stile.mjs";
+import { SchriftenFenster, importierteNamen } from "./schriftimport.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
@@ -36,8 +37,10 @@ export class KonfigFenster extends ApplicationV2 {
     try { eigene = game.settings.get("core", "fonts") ?? {}; } catch { /* ältere Fassungen */ }
     // Mitgelieferte Schriften zuerst (Pixelify Sans: gut lesbare Pixelschrift), dann Foundrys und eigene
     const MITGELIEFERT = ["Pixelify Sans", "Alegreya SC", "Alegreya"];
-    const schriften = [...new Set([STANDARD.schrift, ...MITGELIEFERT, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), ...Object.keys(eigene && typeof eigene === "object" ? eigene : {}), k.schrift])];
-    const schriftName = (w) => (!w ? t("Konfig.SchriftAuto") : w === "Pixelify Sans" ? t("Konfig.SchriftPixel") : MITGELIEFERT.includes(w) ? `${w} (${t("Konfig.SchriftMitgeliefert")})` : w);
+    const google = importierteNamen();
+    const schriften = [...new Set(["", ...MITGELIEFERT, ...google, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), ...Object.keys(eigene && typeof eigene === "object" ? eigene : {}), k.schrift, k.kartenSchrift, k.leseSchrift].filter((w) => w !== undefined))];
+    const schriftName = (w) => (!w ? t("Konfig.SchriftAuto") : w === "Pixelify Sans" ? t("Konfig.SchriftPixel") : MITGELIEFERT.includes(w) ? `${w} (${t("Konfig.SchriftMitgeliefert")})` : google.includes(w) ? `${w} (Google Fonts)` : w);
+    const googleKnopf = () => el("button", { type: "button", "data-knopf": "schriften", class: "fhm-google-knopf", title: t("Schriften.MenueKnopf") }, icon("fa-brands fa-google"), el("span", { text: t("Schriften.Kurz") }));
     const pfad = (name, typ) => el("span", { class: "fhm-pfad" },
       el("input", { type: "text", name, value: k[name], placeholder: t(`Konfig.Platzhalter.${name}`) }),
       el("button", { type: "button", "data-datei": name, "data-typ": typ, title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import")));
@@ -56,8 +59,10 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.Akzent"), el("span", { class: "fhm-farbe" },
           el("input", { type: "text", name: "akzent", value: k.akzent, placeholder: THEMEN[k.thema].akzent, pattern: "#[0-9a-fA-F]{6}" }),
           el("input", { type: "color", "data-farbe": "akzent", value: k.akzent || THEMEN[k.thema].akzent })), t("Konfig.AkzentHinweis")),
-        zeile(t("Konfig.Schrift"), auswahl("schrift", schriften, k.schrift, schriftName), t("Konfig.SchriftHinweis")),
+        zeile(t("Konfig.Schrift"), el("span", { class: "fhm-farbe" }, auswahl("schrift", schriften, k.schrift, schriftName), googleKnopf()), t("Konfig.SchriftHinweis")),
         zeile(t("Konfig.Gewicht"), auswahl("gewicht", GEWICHTE, k.gewicht, (w) => t(`Gewicht.${w}`))),
+        zeile(t("Konfig.KartenSchrift"), auswahl("kartenSchrift", schriften, k.kartenSchrift, schriftName)),
+        zeile(t("Konfig.LeseSchrift"), auswahl("leseSchrift", schriften, k.leseSchrift, schriftName), t("Konfig.LeseSchriftHinweis")),
         zeile(t("Konfig.Hintergrund"), pfad("hintergrund", "imagevideo"), t("Konfig.HintergrundHinweis")),
         zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),
         zeile(t("Konfig.Obertitel"), el("input", { type: "text", name: "obertitel", value: k.obertitel, placeholder: t("Konfig.Platzhalter.obertitel") })),
@@ -236,7 +241,7 @@ export class KonfigFenster extends ApplicationV2 {
     const f = this.element.elements;
     const wert = (n) => f[n]?.value ?? "";
     const k = {
-      stil: wert("stil"), thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"),
+      stil: wert("stil"), thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"), kartenSchrift: wert("kartenSchrift"), leseSchrift: wert("leseSchrift"),
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"), titelAusAkt: f.titelAusAkt.checked,
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
       titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,
@@ -318,6 +323,12 @@ export class KonfigFenster extends ApplicationV2 {
         game.socket.emit(`module.${MODUL_ID}`, { aktion: "zeigen" });
         ui.notifications?.info(t("Konfig.AnAlleGesendet"));
         return;
+      case "schriften": {
+        // nach dem Import Auswahl neu aufbauen, Eingaben bleiben erhalten
+        this.entwurf = this.lesen();
+        if (!this.schriftHaken) this.schriftHaken = Hooks.on("fantasyHauptmenueSchriften", () => { if (this.rendered) { this.entwurf = this.lesen(); this.render(); } });
+        return new SchriftenFenster().render(true);
+      }
       case "notizjournal": {
         const j = await gruppenNotizJournalAnlegen(t("Bereich.GruppenNotizenName"));
         if (j?.uuid) { this.element.elements.notizJournal.value = j.uuid; ui.notifications?.info(t("Konfig.NotizJournalAngelegt")); }
