@@ -1,7 +1,7 @@
 // Bereiche der Startseite: erscheinen über der Leiste, ohne die Startseite zu verlassen.
 // Gruppe (Charakterkarten), Lore (Journalspalten), Weltkarte, Wichtige Personen, Quests.
 // Dazu ein Lesefenster im Stil der Startseite und persönliche Notizen.
-import { BEZIEHUNGEN, MODUL_ID, QUESTSTATUS, STATUS, konfigurationLesen, t } from "./konfiguration.mjs";
+import { BEZIEHUNGEN, MODUL_ID, QUESTSTATUS, STATUS, konfigurationLesen, t, wirksam } from "./konfiguration.mjs";
 import { anreichern, el, icon, textAus, uuidListe } from "./dom.mjs";
 import { begriff } from "./stile.mjs";
 import { akteurHolen, akteurOeffnen, besitzer, darfBearbeiten, darfSehen, gruppenAkteure, gruppenNotiz, gruppenNotizSchreiben, notizLesen, notizSchreiben, persoenlicheNotiz, steckbrief } from "./akteure.mjs";
@@ -35,6 +35,9 @@ export async function bereichZeichnen(kontext) {
 // ------------------------------------------------------------ Gruppe: Charakterkarten
 function gruppeBereich({ k }) {
   const akteure = gruppenAkteure(k);
+  // Hinter dem Porträt die Landschaft der Startseite (sichtbar bei freigestellten Bildern)
+  const kulisse = wirksam(k).hintergrund || game.world?.background || "";
+  const fensterStil = kulisse ? { "--fhm-fenster-bild": `url("${kulisse.replace(/"/g, "%22")}")` } : null;
   if (!akteure.length) return leer(t("Bereich.GruppeLeer"));
   return el("div", { class: "fhm-karten", style: { "--fhm-anzahl": String(akteure.length) } }, akteure.map((a, i) => {
     const s = steckbrief(a);
@@ -43,12 +46,13 @@ function gruppeBereich({ k }) {
     const eigen = darfBearbeiten(a);
     return el("article", { class: `fhm-karte${eigen ? " fhm-eigen" : ""}`, style: { "--fhm-i": String(i) } },
       el("div", { class: "fhm-karte-innen" },
-        el("img", { class: "fhm-karte-bild", src: a.img || "icons/svg/mystery-man.svg", alt: "" }),
+        el("div", { class: "fhm-karte-fenster", style: fensterStil }, el("img", { class: "fhm-karte-bild", src: a.img || "icons/svg/mystery-man.svg", alt: "" })),
         el("header", { class: "fhm-karte-kopf" },
           el("h3", { text: a.name }),
           spieler.length ? el("p", { class: `fhm-spieler ${da ? "fhm-da" : "fhm-fort"}` }, el("i", { class: "fhm-status", "aria-hidden": "true" }), el("span", { text: spieler.map((u) => u.name).join(", ") })) : null),
         el("div", { class: "fhm-karte-fuss" },
-          s.stufe !== null ? el("div", { class: "fhm-stufe", title: begriff(k, "Bereich.Stufe"), "data-titel": begriff(k, "Bereich.Stufe") }, el("span", { text: String(s.stufe) })) : null,
+          s.stufe !== null ? el("div", { class: "fhm-siegelzeile" }, el("div", { class: "fhm-stufe", title: begriff(k, "Bereich.Stufe"), "data-titel": begriff(k, "Bereich.Stufe") }, el("span", { text: String(s.stufe) }))) : null,
+          s.stufe !== null ? el("p", { class: "fhm-stufe-titel", text: begriff(k, "Bereich.Stufe") }) : null,
           el("p", { class: "fhm-herkunft", text: [s.abstammung, s.klasse].filter(Boolean).join(" · ") }),
           s.balken.map((v) => {
             const name = begriff(k, `Bereich.${v.art.toUpperCase()}`);
