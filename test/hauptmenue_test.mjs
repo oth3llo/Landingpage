@@ -432,7 +432,8 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const oben = (sel) => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === t || e.contains(t); };
   // Alle sichtbaren Bedienelemente außerhalb der Leiste (Foundrys wie die eigenen)
   const fremdeKnoepfe = () => [...document.querySelectorAll("button, a, input, textarea, select, [role=button]")]
-    .filter((e) => !e.closest(".fhm-menue") && e.getBoundingClientRect().width > 1 && getComputedStyle(e).visibility !== "hidden")
+    // erlaubt: die Leiste und das Schließen-X oben rechts (ausdrücklich gewünscht)
+    .filter((e) => !e.closest(".fhm-menue") && !e.matches(".fhm-zu") && e.getBoundingClientRect().width > 1 && getComputedStyle(e).visibility !== "hidden")
     .map((e) => e.id || e.className || e.tagName);
   const k = { ...STANDARD, position: "leiste", oberflaeche: "sichtbar", effekt: "keine", gruppeZeigen: true, gruppe: ["Actor.ailinn"], musik: "musik.ogg", ankuendigung: "Freitag",
     eintraege: [{ art: "fortsetzen" }, { art: "charakter" }, { art: "einstellungen" }] };
@@ -446,7 +447,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
     }, [oben.toString(), fremdeKnoepfe.toString()]);
     pruefe(lage.dahinter === "board" && lage.z === "31", `Foundry 14 (${modus}): hinter #board, über der Oberfläche, unter den Fenstern (z ${lage.z})`);
     pruefe(lage.eintraege, `Foundry 14 (${modus}): Einträge liegen über Spielfläche und Pausenbild`);
-    pruefe(!lage.fremde.length && lage.ankuendigung, `Foundry 14 (${modus}): außer der Leiste keine Knöpfe, auch nicht Foundrys eigene (${lage.fremde.join()})`);
+    pruefe(!lage.fremde.length && lage.ankuendigung, `Foundry 14 (${modus}): außer Leiste und Schließen-X keine Knöpfe, auch nicht Foundrys eigene (${lage.fremde.join()})`);
     await page.click('.fhm-eintrag[data-art="charakter"]');
     pruefe(await offen(page) && (await page.evaluate(() => window.__geoeffnet.includes("bogen:ailinn"))), `Foundry 14 (${modus}): Klick auf einen Eintrag kommt an`);
     await page.click('.fhm-eintrag[data-art="fortsetzen"]');
