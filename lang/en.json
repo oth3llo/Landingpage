@@ -403,7 +403,7 @@
       "Linien": "Lines",
       "Menue": "Menu",
       "BewegungTitel": "Motion and particles",
-      "KonturHinweis": "Outline and shadow apply to title, line above, subtitle and menu; small texts get at most 2 px outline.",
+      "KonturHinweis": "General outline and shadow for title, line above, subtitle and menu. Below, each font can be set differently.",
       "LinieHinweis": "Applies to the bar line and the ornament under the title. Colour: default is the accent colour.",
       "Wert": {
         "profil": {
@@ -448,6 +448,15 @@
           "rund": "round",
           "pixel": "pixel"
         }
+      },
+      "JeSchrift": "Per font",
+      "JeSchriftHinweis": "Outline and shadow for each font separately. “as above” uses the general choice above (small texts then get at most 2 px outline).",
+      "WieOben": "as above",
+      "Platz": {
+        "titel": "Title",
+        "ober": "Line above the title",
+        "unter": "Subtitle",
+        "menue": "Menu"
       }
     }
   }

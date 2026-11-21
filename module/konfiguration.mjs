@@ -33,6 +33,8 @@ export const EFFEKT_WAHL = {
   bewegung: ["auto", "weich", "stufig"],
   partikel: ["auto", "rund", "pixel"],
 };
+/** Schriften mit eigener Kontur/Schatten-Wahl; "" = wie die allgemeine Einstellung */
+export const TEXTPLAETZE = ["titel", "ober", "unter", "menue"];
 export const EFFEKT_FARBEN = ["konturFarbe", "schattenFarbe", "linienFarbe", "bandFarbe"];
 export const AUSRICHTUNGEN = ["links", "mitte", "rechts"];
 export const GEWICHTE = ["300", "400", "700"];
@@ -138,6 +140,11 @@ export function vervollstaendigen(roh) {
     ...Object.fromEntries(Object.entries(EFFEKT_WAHL).map(([n, werte]) => [n, werte.includes(String(ef[n])) ? String(ef[n]) : "auto"])),
     ...Object.fromEntries(EFFEKT_FARBEN.map((n) => [n, /^#[0-9a-f]{6}$/i.test(ef[n] ?? "") ? ef[n] : ""])),
     bandDeckkraft: Number.isFinite(Number(ef.bandDeckkraft)) ? Math.min(100, Math.max(0, Math.round(Number(ef.bandDeckkraft)))) : 55,
+    text: Object.fromEntries(TEXTPLAETZE.map((p) => {
+      const e = ef.text?.[p] ?? {};
+      const gueltig = (n) => (EFFEKT_WAHL[n].includes(String(e[n])) && e[n] !== "auto" ? String(e[n]) : "");
+      return [p, { kontur: gueltig("kontur"), schatten: gueltig("schatten") }];
+    })),
   };
   k.schriftStil = Object.fromEntries(SCHRIFTPLAETZE.map((p) => {
     const e = altStil?.[p] ?? {};

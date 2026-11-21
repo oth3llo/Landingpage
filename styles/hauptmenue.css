@@ -1193,8 +1193,10 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 }
 
 /* ================================================================ Einstellungsfenster */
-.fhm-konfig .window-content { overflow-y: auto; }
-.fhm-konfig .fhm-konfig-inhalt { display: flex; flex-direction: column; gap: 12px; }
+/* Reiter oben und Knöpfe unten liegen fest, nur die Seite dazwischen rollt. */
+.fhm-konfig .window-content { display: flex; flex-direction: column; overflow: hidden; }
+.fhm-konfig .fhm-konfig-inhalt { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0; }
+.fhm-konfig .fhm-reiterseiten { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 4px 10px 0; }
 .fhm-konfig fieldset { margin: 0; padding: 8px 12px 12px; }
 .fhm-konfig legend { font-weight: bold; padding: 0 6px; }
 .fhm-konfig .form-group { display: grid; grid-template-columns: 180px 1fr; align-items: center; gap: 4px 12px; margin: 6px 0; }
@@ -1237,7 +1239,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 .fhm-konfig .fhm-personenliste li { grid-template-columns: 32px minmax(0, 1fr) 130px 100px 110px auto auto; }
 .fhm-konfig .fhm-sichtbar-schalter { display: flex; align-items: center; gap: 2px; }
 .fhm-konfig .fhm-ziel-pfad { min-width: 0; }
-.fhm-konfig .fhm-konfig-fuss { display: flex; gap: 8px; position: sticky; bottom: 0; padding-top: 8px; }
+.fhm-konfig .fhm-konfig-fuss { flex: none; display: flex; gap: 8px; margin: 0; padding: 10px 0 0; border-top: 1px solid rgba(127, 127, 127, 0.35); }
 .fhm-konfig .fhm-konfig-fuss button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .fhm-konfig .fhm-konfig-fuss .fhm-speichern { flex: 1.3; }
 
@@ -1276,7 +1278,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue :is(.fhm-eintrag, .fhm-heim, .fhm-ebenentitel) { font-family: var(--fhm-schrift-menue, var(--fhm-schrift)); }
 
 /* Einstellungsfenster: Reiter */
-.fhm-konfig .fhm-reiter { display: flex; flex-wrap: wrap; gap: 4px; position: sticky; top: -8px; z-index: 2; padding: 6px 0; background: inherit; border-bottom: 1px solid rgba(127, 127, 127, 0.35); }
+.fhm-konfig .fhm-reiter { flex: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0 0 8px; border-bottom: 1px solid rgba(127, 127, 127, 0.35); }
 .fhm-konfig .fhm-reiter button { flex: 1 1 auto; width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; white-space: nowrap; }
 .fhm-konfig .fhm-reiter button[aria-selected="true"] { background: var(--color-warm-2, #b5651d); color: #fff; border-color: transparent; }
 .fhm-konfig .fhm-reiterseite { display: flex; flex-direction: column; gap: 12px; }
@@ -1362,9 +1364,12 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
    Weichzeichnung, gestufte Linien, Pixel-Zeiger, Bewegung in Einzelbildern. Jeder Teil einzeln übersteuerbar. */
 
 /* Kontur und Schatten */
-#fantasy-hauptmenue.fhm-fx .fhm-titel { filter: var(--fhm-titel-filter) !important; }
-#fantasy-hauptmenue.fhm-fx :is(.fhm-obertitel, .fhm-untertitel, .fhm-eintrag, .fhm-heim, .fhm-ebenentitel) { text-shadow: var(--fhm-text-schatten) !important; }
-#fantasy-hauptmenue.fhm-fx.fhm-zeiger-leuchten .fhm-eintrag:is(:hover, :focus, .fhm-aktiv) { text-shadow: var(--fhm-text-schatten), 0 0 18px var(--fhm-akzent) !important; }
+/* Kontur und Schatten je Schrift (Titel per filter wegen Verlaufsfüllung, sonst text-shadow) */
+#fantasy-hauptmenue.fhm-fx-titel .fhm-titel { filter: var(--fhm-titel-filter) !important; }
+#fantasy-hauptmenue.fhm-fx-ober .fhm-obertitel { text-shadow: var(--fhm-schatten-ober) !important; }
+#fantasy-hauptmenue.fhm-fx-unter .fhm-untertitel { text-shadow: var(--fhm-schatten-unter) !important; }
+#fantasy-hauptmenue.fhm-fx-menue :is(.fhm-eintrag, .fhm-heim, .fhm-ebenentitel) { text-shadow: var(--fhm-schatten-menue) !important; }
+#fantasy-hauptmenue.fhm-fx-menue.fhm-zeiger-leuchten .fhm-eintrag:is(:hover, :focus, .fhm-aktiv) { text-shadow: var(--fhm-schatten-menue), 0 0 18px var(--fhm-akzent) !important; }
 
 /* Titelfüllung in harten Farbstufen (wie Titelschriften alter Konsolenspiele) */
 #fantasy-hauptmenue.fhm-titelfuellung-stufen .fhm-titel {
@@ -1451,6 +1456,9 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 /* Einstellungsfenster: Effektzeilen */
 .fhm-konfig .fhm-effektfelder { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .fhm-konfig .fhm-effektfelder input[type="range"] { flex: 1; min-width: 120px; }
+.fhm-konfig .fhm-textfx { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; }
+.fhm-konfig .fhm-textfx-titel { font-size: 0.85em; opacity: 0.75; }
+.fhm-konfig .fhm-textfx .fhm-knopfwahl span { min-width: 0; padding: 3px 8px; }
 .fhm-konfig .fhm-schriftwarnung { margin: 0 0 6px; padding: 6px 10px; border-left: 3px solid #c08a1e; background: rgba(192, 138, 30, 0.12); font-size: 0.9em; }
 
 /* Neuaufbau nach Einstellungsänderung: sofort sichtbar, keine Einblendungen */

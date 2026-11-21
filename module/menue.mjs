@@ -131,7 +131,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   const fx = effekteWirksam(k);
   klassen.push(`fhm-profil-${fx.profil}`, `fhm-linie-${fx.linie}`, `fhm-zeiger-${fx.zeiger}`, `fhm-bewegung-${fx.bewegung}`,
     fx.band ? "fhm-band" : "", fx.titelLinie ? "" : "fhm-ohne-titellinie", fx.stufen ? "fhm-titelfuellung-stufen" : "",
-    fx.kontur > 0 || fx.schatten !== "aus" ? "fhm-fx" : "");
+    ...Object.entries(fx.text).map(([p, t]) => (t.kontur > 0 || t.schatten !== "aus" ? `fhm-fx-${p}` : "")));
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
     role: sichtbar ? "region" : "dialog", "aria-modal": sichtbar ? null : "true", "aria-label": k.titel || game.world?.title || "",
@@ -301,15 +301,16 @@ const hexRgba = (hex, a) => { const n = parseInt(String(hex).slice(1), 16); retu
  * kleinere Texte per text-shadow. „hart“: versetzt ohne Weichzeichnung (Pixelgrafik), „weich“: klassisch.
  */
 function effektVariablen(fx, f) {
-  const k = fx.kontur, kf = fx.konturFarbe, sf = fx.schattenFarbe;
+  const kf = fx.konturFarbe, sf = fx.schattenFarbe;
   const kontur = (n) => (n > 0 ? [`${n}px 0 0 ${kf}`, `-${n}px 0 0 ${kf}`, `0 ${n}px 0 ${kf}`, `0 -${n}px 0 ${kf}`] : []);
-  const titelFilter = [...kontur(k).map((s) => `drop-shadow(${s})`),
-    fx.schatten === "hart" ? `drop-shadow(0.045em 0.045em 0 ${sf})` : fx.schatten === "weich" ? `drop-shadow(0 0.04em 0.12em ${hexRgba(sf, 0.75)})` : ""].filter(Boolean);
-  const klein = Math.min(k, 2);
-  const textSchatten = [...kontur(klein), fx.schatten === "hart" ? `${klein + 2}px ${klein + 2}px 0 ${sf}` : fx.schatten === "weich" ? `0 2px 8px ${hexRgba(sf, 0.85)}` : ""].filter(Boolean);
+  const t = fx.text.titel;
+  const titelFilter = [...kontur(t.kontur).map((s) => `drop-shadow(${s})`),
+    t.schatten === "hart" ? `drop-shadow(0.045em 0.045em 0 ${sf})` : t.schatten === "weich" ? `drop-shadow(0 0.04em 0.12em ${hexRgba(sf, 0.75)})` : ""].filter(Boolean);
+  const textSchatten = ({ kontur: n, schatten }) => [...kontur(n),
+    schatten === "hart" ? `${Math.min(n, 2) + 2}px ${Math.min(n, 2) + 2}px 0 ${sf}` : schatten === "weich" ? `0 2px 8px ${hexRgba(sf, 0.85)}` : ""].filter(Boolean).join(", ") || "none";
   return {
     "--fhm-titel-filter": titelFilter.join(" ") || "none",
-    "--fhm-text-schatten": textSchatten.join(", ") || "none",
+    ...Object.fromEntries(["ober", "unter", "menue"].map((p) => [`--fhm-schatten-${p}`, textSchatten(fx.text[p])])),
     "--fhm-linie-farbe": fx.linienFarbe || f.akzent,
     "--fhm-band-farbe": fx.bandFarbe || f.schatten,
     "--fhm-band-alpha": String(fx.bandDeckkraft / 100),

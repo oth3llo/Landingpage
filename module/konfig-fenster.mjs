@@ -1,5 +1,5 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, EFFEKT_WAHL, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, TEXTPLAETZE, EFFEKT_WAHL, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen } from "./menue.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
 import { kategorien } from "./bereiche.mjs";
@@ -76,6 +76,11 @@ export class KonfigFenster extends ApplicationV2 {
     const effZeile = (n, farbe, vorgabe, hinweis) => zeile(t(`Effekte.${n}`), el("div", { class: "fhm-effektfelder" },
       knopfwahl(`fx.${n}`, EFFEKT_WAHL[n], ef[n], (w) => (w === "auto" ? t("Effekte.Auto") : t(`Effekte.Wert.${n}.${w}`))),
       farbe ? farbfeld(`fx.${farbe}`, ef[farbe], vorgabe) : null), hinweis);
+    // Kontur und Schatten je Schrift: "" = wie die allgemeine Einstellung darüber
+    const textFxZeile = (p) => zeile(t(`Effekte.Platz.${p}`), el("div", { class: "fhm-effektfelder fhm-textfx" },
+      ...["kontur", "schatten"].flatMap((n) => [
+        el("span", { class: "fhm-textfx-titel", text: t(`Effekte.${n}`) }),
+        knopfwahl(`fxt.${p}.${n}`, ["", ...EFFEKT_WAHL[n].filter((w) => w !== "auto")], ef.text[p][n], (w) => (w === "" ? t("Effekte.WieOben") : t(`Effekte.Wert.${n}.${w}`)))])));
     // mehr als zwei Schriftfamilien in Titel, Zeile darüber, Untertitel und Menü?
     const familien = new Set([k.schrift, k.schriftOber || k.schrift, k.schriftUnter || k.schrift, k.schriftMenue || k.schrift].map((s) => s || "stil"));
     // Ton: Datei, Lautstärke in Prozent (mal Foundrys Regler), Probehören
@@ -94,6 +99,7 @@ export class KonfigFenster extends ApplicationV2 {
     return el("div", { class: "fhm-konfig-inhalt" },
       el("nav", { class: "fhm-reiter", role: "tablist" }, ["start", "bild", "titel", "effekte", "menue", "gruppe", "ton"].map((r) => el("button", {
         type: "button", role: "tab", "data-reiter-knopf": r, "aria-selected": String(this.reiter === r) }, icon(REITER_ICON[r]), el("span", { text: t(`Konfig.Reiter.${r}`) })))),
+      el("div", { class: "fhm-reiterseiten" },
       el("section", { class: "fhm-reiterseite", "data-reiter": "start", hidden: this.reiter !== "start" },
       el("div", { class: "fhm-vorlage" },
         el("label", { text: t("Konfig.Vorlage") }),
@@ -236,6 +242,9 @@ export class KonfigFenster extends ApplicationV2 {
           effZeile("kontur", "konturFarbe", "#120a05", t("Effekte.KonturHinweis")),
           effZeile("schatten", "schattenFarbe", "#000000"),
           effZeile("titelLinie")),
+        el("fieldset", {}, el("legend", { text: t("Effekte.JeSchrift") }),
+          el("p", { class: "hint", text: t("Effekte.JeSchriftHinweis") }),
+          ...TEXTPLAETZE.map(textFxZeile)),
         el("fieldset", {}, el("legend", { text: t("Effekte.Linien") }),
           effZeile("linie", "linienFarbe", "#d9b56c", t("Effekte.LinieHinweis"))),
         el("fieldset", {}, el("legend", { text: t("Effekte.Menue") }),
@@ -250,7 +259,7 @@ export class KonfigFenster extends ApplicationV2 {
         el("p", { class: "hint", text: t("Konfig.LautstaerkeHinweis") }),
         zeile(t("Konfig.Musik"), tonZeile("musik", "musik"), t("Konfig.MusikHinweis")),
         zeile(t("Konfig.KlangHover"), tonZeile("klangHover", "hover")),
-        zeile(t("Konfig.KlangKlick"), tonZeile("klangKlick", "klick")))),
+        zeile(t("Konfig.KlangKlick"), tonZeile("klangKlick", "klick"))))),
       el("footer", { class: "form-footer fhm-konfig-fuss" },
         el("button", { type: "button", "data-knopf": "zuruecksetzen" }, icon("fa-solid fa-rotate-left"), el("span", { text: t("Konfig.Zuruecksetzen") })),
         el("button", { type: "button", "data-knopf": "vorschau" }, icon("fa-solid fa-eye"), el("span", { text: t("Konfig.Vorschau") })),
@@ -342,6 +351,7 @@ export class KonfigFenster extends ApplicationV2 {
         ...Object.fromEntries(Object.keys(EFFEKT_WAHL).map((n) => [n, this.element.querySelector(`input[name="fx.${n}"]:checked`)?.value ?? "auto"])),
         ...Object.fromEntries(EFFEKT_FARBEN.map((n) => [n, wert(`fx.${n}`)])),
         bandDeckkraft: Number(wert("fx.bandDeckkraft") || 55),
+        text: Object.fromEntries(TEXTPLAETZE.map((p) => [p, Object.fromEntries(["kontur", "schatten"].map((n) => [n, this.element.querySelector(`input[name="fxt.${p}.${n}"]:checked`)?.value ?? ""]))])),
       },
       schriftStil: Object.fromEntries(SCHRIFTPLAETZE.map((p) => [p, { gewicht: this.element.querySelector(`input[name="gew.${p}"]:checked`)?.value ?? "", farbe: wert(`farbe.${p}`), groesse: Number(wert(`gr.${p}`) || 100) }])),
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"), titelAusAkt: f.titelAusAkt.checked,

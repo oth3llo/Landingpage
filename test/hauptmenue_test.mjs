@@ -599,6 +599,14 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const e = await eigen.$eval("#fantasy-hauptmenue", (w) => ({ k: w.className, filter: getComputedStyle(w.querySelector(".fhm-titel")).filter, lf: w.style.getPropertyValue("--fhm-linie-farbe") }));
   pruefe(e.k.includes("fhm-profil-pixel") && !e.k.includes("fhm-band") && e.k.includes("fhm-linie-fein") && e.filter.includes("rgb(255, 0, 0) 3px 0px 0px") && e.lf === "#00ff00", "einzelne Effekte und Farben übersteuern das Profil");
   await eigen.close();
+  // je Schrift: Titel ohne Kontur, Menü mit 3 px und hartem Schatten, Untertitel ganz ohne, Zeile darüber wie allgemein
+  const jeSchrift = await seite({ vorher: `game.system = { id: "pf2e" }; ${basis}, obertitel: "Oben", effekte: { profil: "glatt", kontur: "1", konturFarbe: "#ff0000", schatten: "weich", text: { titel: { kontur: "0" }, menue: { kontur: "3", schatten: "hart" }, unter: { kontur: "0", schatten: "aus" } } } });` });
+  const js = await jeSchrift.$eval("#fantasy-hauptmenue", (w) => ({ k: w.className, titel: getComputedStyle(w.querySelector(".fhm-titel")).filter, ober: getComputedStyle(w.querySelector(".fhm-obertitel")).textShadow, menue: getComputedStyle(w.querySelector(".fhm-eintrag")).textShadow }));
+  pruefe(!js.titel.includes("rgb(255, 0, 0)") && js.titel.includes("drop-shadow"), "je Schrift: Titel ohne Kontur, Schatten wie allgemein");
+  pruefe(js.ober.includes("rgb(255, 0, 0) 1px 0px 0px"), "je Schrift: Zeile darüber folgt der allgemeinen Wahl");
+  pruefe(js.menue.includes("rgb(255, 0, 0) 3px 0px 0px") && js.menue.includes("4px 4px 0px"), "je Schrift: Menü mit eigener Kontur und hartem Schatten");
+  pruefe(js.k.includes("fhm-fx-titel") && js.k.includes("fhm-fx-menue") && !js.k.includes("fhm-fx-unter"), "je Schrift: Untertitel ganz ohne Effekt");
+  await jeSchrift.close();
   // Einstellungsfenster
   const sl = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2, schrift: "Pixelify Sans", schriftOber: "Alegreya SC", schriftUnter: "Cinzel" });` });
   await sl.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
@@ -609,9 +617,11 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await sl.fill('#fantasy-hauptmenue-konfig input[data-farbfeld="fx.bandFarbe"]', "#223344");
   await sl.fill('#fantasy-hauptmenue-konfig input[name="fx.bandDeckkraft"]', "80");
   pruefe(await sl.$eval('#fantasy-hauptmenue-konfig .fhm-schriftwarnung', (w) => w.textContent.includes("3")), "Hinweis bei mehr als zwei Schriftfamilien");
+  await sl.click('#fantasy-hauptmenue-konfig input[name="fxt.unter.schatten"][value="hart"]');
+  await sl.click('#fantasy-hauptmenue-konfig input[name="fxt.menue.kontur"][value="0"]');
   await sl.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');
   const fx = await sl.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration").effekte);
-  pruefe(fx.linie === "graviert" && fx.bandFarbe === "#223344" && fx.bandDeckkraft === 80 && fx.profil === "auto", "Effekt-Einstellungen gespeichert");
+  pruefe(fx.linie === "graviert" && fx.text.unter.schatten === "hart" && fx.text.menue.kontur === "0" && fx.text.titel.kontur === "" && fx.bandFarbe === "#223344" && fx.bandDeckkraft === 80 && fx.profil === "auto", "Effekt-Einstellungen gespeichert");
   await sl.close();
 }
 
@@ -796,6 +806,23 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="titel"]');
   pruefe(sichtbar && weg && (await page.$eval('#fantasy-hauptmenue-konfig input[name="untertitel"]', (e) => e.value)) === "Reitertest", "Reiterwechsel zeigt die Felder, Eingaben bleiben erhalten");
   pruefe(await page.$$eval('#fantasy-hauptmenue-konfig select[name="schriftOber"] option, #fantasy-hauptmenue-konfig select[name="schriftUnter"] option', (l) => l.some((o) => o.value === "" && o.textContent === "wie der Titel")), "Überschrift, Untertitel, Menü: Vorgabe „wie der Titel“");
+  // Reiter und Knopfleiste liegen fest, nur die Seite dazwischen rollt (Fenster so hoch wie in Foundry begrenzt)
+  const band = await page.evaluate(async () => {
+    const f = document.getElementById("fantasy-hauptmenue-konfig");
+    Object.assign(f.style, { display: "flex", flexDirection: "column", height: "420px", width: "720px" });
+    Object.assign(f.querySelector(".window-content").style, { flex: "1", minHeight: "0" });
+    const lage = () => [f.querySelector(".fhm-reiter").getBoundingClientRect().top, f.querySelector(".fhm-konfig-fuss").getBoundingClientRect().top];
+    const rolle = f.querySelector(".fhm-reiterseiten");
+    const vorher = lage();
+    rolle.scrollTop = 300;
+    await new Promise((r) => requestAnimationFrame(r));
+    const nachher = lage();
+    const fuss = f.querySelector(".fhm-konfig-fuss").getBoundingClientRect();
+    const res = { gerollt: rolle.scrollTop > 0, fest: vorher.every((v, i) => Math.abs(v - nachher[i]) < 1), imFenster: fuss.bottom <= f.getBoundingClientRect().bottom + 1 };
+    f.style.cssText = ""; f.querySelector(".window-content").style.cssText = "";
+    return res;
+  });
+  pruefe(band.gerollt && band.fest && band.imFenster, "Reiter oben und Knöpfe unten bleiben beim Rollen stehen");
   await page.fill('#fantasy-hauptmenue-konfig input[name="untertitel"]', "");
   await page.addStyleTag({ content: "#fantasy-hauptmenue-konfig .fhm-reiterseite[hidden] { display: flex !important; }" });
   pruefe(await page.$eval("#fantasy-hauptmenue-konfig", (f) => f.tagName === "FORM" && f.querySelectorAll(".fhm-eintraege li").length === 5), "Fenster mit fünf Vorgabe-Einträgen");

@@ -403,7 +403,7 @@
       "Linien": "Linien",
       "Menue": "Menü",
       "BewegungTitel": "Bewegung und Partikel",
-      "KonturHinweis": "Kontur und Schatten gelten für Titel, Zeile darüber, Untertitel und Menü; kleine Texte erhalten höchstens 2 px Kontur.",
+      "KonturHinweis": "Allgemeine Kontur und allgemeiner Schatten für Titel, Zeile darüber, Untertitel und Menü. Darunter lässt sich jede Schrift einzeln abweichend einstellen.",
       "LinieHinweis": "Gilt für die Linie der Leiste und die Zierlinie unter dem Titel. Farbe: Standard ist die Akzentfarbe.",
       "Wert": {
         "profil": {
@@ -447,6 +447,15 @@
           "rund": "rund",
           "pixel": "Pixel"
         }
+      },
+      "JeSchrift": "Je Schrift",
+      "JeSchriftHinweis": "Kontur und Schatten für jede Schrift einzeln. „wie oben“ übernimmt die allgemeine Wahl darüber (kleine Texte dann mit höchstens 2 px Kontur).",
+      "WieOben": "wie oben",
+      "Platz": {
+        "titel": "Titel",
+        "ober": "Zeile über dem Titel",
+        "unter": "Untertitel",
+        "menue": "Menü"
       }
     }
   }

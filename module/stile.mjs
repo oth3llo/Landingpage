@@ -73,6 +73,11 @@ export function effekteWirksam(k) {
     linie: wert("linie"), zeiger: wert("zeiger"), band: wert("band") === "an", bewegung: wert("bewegung"), partikel: wert("partikel"),
     konturFarbe: e.konturFarbe || "#120a05", schattenFarbe: e.schattenFarbe || "#000000",
     linienFarbe: e.linienFarbe, bandFarbe: e.bandFarbe, bandDeckkraft: e.bandDeckkraft,
+    // je Schrift: eigene Wahl oder die allgemeine; geerbte Kontur bei kleinen Texten höchstens 2 px
+    text: Object.fromEntries(Object.entries(e.text ?? {}).map(([p, t]) => {
+      const kontur = t.kontur !== "" ? Number(t.kontur) : p === "titel" ? Number(wert("kontur")) : Math.min(Number(wert("kontur")), 2);
+      return [p, { kontur, schatten: t.schatten || wert("schatten") }];
+    })),
     // „Goldglanz“ wird im Pixelprofil zu harten Farbstufen
     stufen: k.titelStil === "stufen" || (profil === "pixel" && k.titelStil === "glanz"),
   };
