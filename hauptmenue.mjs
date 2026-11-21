@@ -1,5 +1,5 @@
 // Fantasy-Hauptmenü: Startbildschirm im Stil moderner Fantasy-Rollenspiele für Foundry VTT.
-import { MODUL_ID, STANDARD, bereicheErgaenzen, konfigurationLesen, t } from "./module/konfiguration.mjs";
+import { MODUL_ID, STANDARD, bereicheErgaenzen, istVideo, konfigurationLesen, t, wirksam } from "./module/konfiguration.mjs";
 import { istOffen, oeffnen, oeffnungsgrund, schliessen } from "./module/menue.mjs";
 import { KonfigFenster } from "./module/konfig-fenster.mjs";
 import { SchriftenFenster, schriftenEinbinden } from "./module/schriftimport.mjs";
@@ -30,6 +30,31 @@ Hooks.once("init", () => {
   });
 });
 
+// Früh (vor dem Aufbau der Spielfläche): Vorhang mit dem Hintergrund zeigen und das Bild vorladen,
+// damit beim Betreten der Welt nicht erst die Szene aufblitzt und die Startseite ohne Wartezeit erscheint.
+Hooks.once("setup", () => {
+  try {
+    if (!sollBeimStartZeigen()) return;
+    const k = konfigurationLesen();
+    const quelle = wirksam(k).hintergrund || game.world?.background || "";
+    const vorhang = document.createElement("div");
+    vorhang.id = "fhm-vorhang";
+    if (quelle && !istVideo(quelle)) {
+      vorhang.style.backgroundImage = `url("${quelle.replace(/"/g, "%22")}")`;
+      const bild = new Image(); bild.decoding = "async"; bild.src = quelle; // landet im Zwischenspeicher für die Startseite
+    }
+    document.body.append(vorhang);
+    setTimeout(() => vorhangWeg(), 30000); // Rückfall, falls „ready“ nie kommt
+  } catch { /* Vorhang ist nur Kosmetik */ }
+});
+
+function vorhangWeg() {
+  const v = document.getElementById("fhm-vorhang");
+  if (!v) return;
+  v.classList.add("fhm-weg");
+  setTimeout(() => v.remove(), 400);
+}
+
 Hooks.once("ready", async () => {
   schriftenEinbinden();
   // Einmalig: Einstellungen aus Fassungen vor den Bereichen um Gruppe, Lore, Karte, Personen, Quests ergänzen
@@ -44,8 +69,10 @@ Hooks.once("ready", async () => {
   game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen" && !ausgenommen()) oeffnen(); });
   if (sollBeimStartZeigen()) {
     try { sessionStorage.setItem(SITZUNG, "1"); } catch { /* privates Fenster */ }
-    oeffnen(null, { grund: "start" });
+    await oeffnen(null, { grund: "start" });
   }
+  // Vorhang erst nach dem ersten Bild der Startseite entfernen (kein Aufblitzen der Szene)
+  requestAnimationFrame(() => requestAnimationFrame(vorhangWeg));
   // Pause: Startseite zeigen; endet die Pause, schließt sich eine dadurch geöffnete Startseite wieder
   Hooks.on("pauseGame", (pausiert) => {
     const k = konfigurationLesen();

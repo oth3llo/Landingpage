@@ -134,7 +134,7 @@
       register(m, k, o) { defs[`${m}.${k}`] = o; if (!(`${m}.${k}` in werte)) werte[`${m}.${k}`] = structuredClone(o.default); },
       registerMenu(m, k, o) { window.__menues[`${m}.${k}`] = o; },
       get(m, k) { if (m === "core") return 0.5; return structuredClone(werte[`${m}.${k}`]); },
-      async set(m, k, v) { werte[`${m}.${k}`] = structuredClone(v); return v; },
+      async set(m, k, v) { werte[`${m}.${k}`] = structuredClone(v); defs[`${m}.${k}`]?.onChange?.(structuredClone(v)); Hooks.callAll("updateSetting", { key: `${m}.${k}`, value: v }); return v; },
       sheet: null,
     },
     keybindings: { register(m, k, o) { window.__tasten[`${m}.${k}`] = o; } },

@@ -55,6 +55,10 @@ export class KonfigFenster extends ApplicationV2 {
           el("div", { class: "fhm-knopfwahl", role: "radiogroup", "aria-label": `${t(label)}: ${t("Konfig.Gewicht")}` }, ["", "300", "400", "700"].map((g) => el("label", { title: t(`Gewicht.${g || "standard"}`) },
             el("input", { type: "radio", name: `gew.${platz}`, value: g, checked: st.gewicht === g }),
             el("span", { text: t(`Gewicht.${g || "standard"}`), style: g ? { "font-weight": g } : null })))),
+          el("label", { class: "fhm-groesse", title: t("Konfig.Groesse") },
+            icon("fa-solid fa-text-height"),
+            el("input", { type: "range", name: `gr.${platz}`, min: "50", max: "200", step: "5", value: String(st.groesse), "aria-label": `${t(label)}: ${t("Konfig.Groesse")}` }),
+            el("output", { "data-gr-anzeige": platz, text: `${st.groesse} %` })),
           el("span", { class: "fhm-schriftfarbe" },
             el("input", { type: "hidden", name: `farbe.${platz}`, value: st.farbe }),
             el("input", { type: "color", "data-schriftfarbe": platz, value: st.farbe || "#e8dcc0", title: t("Konfig.Schriftfarbe"), "aria-label": `${t(label)}: ${t("Konfig.Schriftfarbe")}`, class: st.farbe ? null : "fhm-farbe-standard" }),
@@ -74,6 +78,12 @@ export class KonfigFenster extends ApplicationV2 {
       farbe ? farbfeld(`fx.${farbe}`, ef[farbe], vorgabe) : null), hinweis);
     // mehr als zwei Schriftfamilien in Titel, Zeile darüber, Untertitel und Menü?
     const familien = new Set([k.schrift, k.schriftOber || k.schrift, k.schriftUnter || k.schrift, k.schriftMenue || k.schrift].map((s) => s || "stil"));
+    // Ton: Datei, Lautstärke in Prozent (mal Foundrys Regler), Probehören
+    const tonZeile = (feld, art) => el("div", { class: "fhm-tonzeile" },
+      pfad(feld, "audio"),
+      el("input", { type: "range", name: `ton.${art}`, min: "0", max: "100", step: "5", value: String(k.lautstaerke[art]), "aria-label": `${t("Konfig.Lautstaerke")}: ${t(`Konfig.${feld === "musik" ? "Musik" : feld === "klangHover" ? "KlangHover" : "KlangKlick"}`)}` }),
+      el("output", { "data-ton-anzeige": art, text: `${k.lautstaerke[art]} %` }),
+      el("button", { type: "button", "data-ton-probe": art, "data-feld": feld, title: t("Konfig.Probe"), "aria-label": t("Konfig.Probe") }, icon("fa-solid fa-play")));
     const googleKnopf = () => el("button", { type: "button", "data-knopf": "schriften", class: "fhm-google-knopf", title: t("Schriften.MenueKnopf") }, icon("fa-brands fa-google"), el("span", { text: t("Schriften.Kurz") }));
     const pfad = (name, typ) => el("span", { class: "fhm-pfad" },
       el("input", { type: "text", name, value: k[name], placeholder: t(`Konfig.Platzhalter.${name}`) }),
@@ -237,9 +247,10 @@ export class KonfigFenster extends ApplicationV2 {
           effZeile("partikel"))),
       el("section", { class: "fhm-reiterseite", "data-reiter": "ton", hidden: this.reiter !== "ton" },
       el("fieldset", {}, el("legend", { text: t("Konfig.Ton") }),
-        zeile(t("Konfig.Musik"), pfad("musik", "audio"), t("Konfig.MusikHinweis")),
-        zeile(t("Konfig.KlangHover"), pfad("klangHover", "audio")),
-        zeile(t("Konfig.KlangKlick"), pfad("klangKlick", "audio")))),
+        el("p", { class: "hint", text: t("Konfig.LautstaerkeHinweis") }),
+        zeile(t("Konfig.Musik"), tonZeile("musik", "musik"), t("Konfig.MusikHinweis")),
+        zeile(t("Konfig.KlangHover"), tonZeile("klangHover", "hover")),
+        zeile(t("Konfig.KlangKlick"), tonZeile("klangKlick", "klick")))),
       el("footer", { class: "form-footer fhm-konfig-fuss" },
         el("button", { type: "button", "data-knopf": "zuruecksetzen" }, icon("fa-solid fa-rotate-left"), el("span", { text: t("Konfig.Zuruecksetzen") })),
         el("button", { type: "button", "data-knopf": "vorschau" }, icon("fa-solid fa-eye"), el("span", { text: t("Konfig.Vorschau") })),
@@ -261,6 +272,12 @@ export class KonfigFenster extends ApplicationV2 {
   _onFirstRender(...args) {
     super._onFirstRender?.(...args);
     const form = this.element;
+    form.addEventListener("input", (ev) => {
+      const m = /^ton\.(\w+)$/.exec(ev.target.name ?? "");
+      if (m) form.querySelector(`[data-ton-anzeige="${m[1]}"]`).textContent = `${ev.target.value} %`;
+      const g = /^gr\.(\w+)$/.exec(ev.target.name ?? "");
+      if (g) form.querySelector(`[data-gr-anzeige="${g[1]}"]`).textContent = `${ev.target.value} %`;
+    });
     form.addEventListener("submit", (ev) => ev.preventDefault());
     form.addEventListener("click", (ev) => { if (ev.target.closest(".fhm-konfig-inhalt")) this.#klick(ev); });
     form.addEventListener("change", (ev) => {
@@ -320,12 +337,13 @@ export class KonfigFenster extends ApplicationV2 {
     const k = {
       stil: wert("stil"), thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"), kartenSchrift: wert("kartenSchrift"), leseSchrift: wert("leseSchrift"),
       schriftOber: wert("schriftOber"), schriftUnter: wert("schriftUnter"), schriftMenue: wert("schriftMenue"),
+      lautstaerke: { musik: Number(wert("ton.musik") || 0), hover: Number(wert("ton.hover") || 0), klick: Number(wert("ton.klick") || 0) },
       effekte: {
         ...Object.fromEntries(Object.keys(EFFEKT_WAHL).map((n) => [n, this.element.querySelector(`input[name="fx.${n}"]:checked`)?.value ?? "auto"])),
         ...Object.fromEntries(EFFEKT_FARBEN.map((n) => [n, wert(`fx.${n}`)])),
         bandDeckkraft: Number(wert("fx.bandDeckkraft") || 55),
       },
-      schriftStil: Object.fromEntries(SCHRIFTPLAETZE.map((p) => [p, { gewicht: this.element.querySelector(`input[name="gew.${p}"]:checked`)?.value ?? "", farbe: wert(`farbe.${p}`) }])),
+      schriftStil: Object.fromEntries(SCHRIFTPLAETZE.map((p) => [p, { gewicht: this.element.querySelector(`input[name="gew.${p}"]:checked`)?.value ?? "", farbe: wert(`farbe.${p}`), groesse: Number(wert(`gr.${p}`) || 100) }])),
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"), titelAusAkt: f.titelAusAkt.checked,
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
       titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,
@@ -365,6 +383,18 @@ export class KonfigFenster extends ApplicationV2 {
         this.entwurf = vervollstaendigen(k);
         this.render();
       } }).render(true);
+    }
+    if (b.dataset.tonProbe) {
+      const art = b.dataset.tonProbe, src = this.element.elements[b.dataset.feld].value.trim();
+      if (!src) return ui.notifications?.warn(t("Konfig.ProbeLeer"));
+      const prozent = Number(this.element.elements[`ton.${art}`].value) / 100;
+      const regler = (n) => { try { return Number(game.settings.get("core", n)) || 0; } catch { return 0.5; } };
+      const v = prozent * regler(art === "musik" ? "globalPlaylistVolume" : "globalInterfaceVolume");
+      this.probe?.stop?.();
+      const s = await foundry.audio?.AudioHelper?.play({ src, volume: v, loop: false }, false)?.catch?.(() => null);
+      this.probe = s;
+      if (art === "musik" && s) setTimeout(() => { if (this.probe === s) s.fade ? s.fade(0, { duration: 600 }).then(() => s.stop?.()) : s.stop?.(); }, 6000);
+      return;
     }
     if (b.dataset.farbfeldZurueck) {
       const n = b.dataset.farbfeldZurueck;

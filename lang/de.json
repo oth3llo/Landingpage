@@ -215,7 +215,12 @@
       "SchriftenHinweis": "Je Schrift: Stärke über die Knöpfe, Farbe über das Farbfeld. „Standard“ und eine blasse Farbe bedeuten: so, wie es der Stil vorsieht. Stärken gibt es nur, wenn die Schrift sie hat; sonst rechnet der Browser sie nach.",
       "SpielerAuto": "Spieler: automatisch",
       "SpielerKeiner": "kein Spieler (NSC)",
-      "SchriftWarnung": "Titel, Zeile darüber, Untertitel und Menü nutzen {n} Schriftfamilien. Zwei wirken meist ruhiger, etwa eine für den Titel und eine für den Rest."
+      "SchriftWarnung": "Titel, Zeile darüber, Untertitel und Menü nutzen {n} Schriftfamilien. Zwei wirken meist ruhiger, etwa eine für den Titel und eine für den Rest.",
+      "Lautstaerke": "Lautstärke",
+      "LautstaerkeHinweis": "Regler je Ton in Prozent; sie wirken zusätzlich zu Foundrys Lautstärke für Playlists (Musik) bzw. Oberfläche (Klänge). Mit ▶ probehören.",
+      "Probe": "Probehören",
+      "ProbeLeer": "Erst eine Tondatei wählen.",
+      "Groesse": "Schriftgröße (100 % = Vorgabe)"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {

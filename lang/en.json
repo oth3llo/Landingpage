@@ -215,7 +215,12 @@
       "SchriftenHinweis": "Per font: weight via the buttons, colour via the colour field. “Default” and a faded colour mean: as the style intends. Weights exist only if the font has them; otherwise the browser synthesises them.",
       "SpielerAuto": "Player: automatic",
       "SpielerKeiner": "no player (NPC)",
-      "SchriftWarnung": "Title, line above, subtitle and menu use {n} font families. Two usually look calmer, e.g. one for the title and one for the rest."
+      "SchriftWarnung": "Title, line above, subtitle and menu use {n} font families. Two usually look calmer, e.g. one for the title and one for the rest.",
+      "Lautstaerke": "Volume",
+      "LautstaerkeHinweis": "Per-sound sliders in percent, applied on top of Foundry's playlist (music) and interface (sounds) volume. Press ▶ to preview.",
+      "Probe": "Preview",
+      "ProbeLeer": "Choose a sound file first.",
+      "Groesse": "Font size (100 % = default)"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {

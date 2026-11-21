@@ -130,6 +130,9 @@ export function vervollstaendigen(roh) {
   for (const f of ["schriftOber", "schriftUnter", "schriftMenue"]) k[f] = String(k[f] ?? "");
   // Stärke ("" = Standard des Stils, 300, 400, 700) und Farbe ("" = Standard) je Schriftplatz
   const altStil = roh && typeof roh === "object" && roh.schriftStil && typeof roh.schriftStil === "object" ? roh.schriftStil : null;
+  // Lautstärke je Ton in Prozent, multipliziert mit Foundrys Reglern (Playlist bzw. Oberfläche)
+  const lt = k.lautstaerke && typeof k.lautstaerke === "object" ? k.lautstaerke : {};
+  k.lautstaerke = Object.fromEntries(["musik", "hover", "klick"].map((n) => [n, Number.isFinite(Number(lt[n])) ? Math.min(100, Math.max(0, Math.round(Number(lt[n])))) : 100]));
   const ef = k.effekte && typeof k.effekte === "object" ? k.effekte : {};
   k.effekte = {
     ...Object.fromEntries(Object.entries(EFFEKT_WAHL).map(([n, werte]) => [n, werte.includes(String(ef[n])) ? String(ef[n]) : "auto"])),
@@ -140,7 +143,8 @@ export function vervollstaendigen(roh) {
     const e = altStil?.[p] ?? {};
     let gewicht = ["300", "400", "700"].includes(String(e.gewicht)) ? String(e.gewicht) : "";
     if (!altStil && p === "titel" && ["300", "700"].includes(String(k.gewicht))) gewicht = String(k.gewicht); // frühere gemeinsame Schriftstärke
-    return [p, { gewicht, farbe: /^#[0-9a-f]{6}$/i.test(e.farbe ?? "") ? e.farbe : "" }];
+    const groesse = Number.isFinite(Number(e.groesse)) ? Math.min(200, Math.max(50, Math.round(Number(e.groesse)))) : 100;
+    return [p, { gewicht, farbe: /^#[0-9a-f]{6}$/i.test(e.farbe ?? "") ? e.farbe : "", groesse }];
   }));
   k.leseSchrift = String(k.leseSchrift ?? "");
   if (!EFFEKTE.includes(k.effekt)) k.effekt = STANDARD.effekt;

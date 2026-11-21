@@ -44,14 +44,14 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 - **Vorlagen** im Fenster: „Kino-Leiste“ und „Zeit der Asche (PF2e)“ setzen Anordnung, Titel und Oberfläche mit einem Klick; Menüeinträge bleiben erhalten.
 - Seitenleiste: Ankündigung (z. B. nächste Sitzung) und die Gruppe mit Bild, Spielername und Anwesenheit (bei der Leiste nur die Ankündigung).
 - Fußzeile mit wechselnden Tipps oder Zitaten wie auf einem Ladebildschirm.
-- Musik in Schleife (Playlist-Lautstärke, blendet beim Fortsetzen aus, Stummschalter außer bei der Leiste), Klänge beim Auswählen und Bestätigen (Oberflächen-Lautstärke).
+- Musik in Schleife (Playlist-Lautstärke mal eigenem Regler in Prozent, blendet beim Fortsetzen aus, Stummschalter außer bei der Leiste), Klänge beim Auswählen und Bestätigen (Oberflächen-Lautstärke).
 - Standardbeschriftungen in Foundrys Sprache: Deutsch, Englisch, Französisch, Spanisch, Portugiesisch (Brasilien), Italienisch. Eigene Beschriftungen ersetzen sie.
 - Bedienung mit Maus oder Tastatur: Pfeile oder W/S wählen (bei der Leiste auch links/rechts), Enter bestätigt, Esc setzt fort bzw. schließt das Lesefeld. Foundry erhält die Tasten währenddessen nicht.
 - „Bewegung reduzieren“ des Betriebssystems schaltet Kamerafahrt, Partikel und Einblendungen ab.
 
 ## Einstellen
 
-Das Fenster „Hauptmenü gestalten“ ist in Reiter gegliedert: Start (Vorlage, Stil, Farben, wann es erscheint), Bild & Akte, Effekte & Linien (Darstellungsprofil glatt/pixel mit Kontur, Schatten, Linienstil, Menü-Markierung, Band hinter dem Menü, Bewegung und Partikel, jeweils mit Farbwahl; „automatisch“ folgt dem Profil), Titel & Schrift (je eine Schrift für Titel, Zeile darüber, Untertitel, Menü, Karten und Fließtext, jeweils mit Stärke Standard/dünn/normal/fett als Knöpfe und frei wählbarer Farbe), Menü & Inhalte, Gruppe & Personen, Ton.
+Das Fenster „Hauptmenü gestalten“ ist in Reiter gegliedert: Start (Vorlage, Stil, Farben, wann es erscheint), Bild & Akte, Effekte & Linien (Darstellungsprofil glatt/pixel mit Kontur, Schatten, Linienstil, Menü-Markierung, Band hinter dem Menü, Bewegung und Partikel, jeweils mit Farbwahl; „automatisch“ folgt dem Profil), Titel & Schrift (je eine Schrift für Titel, Zeile darüber, Untertitel, Menü, Karten und Fließtext, jeweils mit Größe in Prozent, Stärke Standard/dünn/normal/fett als Knöpfe und frei wählbarer Farbe), Menü & Inhalte, Gruppe & Personen, Ton.
 
 Spieleinstellungen › Moduleinstellungen › Fantasy-Hauptmenü › **Hauptmenü gestalten** (nur Spielleitung). Dort auch:
 
@@ -74,6 +74,10 @@ Hooks: `fantasyHauptmenueGeoeffnet` (mit dem Wurzelelement) und `fantasyHauptmen
 ## Installieren
 
 `python3 foundry/hauptmenue/packen.py` erzeugt `foundry/fantasy-hauptmenue.zip`. Das ZIP so entpacken, dass `Data/modules/fantasy-hauptmenue/module.json` existiert, dann in der Welt unter „Module verwalten“ aktivieren. Für Installation und Updates über eine Manifest-URL fehlen in `module.json` noch `manifest` und `download`, sobald das Modul in einem öffentlichen Repo liegt.
+
+## Ohne Neuladen
+
+Gespeicherte Einstellungen wirken sofort bei allen verbundenen Spielern: Eine offene Startseite baut sich ohne Einblendung neu auf, ein offener Bereich bleibt offen, laufende Musik läuft weiter (neue Lautstärke greift sofort). Beim Betreten der Welt verdeckt ein Vorhang mit dem Hintergrundbild den Aufbau der Spielfläche; Einblendungen dauern höchstens etwa eine halbe Sekunde.
 
 ## Aktualisieren
 

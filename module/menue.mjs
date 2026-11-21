@@ -69,7 +69,7 @@ function hintergrund(k, f) {
   const huelle = el("div", { class: `fhm-hintergrund${k.kamerafahrt && !wenigBewegung() ? " fhm-kamerafahrt" : ""}` });
   if (!quelle) huelle.append(landschaft(f));
   else if (istVideo(quelle)) huelle.append(el("video", { src: quelle, autoplay: true, muted: true, loop: true, playsinline: true, "aria-hidden": "true" }));
-  else huelle.append(el("img", { src: quelle, alt: "", draggable: "false" }));
+  else huelle.append(el("img", { src: quelle, alt: "", draggable: "false", decoding: "async", fetchpriority: "high" }));
   const v = huelle.querySelector("video");
   if (v) v.muted = true; // Attribut allein reicht für Autoplay nicht in jedem Browser
   return huelle;
@@ -119,7 +119,7 @@ function fuss(k) {
 
 /** Öffnet das Menü. vorschau: Konfiguration aus dem Fenster statt aus der Einstellung. */
 /** grund: "start", "pause", "hand" … (eine durch die Pause geöffnete Startseite schließt sich mit deren Ende) */
-export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
+export async function oeffnen(vorschau = null, { grund = "hand", sofort = false, musik = null } = {}) {
   if (offen) return;
   const k = vorschau ? vervollstaendigen(vorschau) : konfigurationLesen();
   const f = farben(k);
@@ -127,6 +127,7 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   const sichtbar = k.oberflaeche === "sichtbar";
   const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, ...SCHRIFTPLAETZE.flatMap((p) => [k.schriftStil[p].gewicht ? `fhm-gew-${p}` : "", k.schriftStil[p].farbe ? `fhm-farbe-${p}` : ""]), PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", PROFILE[stilVon(k)].siegelAbdecken ? "fhm-siegel-abdecken" : "", ...[["titel", k.schrift], ["ober", k.schriftOber || k.schrift], ["unter", k.schriftUnter || k.schrift], ["menue", k.schriftMenue || k.schrift]].map(([teil, s]) => (/pixel/i.test(s) ? `fhm-pixel-${teil}` : "")), wenigBewegung() ? "fhm-ruhig" : ""];
   const sch = schriften(k);
+  if (sofort) klassen.push("fhm-sofort"); // Neuaufbau nach Einstellungsänderung: ohne Einblendung
   const fx = effekteWirksam(k);
   klassen.push(`fhm-profil-${fx.profil}`, `fhm-linie-${fx.linie}`, `fhm-zeiger-${fx.zeiger}`, `fhm-bewegung-${fx.bewegung}`,
     fx.band ? "fhm-band" : "", fx.titelLinie ? "" : "fhm-ohne-titellinie", fx.stufen ? "fhm-titelfuellung-stufen" : "",
@@ -134,7 +135,7 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
     role: sichtbar ? "region" : "dialog", "aria-modal": sichtbar ? null : "true", "aria-label": k.titel || game.world?.title || "",
-    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, ...effektVariablen(fx, f), "--fhm-schrift": sch.titel, "--fhm-schrift-ober": sch.ober, "--fhm-schrift-unter": sch.unter, "--fhm-schrift-menue": sch.menue, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-karte-name": sch.karteName, "--fhm-karte-text": sch.karteText, "--fhm-gewicht": k.gewicht, ...Object.fromEntries(SCHRIFTPLAETZE.flatMap((p) => [[`--fhm-gew-${p}`, k.schriftStil[p].gewicht || "inherit"], [`--fhm-farbe-${p}`, k.schriftStil[p].farbe || "inherit"]])), "--fhm-vignette": String(k.vignette / 100) },
+    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, ...effektVariablen(fx, f), "--fhm-schrift": sch.titel, "--fhm-schrift-ober": sch.ober, "--fhm-schrift-unter": sch.unter, "--fhm-schrift-menue": sch.menue, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-karte-name": sch.karteName, "--fhm-karte-text": sch.karteText, "--fhm-gewicht": k.gewicht, "--fhm-gr-karten": String((k.schriftStil.karten.groesse ?? 100) / 100), "--fhm-gr-lese": String((k.schriftStil.lese.groesse ?? 100) / 100), ...Object.fromEntries(SCHRIFTPLAETZE.flatMap((p) => [[`--fhm-gew-${p}`, k.schriftStil[p].gewicht || "inherit"], [`--fhm-farbe-${p}`, k.schriftStil[p].farbe || "inherit"]])), "--fhm-vignette": String(k.vignette / 100) },
   },
   hintergrund(k, f),
   k.effekt === "nebel" ? el("div", { class: "fhm-nebel", "aria-hidden": "true" }, el("i"), el("i")) : null,
@@ -161,22 +162,26 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   menueZeichnen();
   einhaengen(wurzel);
   document.body.classList.add("fhm-ohne-oberflaeche");
-  titelEinpassen(wurzel);
-  leisteEinpassen(wurzel);
-  pixelRunden(wurzel);
-  const passen = () => { titelEinpassen(wurzel); leisteEinpassen(wurzel); pixelRunden(wurzel); if (offen?.bereich?.art === "gruppe") kartenRaster(wurzel.querySelector(".fhm-panel")); };
+  // Reihenfolge: eingestellte Größen, dann Titel und Leiste einpassen, dann Pixelschriften runden
+  const passen = () => { if (!wurzel.isConnected) return; groessenAnwenden(wurzel, k); titelEinpassen(wurzel); leisteEinpassen(wurzel); pixelRunden(wurzel); if (offen?.bereich?.art === "gruppe") kartenRaster(wurzel.querySelector(".fhm-panel")); };
+  offen.passen = passen;
+  passen();
   window.addEventListener("resize", passen);
-  offen.stopp.push(() => window.removeEventListener("resize", passen));
-  document.fonts?.ready?.then(passen); // Schrift kann später laden und breiter sein
+  // Schriften werden erst beim ersten Gebrauch geladen; mit der Ersatzschrift gemessen wäre die Leiste falsch eingepasst.
+  // Daher die verwendeten Familien ausdrücklich laden und danach (und bei jedem späteren Nachladen) neu einpassen.
+  const nachgeladen = () => passen();
+  document.fonts?.addEventListener?.("loadingdone", nachgeladen);
+  offen.stopp.push(() => { window.removeEventListener("resize", passen); document.fonts?.removeEventListener?.("loadingdone", nachgeladen); });
+  schriftenLaden(wurzel).then(passen);
   document.body.classList.add("fhm-aktiv");
 
   // Bedienung
   wurzel.addEventListener("click", async (ev) => {
-    if (offen && await bereichKlick(ev, { wurzel, k: offen.k, zustand: offen.zustand, neu: bereichNeu })) { klang(offen?.k.klangKlick); return; }
+    if (offen && await bereichKlick(ev, { wurzel, k: offen.k, zustand: offen.zustand, neu: bereichNeu })) { klang(offen?.k.klangKlick, klangLautstaerke(offen?.k, "klick")); return; }
     const knopf = ev.target.closest("[data-index], [data-aktion], [data-akteur]");
     if (!knopf) return;
     if (knopf.dataset.aktion) return aktion(knopf.dataset.aktion, knopf);
-    if (knopf.dataset.akteur) { klang(offen?.k.klangKlick); return akteurOeffnen(globalThis.fromUuidSync?.(knopf.dataset.akteur)); }
+    if (knopf.dataset.akteur) { klang(offen?.k.klangKlick, klangLautstaerke(offen?.k, "klick")); return akteurOeffnen(globalThis.fromUuidSync?.(knopf.dataset.akteur)); }
     ausfuehren(offen?.liste[Number(knopf.dataset.index)]);
   });
   wurzel.addEventListener("pointerover", (ev) => { const b = ev.target.closest(".fhm-eintrag"); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); });
@@ -184,7 +189,7 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
     const b = ev.target.closest(".fhm-eintrag");
     if (!b || !offen) return;
     const i = Number(b.dataset.index);
-    if (i !== offen.zuletzt) { offen.zuletzt = i; klang(k.klangHover); }
+    if (i !== offen.zuletzt) { offen.zuletzt = i; klang(k.klangHover, klangLautstaerke(k, "hover")); }
     zeigerSetzen(b);
   });
   const tasten = (ev) => tastatur(ev);
@@ -217,10 +222,11 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
     const id = Hooks.on(name, spaeter);
     offen.stopp.push(() => Hooks.off(name, id));
   }
+  // Einstellungen geändert (Foundry verteilt sie an alle Clients): Startseite ohne Neuladen neu aufbauen
   const einst = Hooks.on("updateSetting", (s) => {
     if (s?.key !== `${MODUL_ID}.konfiguration` || !offen || offen.vorschau) return;
-    offen.k = konfigurationLesen();
-    spaeter();
+    clearTimeout(takt);
+    takt = setTimeout(() => neuAufbauen(), 60);
   });
   offen.stopp.push(() => Hooks.off("updateSetting", einst), () => clearTimeout(takt));
   wurzel.addEventListener("fhm-leser-zu", () => bereichNeu());
@@ -228,7 +234,8 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   wurzel.querySelector(".fhm-menue").addEventListener("pointerleave", () => zeigerSetzen(wurzel.querySelector(".fhm-eintrag.fhm-aktiv")));
 
   if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent, fx.partikel));
-  if (k.musik) musikStarten(k.musik);
+  if (musik && musik.src === k.musik) { offen.musik = musik.sound; if (musik.sound) musik.sound.volume = musikLautstaerke(k); }
+  else { if (musik?.sound) musikBeenden(musik.sound); if (k.musik) musikStarten(k.musik); }
 
   requestAnimationFrame(() => wurzel.classList.add("fhm-sichtbar"));
   // Erster Eintrag bekommt den Fokus, sobald die Einblendung läuft (Tastatur sofort nutzbar).
@@ -245,7 +252,7 @@ function titelEinpassen(wurzel) {
   const h = wurzel.querySelector(".fhm-titel");
   const kopfEl = wurzel.querySelector(".fhm-kopf");
   if (!h || !kopfEl) return;
-  h.style.fontSize = ""; h.style.letterSpacing = ""; h.style.marginRight = "";
+  h.style.letterSpacing = ""; h.style.marginRight = ""; // Schriftgröße setzt groessenAnwenden() vorher zurück
   const stil = getComputedStyle(h);
   let groesse = parseFloat(stil.fontSize);
   let sperrung = (parseFloat(stil.letterSpacing) || 0) / groesse; // in em
@@ -309,11 +316,35 @@ function effektVariablen(fx, f) {
   };
 }
 
+const GROESSEN_ZIELE = { titel: ".fhm-titel", ober: ".fhm-obertitel", unter: ".fhm-untertitel", menue: ".fhm-eintrag, .fhm-heim, .fhm-ebenentitel" };
+
+/** Eingestellte Schriftgröße je Element (Prozent der Vorgabe) als feste Größe setzen; vorher alles zurücksetzen. */
+function groessenAnwenden(wurzel, k) {
+  for (const [platz, sel] of Object.entries(GROESSEN_ZIELE)) {
+    const faktor = (k.schriftStil?.[platz]?.groesse ?? 100) / 100;
+    for (const e of wurzel.querySelectorAll(sel)) {
+      e.style.removeProperty("font-size");
+      if (faktor !== 1) e.style.fontSize = `${parseFloat(getComputedStyle(e).fontSize) * faktor}px`;
+    }
+  }
+}
+
+/** Die tatsächlich verwendeten Schriftfamilien laden (Titel, Zeilen, Menü, Karten); höchstens 3 s warten. */
+function schriftenLaden(wurzel) {
+  if (!document.fonts?.load) return Promise.resolve();
+  const proben = [...wurzel.querySelectorAll(".fhm-titel, .fhm-obertitel, .fhm-untertitel, .fhm-eintrag")].map((e) => {
+    const st = getComputedStyle(e);
+    return `${st.fontWeight} 32px ${st.fontFamily}`;
+  });
+  const laden = Promise.all([...new Set(proben)].map((p) => document.fonts.load(p, e2Text(wurzel)).catch(() => null)));
+  return Promise.race([laden, new Promise((r) => setTimeout(r, 3000))]);
+}
+const e2Text = (wurzel) => [...wurzel.querySelectorAll(".fhm-titel, .fhm-eintrag")].map((e) => e.textContent).join(" ").slice(0, 400) || "Aa";
+
 /** Pixelschriften nur in ganzen Pixeln setzen, sonst verschmieren sie (Größen hängen teils an der Kartenbreite). */
 function pixelRunden(wurzel) {
   if (!wurzel.classList.contains("fhm-profil-pixel")) return;
   for (const e of wurzel.querySelectorAll(".fhm-eintrag, .fhm-heim, .fhm-obertitel, .fhm-untertitel, .fhm-karte-kopf h3, .fhm-spieler, .fhm-herkunft, .fhm-wert span, .fhm-wert b, .fhm-karte-knoepfe button")) {
-    e.style.removeProperty("font-size");
     const st = getComputedStyle(e);
     if (!istPixelschrift(st.fontFamily.split(",")[0])) continue;
     const px = parseFloat(st.fontSize);
@@ -325,14 +356,14 @@ function pixelRunden(wurzel) {
 function leisteEinpassen(wurzel) {
   const ul = wurzel.querySelector(".fhm-menue ul");
   if (!ul || !wurzel.classList.contains("fhm-pos-leiste")) return;
-  ul.style.removeProperty("--fhm-leiste-schrift");
   const punkte = [...ul.children];
   if (punkte.length < 2 || getComputedStyle(ul).flexDirection !== "row") return;
-  let groesse = parseFloat(getComputedStyle(punkte[0].firstElementChild).fontSize);
+  const knoepfe = punkte.map((li) => li.firstElementChild);
+  let groesse = parseFloat(getComputedStyle(knoepfe[0]).fontSize);
   const einzeilig = () => { const oben = punkte.map((li) => li.offsetTop); return Math.max(...oben) - Math.min(...oben) < 4; };
-  for (let i = 0; i < 30 && groesse > 14 && !einzeilig(); i++) {
-    groesse *= 0.94;
-    ul.style.setProperty("--fhm-leiste-schrift", `${groesse}px`);
+  for (let i = 0; i < 30 && groesse > 12 && !einzeilig(); i++) {
+    groesse *= 0.95;
+    for (const b of knoepfe) b.style.fontSize = `${groesse}px`;
   }
 }
 
@@ -347,7 +378,7 @@ function menueZeichnen() {
   titel.hidden = !ebene;
   titel.textContent = ebene ? beschriftung(ebene) : "";
   nav.querySelector(".fhm-heim").hidden = !ebene;
-  leisteEinpassen(wurzel);
+  if (offen.passen) offen.passen(); else leisteEinpassen(wurzel);
   nav.classList.toggle("fhm-in-ebene", !!ebene);
   offen.zuletzt = -1;
   const linie = nav.querySelector(".fhm-linie");
@@ -402,6 +433,18 @@ function einhaengen(wurzel) {
   wurzel.style.zIndex = String(ui + 1);
 }
 
+/** Neu aufbauen mit der gespeicherten Konfiguration; offener Bereich, Öffnungsgrund und laufende Musik bleiben. */
+async function neuAufbauen() {
+  if (!offen || offen.vorschau) return;
+  const o = offen, art = o.bereich?.art ?? null, grund = o.grund, zustand = o.zustand;
+  offen = null;
+  for (const s of o.stopp) s();
+  o.wurzel.remove();
+  await oeffnen(null, { grund, sofort: true, musik: { src: o.k.musik || null, sound: o.musik } });
+  const e = art && offen?.liste.find((x) => x.art === art);
+  if (e) { offen.bereich = e; offen.zustand = zustand; await bereichNeu(true); }
+}
+
 export async function schliessen() {
   if (!offen) return;
   const o = offen;
@@ -411,7 +454,7 @@ export async function schliessen() {
   document.body.classList.remove("fhm-ohne-oberflaeche"); // Foundrys Oberfläche kehrt zurück, während die Startseite ausblendet
   o.wurzel.classList.remove("fhm-sichtbar");
   o.wurzel.classList.add("fhm-schliesst");
-  await new Promise((r) => setTimeout(r, wenigBewegung() ? 0 : 700));
+  await new Promise((r) => setTimeout(r, wenigBewegung() ? 0 : 350));
   o.wurzel.remove();
   document.body.classList.remove("fhm-aktiv");
   Hooks.callAll("fantasyHauptmenueGeschlossen");
@@ -449,7 +492,7 @@ function tastatur(ev) {
 function aktion(name, knopf) {
   if (name === "ton" && offen?.musik) {
     const gedaempft = knopf.classList.toggle("fhm-stumm");
-    offen.musik.volume = gedaempft ? 0 : lautstaerke("globalPlaylistVolume");
+    offen.musik.volume = gedaempft ? 0 : musikLautstaerke(offen.k);
     knopf.querySelector("i").className = `fa-solid ${gedaempft ? "fa-volume-xmark" : "fa-volume-high"}`;
   }
   if (name === "zurueck") panelSchliessen();
@@ -461,7 +504,7 @@ function aktion(name, knopf) {
 
 async function ausfuehren(e) {
   if (!e) return;
-  klang(offen?.k.klangKlick);
+  klang(offen?.k.klangKlick, klangLautstaerke(offen?.k, "klick"));
   switch (e.art) {
     case "fortsetzen": return schliessen();
     case "untermenue": return ebeneWechseln(e);
@@ -546,16 +589,21 @@ function panelSchliessen() {
 
 // ------------------------------------------------------------ Ton
 const lautstaerke = (name) => { try { return Number(game.settings.get("core", name)) || 0; } catch { return 0.5; } };
+/** Foundrys Regler mal eigener Regler je Ton (Prozent) */
+export const musikLautstaerke = (k) => lautstaerke("globalPlaylistVolume") * ((k?.lautstaerke?.musik ?? 100) / 100);
+export const klangLautstaerke = (k, art) => lautstaerke("globalInterfaceVolume") * ((k?.lautstaerke?.[art] ?? 100) / 100);
 
-function klang(src) {
+export function klang(src, volume) {
   if (!src) return;
-  foundry.audio?.AudioHelper?.play({ src, volume: lautstaerke("globalInterfaceVolume"), loop: false }, false)?.catch?.(() => {});
+  const v = volume ?? klangLautstaerke(offen?.k, "klick");
+  if (v <= 0) return;
+  return foundry.audio?.AudioHelper?.play({ src, volume: v, loop: false }, false)?.catch?.(() => {});
 }
 
 async function musikStarten(src) {
   const o = offen;
   try {
-    const s = await foundry.audio.AudioHelper.play({ src, volume: lautstaerke("globalPlaylistVolume"), loop: true }, false);
+    const s = await foundry.audio.AudioHelper.play({ src, volume: musikLautstaerke(o?.k), loop: true }, false);
     if (offen === o && o) o.musik = s; else musikBeenden(s); // inzwischen geschlossen
   } catch (err) { console.warn("Fantasy-Hauptmenü | Musik", err); }
 }

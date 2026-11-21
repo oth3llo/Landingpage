@@ -70,7 +70,7 @@ const kartenLage = (page, sel) => page.$eval(".fhm-karte", (karte, sel) => {
 const browser = await chromium.launch();
 const fehler = [];
 
-async function seite({ vorher = "", breite = 1600, hoehe = 900, ruhig = false, skala = 1 } = {}) {
+async function seite({ vorher = "", breite = 1600, hoehe = 900, ruhig = false, skala = 1, langsam = null } = {}) {
   const page = await browser.newPage({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: skala, reducedMotion: ruhig ? "reduce" : "no-preference" });
   page.on("pageerror", (e) => { console.log("Seitenfehler:", e.message); fehler.push(e.message); });
   // Google Fonts nachgebildet: CSS mit Teilmengen (kyrillisch wird verworfen), Schnitte je nach Anfrage, 400 bei unbekanntem Namen
@@ -92,6 +92,12 @@ async function seite({ vorher = "", breite = 1600, hoehe = 900, ruhig = false, s
     if (!existsSync(datei)) return route.fulfill({ status: 404, body: "" });
     route.fulfill({ contentType: TYP[extname(datei)] ?? "application/octet-stream", body: readFileSync(datei) });
   });
+  // langsam: Dateien, deren Pfad passt, kommen erst nach 1,5 s (z. B. Schriften beim Betreten der Welt)
+  if (langsam) await page.route((url) => langsam.test(url.pathname), async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    const pfad = decodeURIComponent(new URL(route.request().url()).pathname);
+    route.fulfill({ contentType: "font/woff2", body: readFileSync(join(MODUL, pfad.replace(/^\/modules\/fantasy-hauptmenue\//, ""))) });
+  });
   await page.goto(BASIS);
   await page.evaluate(() => window.__spracheLaden("/modules/fantasy-hauptmenue/lang/de.json"));
   await page.addScriptTag({ type: "module", content: "import('/modules/fantasy-hauptmenue/hauptmenue.mjs').then(() => window.__geladen = true, (e) => window.__ladefehler = String(e))" });
@@ -100,6 +106,7 @@ async function seite({ vorher = "", breite = 1600, hoehe = 900, ruhig = false, s
   if (lf) throw new Error(lf);
   await page.evaluate(async (vorher) => {
     Hooks.callAll("init");
+    window.__vorhangNachSetup = (() => { Hooks.callAll("setup"); return !!document.getElementById("fhm-vorhang"); });
     if (vorher) await (new Function(`return (async () => { ${vorher} })()`))();
     Hooks.callAll("ready");
   }, vorher);
@@ -606,6 +613,71 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const fx = await sl.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration").effekte);
   pruefe(fx.linie === "graviert" && fx.bandFarbe === "#223344" && fx.bandDeckkraft === 80 && fx.profil === "auto", "Effekt-Einstellungen gespeichert");
   await sl.close();
+}
+
+// --- Ohne Neuladen: Einstellungen wirken sofort; Lautstärke je Ton; Vorhang beim Laden
+{
+  const page = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", titel: "Alt", musik: "musik/thema.ogg", klangHover: "klang/hover.ogg", lautstaerke: { musik: 40, hover: 25, klick: 100 }, gruppe: ["Actor.ailinn"], eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }, { art: "einstellungen" }] });` });
+  await page.waitForFunction(() => window.__toene.some((t) => t.src === "musik/thema.ogg"));
+  pruefe(await page.evaluate(() => Math.abs(window.__toene.find((t) => t.src === "musik/thema.ogg").volume - 0.5 * 0.4) < 0.001), "Musik: Foundrys Playlist-Regler mal 40 %");
+  await page.hover('.fhm-eintrag[data-index="1"]');
+  await page.waitForFunction(() => window.__toene.some((t) => t.src === "klang/hover.ogg"));
+  pruefe(await page.evaluate(() => Math.abs(window.__toene.find((t) => t.src === "klang/hover.ogg").volume - 0.5 * 0.25) < 0.001), "Auswahlklang: Oberflächen-Regler mal 25 %");
+  await page.click('.fhm-eintrag[data-art="gruppe"]');
+  await page.waitForSelector(".fhm-karte");
+  const tonAnzahl = await page.evaluate(() => window.__toene.filter((t) => t.src === "musik/thema.ogg").length);
+  await page.evaluate(async () => { const k = game.settings.get("fantasy-hauptmenue", "konfiguration"); k.titel = "Neu"; k.thema = "frost"; k.lautstaerke.musik = 80; await game.settings.set("fantasy-hauptmenue", "konfiguration", k); });
+  await page.waitForFunction(() => document.querySelector(".fhm-titel")?.textContent === "Neu");
+  const nach = await page.evaluate(() => ({ thema: document.getElementById("fantasy-hauptmenue").className.includes("fhm-thema-frost"), bereich: !!document.querySelector(".fhm-karte"), sofort: document.getElementById("fantasy-hauptmenue").classList.contains("fhm-sofort"), anzahl: document.querySelectorAll("#fantasy-hauptmenue").length }));
+  pruefe(nach.thema && nach.bereich && nach.sofort && nach.anzahl === 1, "gespeicherte Einstellungen wirken sofort, offener Bereich bleibt offen, ohne erneute Einblendung");
+  pruefe(await page.evaluate((n) => window.__toene.filter((t) => t.src === "musik/thema.ogg").length === n, tonAnzahl), "Musik läuft beim Neuaufbau weiter (kein Neustart)");
+  await page.close();
+
+  const v = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", { hintergrund: "/icons/bg.svg" });` });
+  pruefe(await v.evaluate(() => window.__vorhangNachSetup()), "Vorhang erscheint schon beim Setup");
+  await v.waitForFunction(() => !document.getElementById("fhm-vorhang"), null, { timeout: 3000 }).catch(() => {});
+  await v.close();
+
+  const sl = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2, klangKlick: "klang/klick.ogg" });` });
+  await sl.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await sl.waitForSelector(".fhm-reiter");
+  await sl.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="ton"]');
+  await sl.fill('#fantasy-hauptmenue-konfig input[name="ton.klick"]', "35");
+  pruefe(await sl.$eval('#fantasy-hauptmenue-konfig [data-ton-anzeige="klick"]', (o) => o.textContent) === "35 %", "Lautstärkeregler zeigt den Wert");
+  await sl.click('#fantasy-hauptmenue-konfig [data-ton-probe="klick"]');
+  await sl.waitForFunction(() => window.__toene.some((t) => t.src === "klang/klick.ogg"));
+  pruefe(await sl.evaluate(() => Math.abs(window.__toene.find((t) => t.src === "klang/klick.ogg").volume - 0.5 * 0.35) < 0.001), "Probehören mit eingestellter Lautstärke");
+  await sl.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');
+  pruefe(await sl.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration").lautstaerke.klick === 35), "Lautstärke gespeichert");
+  await sl.close();
+}
+
+// --- Schriftgrößen je Element; Leiste gleich groß, egal wann die Schrift lädt
+{
+  const konf = `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", schriftMenue: "Pixelify Sans", eintraege: ["fortsetzen", "gruppe", "personen", "einstellungen", "abmelden"].map((art) => ({ art })), gruppe: ["Actor.ailinn"] });`;
+  const messe = (p) => p.$$eval(".fhm-menue li", (l) => ({ reihen: new Set(l.map((li) => li.offsetTop)).size, groesse: parseFloat(getComputedStyle(l[0].firstElementChild).fontSize) }));
+  const schnell = await seite({ vorher: konf, breite: 1920, hoehe: 1050 });
+  await schnell.waitForTimeout(1800);
+  const a = await messe(schnell);
+  await schnell.close();
+  const lahm = await seite({ vorher: konf, breite: 1920, hoehe: 1050, langsam: /PixelifySans/ });
+  await lahm.waitForTimeout(3500);
+  const b = await messe(lahm);
+  pruefe(a.reihen === 1 && b.reihen === 1 && Math.abs(a.groesse - b.groesse) < 1.5, `Leiste einzeilig und gleich groß, auch wenn die Schrift spät lädt (${a.groesse.toFixed(1)} / ${b.groesse.toFixed(1)} px)`);
+  await lahm.close();
+
+  const gr = await seite({ vorher: konf.replace('position: "leiste",', 'position: "leiste", titel: "Titel", obertitel: "Ober", untertitel: "Unter", schriftStil: { titel: { groesse: 50 }, ober: { groesse: 150 }, unter: { groesse: 200 }, menue: { groesse: 70 }, karten: { groesse: 130 } },'), breite: 1920, hoehe: 1050 });
+  const basis = await seite({ vorher: konf.replace('position: "leiste",', 'position: "leiste", titel: "Titel", obertitel: "Ober", untertitel: "Unter",'), breite: 1920, hoehe: 1050 });
+  await gr.waitForTimeout(800); await basis.waitForTimeout(800);
+  const groessen = (p) => p.evaluate(() => Object.fromEntries([["titel", ".fhm-titel"], ["ober", ".fhm-obertitel"], ["unter", ".fhm-untertitel"], ["menue", ".fhm-eintrag"]].map(([n, s]) => [n, parseFloat(getComputedStyle(document.querySelector(s)).fontSize)])));
+  const g = await groessen(gr), o = await groessen(basis);
+  const q = (n) => g[n] / o[n];
+  pruefe(Math.abs(q("titel") - 0.5) < 0.05 && Math.abs(q("ober") - 1.5) < 0.08 && Math.abs(q("unter") - 2) < 0.1 && q("menue") < 0.75, `Schriftgrößen je Element (Titel ${q("titel").toFixed(2)}, Zeile ${q("ober").toFixed(2)}, Untertitel ${q("unter").toFixed(2)}, Menü ${q("menue").toFixed(2)})`);
+  await gr.click('.fhm-eintrag[data-art="gruppe"]'); await basis.click('.fhm-eintrag[data-art="gruppe"]');
+  await gr.waitForSelector(".fhm-karte"); await basis.waitForSelector(".fhm-karte"); await gr.waitForTimeout(900); await basis.waitForTimeout(900);
+  const kn = (p) => p.$eval(".fhm-karte-kopf h3", (h) => parseFloat(getComputedStyle(h).fontSize));
+  pruefe(Math.abs((await kn(gr)) / (await kn(basis)) - 1.3) < 0.12, "Kartenschrift mit 130 %");
+  await gr.close(); await basis.close();
 }
 
 // --- Leiste unten, Foundry-Oberfläche sichtbar, Untermenü
