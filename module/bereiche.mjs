@@ -4,7 +4,7 @@
 import { BEZIEHUNGEN, MODUL_ID, QUESTSTATUS, STATUS, konfigurationLesen, t, wirksam } from "./konfiguration.mjs";
 import { anreichern, el, icon, textAus, uuidListe } from "./dom.mjs";
 import { begriff } from "./stile.mjs";
-import { akteurHolen, akteurOeffnen, besitzer, darfBearbeiten, darfSehen, gruppenAkteure, gruppenNotiz, gruppenNotizSchreiben, notizLesen, notizSchreiben, persoenlicheNotiz, steckbrief } from "./akteure.mjs";
+import { spielerVon, akteurHolen, akteurOeffnen, besitzer, darfBearbeiten, darfSehen, gruppenAkteure, gruppenNotiz, gruppenNotizSchreiben, notizLesen, notizSchreiben, persoenlicheNotiz, steckbrief } from "./akteure.mjs";
 
 export const BEREICHE = ["gruppe", "spalten", "karte", "personen", "auftraege"];
 const STATUS_ICON = { lebt: "fa-solid fa-heart", tot: "fa-solid fa-heart-crack", unbekannt: "fa-solid fa-circle-question" };
@@ -43,12 +43,14 @@ function gruppeBereich({ k }) {
   const n = akteure.length, reihe = n;
   return el("div", { class: "fhm-karten", style: { "--fhm-anzahl": String(n), "--fhm-reihe": String(reihe), "--fhm-zeilen": String(Math.ceil(n / reihe)) } }, akteure.map((a, i) => {
     const s = steckbrief(a);
-    const spieler = besitzer(a);
+    const spieler = spielerVon(a, k);
+    const p = k.portraits[a.uuid];
     const da = spieler.some((u) => u.active);
     const eigen = darfBearbeiten(a);
     return el("article", { class: `fhm-karte${eigen ? " fhm-eigen" : ""}`, style: { "--fhm-i": String(i) } },
       el("div", { class: "fhm-karte-innen" },
-        el("div", { class: "fhm-karte-fenster", style: fensterStil }, el("img", { class: "fhm-karte-bild", src: a.img || "icons/svg/mystery-man.svg", alt: "" })),
+        el("div", { class: "fhm-karte-fenster", style: fensterStil }, el("img", { class: "fhm-karte-bild", src: p?.bild || a.img || "icons/svg/mystery-man.svg", alt: "",
+          style: p ? { "--fhm-zoom": String(p.zoom), "--fhm-px": `${p.x}%`, "--fhm-py": `${p.y}%` } : null })),
         el("header", { class: "fhm-karte-kopf" },
           el("h3", { text: a.name }),
           spieler.length ? el("p", { class: `fhm-spieler ${da ? "fhm-da" : "fhm-fort"}` }, el("i", { class: "fhm-status", "aria-hidden": "true" }), el("span", { text: spieler.map((u) => u.name).join(", ") })) : null),

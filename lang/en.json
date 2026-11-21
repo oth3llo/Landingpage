@@ -157,7 +157,7 @@
       "VorlageHinweis": "Sets layout, title and interface (bar at the bottom, title top right, keyboard with Foundry). “Age of Ashes” also fills in the six chapters; existing act images are kept. Menu entries are kept. Nothing changes until you save.",
       "VorlageAngewendet": "Preset filled in. Check, then save.",
       "GruppeTitel": "Party",
-      "GruppeHinweis": "Who appears in the “Party” area and the party box. Players see other sheets only with permission; otherwise only the portrait.",
+      "GruppeHinweis": "Who appears in the “Party” area. Per member: portrait crop (click the image) and assigned player. “Automatic” uses the player the character is assigned to, otherwise the owners without display accounts.",
       "GruppeLeer": "Nobody set yet. Shown automatically: {namen}",
       "GruppeAblegen": "Drag characters or NPCs from the actor sidebar here",
       "GruppeUebernehmen": "Add player characters",
@@ -211,7 +211,9 @@
       },
       "Schriftfarbe": "Font colour (free choice)",
       "FarbeStandard": "Reset colour (default)",
-      "SchriftenHinweis": "Per font: weight via the buttons, colour via the colour field. “Default” and a faded colour mean: as the style intends. Weights exist only if the font has them; otherwise the browser synthesises them."
+      "SchriftenHinweis": "Per font: weight via the buttons, colour via the colour field. “Default” and a faded colour mean: as the style intends. Weights exist only if the font has them; otherwise the browser synthesises them.",
+      "SpielerAuto": "Player: automatic",
+      "SpielerKeiner": "no player (NPC)"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -364,6 +366,16 @@
       "Fertig": "“{name}” imported ({anzahl} files). Now selectable in “Design main menu”.",
       "Fehler": "Import failed. Is the GM's computer online?",
       "Entfernt": "“{name}” removed. The files stay in the world folder."
+    },
+    "Portrait": {
+      "Titel": "Portrait crop",
+      "Bearbeiten": "Set portrait crop",
+      "Hinweis": "Drag the image to move the crop; mouse wheel or slider to zoom. The frame matches the card window.",
+      "Zoom": "Zoom",
+      "Bild": "Other image",
+      "BildPlatzhalter": "empty: actor image",
+      "Zuruecksetzen": "Reset",
+      "Uebernehmen": "Apply"
     }
   }
 }

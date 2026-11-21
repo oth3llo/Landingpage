@@ -1316,3 +1316,32 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 .fhm-konfig .fhm-schriftfarbe input[type="color"] { width: 40px; height: 28px; padding: 0; border: 1px solid rgba(127, 127, 127, 0.5); background: none; cursor: pointer; }
 .fhm-konfig .fhm-schriftfarbe input[type="color"].fhm-farbe-standard { opacity: 0.45; }
 .fhm-konfig .fhm-schriftfarbe button { width: 28px; height: 28px; padding: 0; }
+
+/* Porträtausschnitt auf den Karten (Porträt-Editor); Foundry- und Systemregeln für img übersteuern */
+#fantasy-hauptmenue .fhm-karte .fhm-karte-fenster img.fhm-karte-bild {
+  object-fit: cover !important; max-width: none !important; max-height: none !important; border: 0 !important;
+  object-position: var(--fhm-px, 50%) var(--fhm-py, 18%) !important;
+  transform-origin: var(--fhm-px, 50%) var(--fhm-py, 18%) !important;
+  transform: scale(var(--fhm-zoom, 1)) !important;
+}
+#fantasy-hauptmenue .fhm-karte:hover .fhm-karte-fenster img.fhm-karte-bild { transform: scale(calc(var(--fhm-zoom, 1) * 1.04)) !important; }
+
+/* Gruppe im Einstellungsfenster: Porträt-Vorschau, Name, Spieler, Knöpfe */
+.fhm-konfig .fhm-gruppenliste li.fhm-mitglied-zeile { grid-template-columns: 62px minmax(0, 1fr) 170px auto; }
+.fhm-konfig .fhm-portrait-vorschau { position: relative; width: 62px; height: 50px; padding: 0; overflow: hidden; border: 1px solid #888; border-radius: 3px; cursor: pointer; }
+.fhm-konfig .fhm-portrait-vorschau img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; border: 0; border-radius: 0; max-width: none; }
+.fhm-konfig .fhm-portrait-vorschau i { position: absolute; right: 2px; bottom: 2px; padding: 2px; font-size: 10px; color: #fff; background: rgba(0, 0, 0, 0.6); border-radius: 2px; }
+.fhm-konfig .fhm-portrait-vorschau:hover { border-color: var(--color-warm-1, #ff6400); }
+
+/* Porträt-Editor */
+.fhm-portrait-editor .fhm-portrait-inhalt { display: flex; flex-direction: column; gap: 10px; }
+.fhm-portrait-editor .hint { margin: 0; font-size: 0.85em; opacity: 0.8; }
+.fhm-portrait-editor .fhm-portrait-buehne { position: relative; width: 100%; aspect-ratio: 764 / 620; overflow: hidden; background: #111; border: 2px solid #b8913e; border-radius: 4px; cursor: grab; touch-action: none; }
+.fhm-portrait-editor .fhm-portrait-buehne.fhm-zieht { cursor: grabbing; }
+.fhm-portrait-editor .fhm-portrait-buehne img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; border: 0; user-select: none; pointer-events: none; }
+.fhm-portrait-editor .form-fields { display: flex; gap: 6px; align-items: center; }
+.fhm-portrait-editor input[type="range"] { flex: 1; }
+.fhm-portrait-editor output { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.fhm-portrait-editor input[type="text"] { flex: 1; }
+.fhm-portrait-editor .form-footer { display: flex; gap: 8px; }
+.fhm-portrait-editor .form-footer button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }

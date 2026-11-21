@@ -515,6 +515,52 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.close();
 }
 
+// --- PF2e-Namen in Foundrys Sprache, Spielerzuordnung, Porträt-Ausschnitt
+{
+  const vorher = `
+    game.system = { id: "pf2e", title: "Pathfinder Second Edition" };
+    const ak = (id, name, besitzer, anc, cls) => ({ id, uuid: "Actor." + id, documentName: "Actor", name, img: "icons/svg/mystery-man.svg",
+      ownership: Object.fromEntries(besitzer.map((u) => [u, 3])), testUserPermission(u, s) { return u.isGM || (this.ownership[u.id] ?? 0) >= (s === "OWNER" ? 3 : 1); },
+      sheet: { render() {} }, items: { find: () => null }, ancestry: { name: anc }, class: { name: cls }, system: { details: { level: { value: 7 } }, attributes: { hp: { value: 50, max: 80 } } } });
+    const liste = { "Actor.g1": ak("g1", "Grim", ["c", "tisch"], "Mensch/Human", "Kleriker/Cleric"), "Actor.g2": ak("g2", "Ohrmuz", ["b", "tisch"], "Leshy", "Druide/Druid") };
+    const altS = window.fromUuidSync, altA = window.fromUuid;
+    window.fromUuidSync = (u) => liste[u] ?? altS(u); window.fromUuid = async (u) => liste[u] ?? altA(u);
+    game.users.find((u) => u.id === "c").character = null;
+    await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", gruppe: Object.keys(liste), ausgenommen: ["tisch"],
+      gruppeSpieler: { "Actor.g2": "a" }, portraits: { "Actor.g1": { zoom: 2, x: 30, y: 10 } }, eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }] });`;
+  const page = await seite({ vorher, breite: 1600, hoehe: 900 });
+  await page.click('.fhm-eintrag[data-art="gruppe"]');
+  await page.waitForSelector(".fhm-karte");
+  const karten = await page.$$eval(".fhm-karte", (l) => l.map((c) => [c.querySelector(".fhm-herkunft").textContent, c.querySelector(".fhm-spieler").textContent].join(" | ")));
+  pruefe(karten[0].startsWith("Mensch · Kleriker"), `Namen aus „Mensch/Human“ nur in Foundrys Sprache (${karten[0]})`);
+  pruefe(karten[0].endsWith("Mia") && !karten[0].includes("Spielbrett"), "automatisch: Besitzer ohne Anzeigekonten");
+  pruefe(karten[1].endsWith("Jana") && !karten[1].includes("Tom"), "feste Spielerzuordnung geht vor");
+  const bild = await page.$eval(".fhm-karte:first-child .fhm-karte-bild", (i) => { const c = getComputedStyle(i); return [c.objectFit, c.objectPosition, c.transform]; });
+  pruefe(bild[0] === "cover" && bild[1] === "30% 10%" && bild[2].startsWith("matrix(2"), `Porträt-Ausschnitt angewandt (${bild.join(", ")})`);
+  await page.close();
+
+  const sl = await seite({ vorher: `game.user = game.users[0]; ${vorher.replace('position: "leiste"', 'anzeigen: "aus", stand: 2, position: "leiste"')}` });
+  await sl.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await sl.waitForSelector('#fantasy-hauptmenue-konfig .fhm-mitglied-zeile', { state: "attached" });
+  await sl.addStyleTag({ content: "#fantasy-hauptmenue-konfig .fhm-reiterseite[hidden] { display: flex !important; }" });
+  pruefe(await sl.$eval('#fantasy-hauptmenue-konfig select[name="gs.1"]', (e) => e.value) === "a", "Einstellungen: zugeordneter Spieler vorbelegt");
+  await sl.selectOption('#fantasy-hauptmenue-konfig select[name="gs.0"]', "c");
+  await sl.click('#fantasy-hauptmenue-konfig [data-portrait-oeffnen="Actor.g2"]');
+  await sl.waitForSelector(".fhm-portrait-editor .fhm-portrait-buehne img");
+  const box = await sl.$eval(".fhm-portrait-buehne", (b) => { b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await sl.mouse.move(box.x, box.y); await sl.mouse.down(); await sl.mouse.move(box.x + 60, box.y + 30); await sl.mouse.up();
+  await sl.fill('.fhm-portrait-editor input[name="zoom"]', "1.5");
+  await sl.click('.fhm-portrait-editor [data-portrait="uebernehmen"]');
+  await sl.waitForFunction(() => !document.querySelector(".fhm-portrait-editor"));
+  pruefe(await sl.$eval('#fantasy-hauptmenue-konfig select[name="gs.0"]', (e) => e.value) === "c", "Zuordnung bleibt nach dem Editor erhalten");
+  await sl.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');
+  const k = await sl.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration"));
+  const p = k.portraits["Actor.g2"];
+  pruefe(p && p.zoom === 1.5 && p.x < 50 && p.y < 18 && k.portraits["Actor.g1"].zoom === 2, `Porträt-Editor: Ziehen und Zoom gespeichert (x ${p?.x}, y ${p?.y}, ${p?.zoom}×)`);
+  pruefe(k.gruppeSpieler["Actor.g1"] === "c" && k.gruppeSpieler["Actor.g2"] === "a", "Spielerzuordnung gespeichert");
+  await sl.close();
+}
+
 // --- Leiste unten, Foundry-Oberfläche sichtbar, Untermenü
 {
   const k = {
@@ -683,14 +729,14 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
 
   // Gruppe: übernehmen, ablegen, entfernen; Anzeigekonto ausnehmen
   await page.click('#fantasy-hauptmenue-konfig [data-gruppe-zug="uebernehmen"]');
-  pruefe(await page.$$eval("#fantasy-hauptmenue-konfig .fhm-gruppenliste li", (l) => l.map((li) => li.textContent).join("|")) === "Ailinn Sturmfeder|Borin Eisenfaust", "Spielercharaktere übernehmen");
+  pruefe(await page.$$eval("#fantasy-hauptmenue-konfig .fhm-gruppenliste .fhm-mitglied-name", (l) => l.map((e) => e.textContent).join("|")) === "Ailinn Sturmfeder|Borin Eisenfaust", "Spielercharaktere übernehmen");
   await page.evaluate(() => {
     const ziel = document.querySelector('#fantasy-hauptmenue-konfig [data-ablage="gruppe"]');
     const dt = new DataTransfer(); dt.setData("text/plain", JSON.stringify({ type: "Actor", uuid: "Actor.haendler" }));
     ziel.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt }));
   });
   await page.waitForSelector('#fantasy-hauptmenue-konfig .fhm-gruppenliste li[data-mitglied="2"]');
-  pruefe(await page.$eval('#fantasy-hauptmenue-konfig li[data-mitglied="2"]', (li) => li.textContent) === "Händler Ostrich", "NSC per Ablegen hinzugefügt");
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig li[data-mitglied="2"] .fhm-mitglied-name', (e) => e.textContent) === "Händler Ostrich", "NSC per Ablegen hinzugefügt");
   await page.click('#fantasy-hauptmenue-konfig [data-gruppe-zug="weg"][data-i="1"]');
   await page.check('#fantasy-hauptmenue-konfig input[name="ausgenommen"][value="tisch"]');
   // Rechte setzen (mit Rückfrage)

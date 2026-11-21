@@ -18,6 +18,27 @@ export function gruppenAkteure(k) {
 
 /** Besitzende Spieler eines Akteurs (ohne Spielleitung). */
 export const besitzer = (a) => game.users.filter((u) => !u.isGM && (a.testUserPermission?.(u, "OWNER") || u.character === a));
+
+/**
+ * Spieler eines Gruppenmitglieds für die Anzeige: feste Zuordnung aus den Einstellungen, sonst wem der
+ * Charakter zugewiesen ist, sonst die Besitzer ohne Anzeigekonten (Spielbrett, Theater …).
+ */
+export function spielerVon(a, k) {
+  const fest = k?.gruppeSpieler?.[a.uuid];
+  if (fest === "-") return [];
+  if (fest) { const u = game.users.get?.(fest) ?? game.users.find((x) => x.id === fest); if (u) return [u]; }
+  const zugewiesen = game.users.filter((u) => !u.isGM && u.character === a);
+  if (zugewiesen.length) return zugewiesen;
+  return besitzer(a).filter((u) => !(k?.ausgenommen ?? []).includes(u.id));
+}
+
+/** Zweisprachige Namen aus Übersetzungsmodulen („Mensch/Human“): nur die Sprache von Foundry zeigen. */
+export function sprachName(name) {
+  const n = String(name ?? "").trim();
+  const m = n.match(/^(.+?)\s*\/\s*(.+)$/);
+  if (!m || /\d/.test(n)) return n;
+  return (game.i18n?.lang ?? "de").startsWith("en") ? m[2].trim() : m[1].trim();
+}
 export const darfSehen = (a) => a?.testUserPermission?.(game.user, "LIMITED") ?? true;
 export const darfBearbeiten = (a) => a?.testUserPermission?.(game.user, "OWNER") ?? false;
 
@@ -44,8 +65,8 @@ export function steckbrief(a) {
   const lp = vorratOffen(s.lp), ap = vorratOffen(s.ap);
   return {
     stufe: zahl(s.details?.level?.value ?? a.level ?? s.grad ?? s.level),
-    abstammung: a.ancestry?.name || art("ancestry") || (typeof s.rasse === "string" ? s.rasse : ""),
-    klasse: a.class?.name || art("class") || s.typName || (typeof s.typ === "string" ? s.typ : ""),
+    abstammung: sprachName(a.ancestry?.name || art("ancestry") || (typeof s.rasse === "string" ? s.rasse : "")),
+    klasse: sprachName(a.class?.name || art("class") || s.typName || (typeof s.typ === "string" ? s.typ : "")),
     hp,
     balken: hp ? [{ art: "tp", ...hp }] : [lp && { art: "lp", ...lp }, ap && { art: "ap", ...ap }].filter(Boolean),
   };
@@ -93,7 +114,7 @@ export async function notizSchreiben(uuid, text) {
 
 // ------------------------------------------------------------ gemeinsame Notizen zu NSCs (Journal, das allen Spielern gehört)
 /** Spielercharaktere (Spielerbesitz oder Gruppenmitglied) bekommen persönliche Notizen, alle anderen gemeinsame. */
-export const persoenlicheNotiz = (a, k) => besitzer(a).length > 0 || gruppenAkteure(k).includes(a);
+export const persoenlicheNotiz = (a, k) => spielerVon(a, k).length > 0 || gruppenAkteure(k).includes(a);
 
 const escape = (text) => String(text).replace(/[&<>"]/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[z]);
 

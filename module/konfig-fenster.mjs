@@ -4,6 +4,7 @@ import { el, istOffen, oeffnen } from "./menue.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
 import { kategorien } from "./bereiche.mjs";
 import { stilVon } from "./stile.mjs";
+import { PortraitEditor } from "./portrait-editor.mjs";
 import { SchriftenFenster, importierteNamen } from "./schriftimport.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -165,9 +166,14 @@ export class KonfigFenster extends ApplicationV2 {
         k.gruppe.length
           ? el("ol", { class: "fhm-gruppenliste" }, k.gruppe.map((uuid, i) => {
             const a = akteur(uuid);
-            return el("li", { "data-mitglied": String(i) },
-              el("img", { src: a?.img || "icons/svg/mystery-man.svg", alt: "" }),
-              el("span", { text: a?.name ?? `${uuid} (${t("Konfig.GruppeFehlt")})` }),
+            const p = k.portraits[uuid];
+            const spielerWahl = ["", "-", ...game.users.filter((u) => !u.isGM).map((u) => u.id)];
+            return el("li", { "data-mitglied": String(i), class: "fhm-mitglied-zeile" },
+              el("button", { type: "button", class: "fhm-portrait-vorschau", "data-portrait-oeffnen": uuid, disabled: !a, title: t("Portrait.Bearbeiten"), "aria-label": `${t("Portrait.Bearbeiten")}: ${a?.name ?? uuid}` },
+                el("img", { src: p?.bild || a?.img || "icons/svg/mystery-man.svg", alt: "", style: p ? { "object-position": `${p.x}% ${p.y}%`, "transform-origin": `${p.x}% ${p.y}%`, transform: `scale(${p.zoom})` } : null }),
+                el("i", { class: "fa-solid fa-crop-simple", "aria-hidden": "true" })),
+              el("span", { class: "fhm-mitglied-name", text: a?.name ?? `${uuid} (${t("Konfig.GruppeFehlt")})` }),
+              auswahl(`gs.${i}`, spielerWahl, k.gruppeSpieler[uuid] ?? "", (w) => (w === "" ? t("Konfig.SpielerAuto") : w === "-" ? t("Konfig.SpielerKeiner") : game.users.find((u) => u.id === w)?.name ?? w)),
               el("span", { class: "fhm-zeilenknoepfe" },
                 el("button", { type: "button", "data-gruppe-zug": "hoch", "data-i": String(i), disabled: i === 0, title: t("Konfig.Hoch"), "aria-label": t("Konfig.Hoch") }, icon("fa-solid fa-arrow-up")),
                 el("button", { type: "button", "data-gruppe-zug": "runter", "data-i": String(i), disabled: i === k.gruppe.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
@@ -284,7 +290,8 @@ export class KonfigFenster extends ApplicationV2 {
       position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
       musik: wert("musik").trim(), klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
-      gruppe: this.entwurf.gruppe, journalAnzeige: wert("journalAnzeige"),
+      gruppe: this.entwurf.gruppe, journalAnzeige: wert("journalAnzeige"), portraits: this.entwurf.portraits,
+      gruppeSpieler: Object.fromEntries(this.entwurf.gruppe.map((u, i) => [u, f[`gs.${i}`]?.value ?? this.entwurf.gruppeSpieler[u] ?? ""]).filter(([, v]) => v)),
       personenKategorien: wert("personenKategorien"), notizJournal: wert("notizJournal").trim(),
       pauseZeigen: wert("pauseZeigen"), pauseSchliessen: f.pauseSchliessen.checked,
       personen: this.entwurf.personen.map((p, i) => ({
@@ -305,6 +312,17 @@ export class KonfigFenster extends ApplicationV2 {
   async #klick(ev) {
     const b = ev.target.closest("button");
     if (!b) return;
+    if (b.dataset.portraitOeffnen) {
+      const uuid = b.dataset.portraitOeffnen, a = akteurHolen(uuid);
+      if (!a) return;
+      return new PortraitEditor({ akteur: a, wert: this.entwurf.portraits[uuid], fertig: (wert) => {
+        if (!this.rendered) return;
+        const k = this.lesen();
+        if (wert) k.portraits[uuid] = wert; else delete k.portraits[uuid];
+        this.entwurf = vervollstaendigen(k);
+        this.render();
+      } }).render(true);
+    }
     if (b.dataset.farbeZurueck) {
       const p = b.dataset.farbeZurueck;
       this.element.elements[`farbe.${p}`].value = "";

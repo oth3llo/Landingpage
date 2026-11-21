@@ -2,7 +2,7 @@
 import { ARTEN, SCHRIFTPLAETZE, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
 import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
-import { akteurOeffnen, besitzer, gruppenAkteure } from "./akteure.mjs";
+import { akteurOeffnen, besitzer, gruppenAkteure, spielerVon } from "./akteure.mjs";
 import { BEREICHE, bereichKlick, bereichZeichnen, kartenRaster, leserSchliessen } from "./bereiche.mjs";
 import { PROFILE, begriff, schriften, stilVon } from "./stile.mjs";
 
@@ -91,7 +91,7 @@ function gruppe(k) {
   return el("section", { class: "fhm-gruppe", "aria-label": t("Gruppe") },
     el("h2", { text: t("Gruppe") }),
     el("ul", {}, akteure.map((a) => {
-      const spieler = besitzer(a);
+      const spieler = spielerVon(a, k);
       const da = spieler.some((u) => u.active);
       const farbe = spieler.find((u) => u.active)?.color ?? spieler[0]?.color;
       return el("li", { class: spieler.length ? (da ? "fhm-da" : "fhm-fort") : "fhm-nsc" },

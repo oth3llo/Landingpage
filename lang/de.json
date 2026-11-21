@@ -157,7 +157,7 @@
       "VorlageHinweis": "Setzt Anordnung, Titel und Oberfläche wie besprochen (Leiste unten, Titel oben rechts, Tastatur bei Foundry). „Zeit der Asche“ trägt zusätzlich die sechs Kapitel ein; vorhandene Aktbilder bleiben. Menüeinträge bleiben erhalten. Erst „Speichern“ übernimmt es.",
       "VorlageAngewendet": "Vorlage eingetragen. Prüfen, dann speichern.",
       "GruppeTitel": "Gruppe",
-      "GruppeHinweis": "Wer im Bereich „Gruppe“ und im Gruppenkasten erscheint. Spieler sehen die Bögen der anderen nur mit Leserecht; ohne sehen sie nur das Bild.",
+      "GruppeHinweis": "Wer im Bereich „Gruppe“ erscheint. Je Mitglied: Porträt-Ausschnitt (Klick aufs Bild) und zugeordneter Spieler. „Automatisch“ nimmt den Spieler, dem der Charakter zugewiesen ist, sonst die Besitzer ohne Anzeigekonten.",
       "GruppeLeer": "Noch niemand festgelegt. Automatisch erscheinen: {namen}",
       "GruppeAblegen": "Charaktere oder NSCs aus der Akteur-Seitenleiste hierher ziehen",
       "GruppeUebernehmen": "Spielercharaktere übernehmen",
@@ -211,7 +211,9 @@
       },
       "Schriftfarbe": "Schriftfarbe (frei wählbar)",
       "FarbeStandard": "Farbe zurücksetzen (Standard)",
-      "SchriftenHinweis": "Je Schrift: Stärke über die Knöpfe, Farbe über das Farbfeld. „Standard“ und eine blasse Farbe bedeuten: so, wie es der Stil vorsieht. Stärken gibt es nur, wenn die Schrift sie hat; sonst rechnet der Browser sie nach."
+      "SchriftenHinweis": "Je Schrift: Stärke über die Knöpfe, Farbe über das Farbfeld. „Standard“ und eine blasse Farbe bedeuten: so, wie es der Stil vorsieht. Stärken gibt es nur, wenn die Schrift sie hat; sonst rechnet der Browser sie nach.",
+      "SpielerAuto": "Spieler: automatisch",
+      "SpielerKeiner": "kein Spieler (NSC)"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -364,6 +366,16 @@
       "Fertig": "„{name}“ importiert ({anzahl} Dateien). Jetzt in „Hauptmenü gestalten“ auswählbar.",
       "Fehler": "Import fehlgeschlagen. Ist der Rechner der Spielleitung mit dem Internet verbunden?",
       "Entfernt": "„{name}“ entfernt. Die Dateien bleiben im Welt-Ordner."
+    },
+    "Portrait": {
+      "Titel": "Porträt-Ausschnitt",
+      "Bearbeiten": "Porträt-Ausschnitt festlegen",
+      "Hinweis": "Bild ziehen, um den Ausschnitt zu verschieben; Mausrad oder Regler zum Zoomen. Der Rahmen entspricht dem Fenster der Karte.",
+      "Zoom": "Zoom",
+      "Bild": "Anderes Bild",
+      "BildPlatzhalter": "leer: Bild des Akteurs",
+      "Zuruecksetzen": "Zurücksetzen",
+      "Uebernehmen": "Übernehmen"
     }
   }
 }

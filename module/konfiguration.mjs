@@ -134,6 +134,15 @@ export function vervollstaendigen(roh) {
   k.titelAusAkt = k.titelAusAkt === true;
   const uuids = (l) => (Array.isArray(l) ? [...new Set(l.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim()))] : []);
   k.gruppe = uuids(k.gruppe);
+  // Spielerzuordnung je Gruppenmitglied: "" automatisch, "-" kein Spieler (NSC), sonst Benutzer-ID
+  const zuord = k.gruppeSpieler && typeof k.gruppeSpieler === "object" ? k.gruppeSpieler : {};
+  k.gruppeSpieler = Object.fromEntries(Object.entries(zuord).filter(([u, v]) => typeof u === "string" && typeof v === "string" && v));
+  // Porträtausschnitt je Akteur: eigenes Bild (optional), Zoom 1–4, Lage x/y in Prozent
+  const port = k.portraits && typeof k.portraits === "object" ? k.portraits : {};
+  const zahlIn = (v, min, max, std) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : std);
+  k.portraits = Object.fromEntries(Object.entries(port).filter(([, p]) => p && typeof p === "object").map(([u, p]) => [u, {
+    bild: String(p.bild ?? "").trim(), zoom: zahlIn(p.zoom, 1, 4, 1), x: zahlIn(p.x, 0, 100, 50), y: zahlIn(p.y, 0, 100, 18),
+  }]));
   k.ausgenommen = uuids(k.ausgenommen);
   if (!["fenster", "menue"].includes(k.journalAnzeige)) k.journalAnzeige = STANDARD.journalAnzeige;
   k.personenKategorien = String(k.personenKategorien ?? "");
