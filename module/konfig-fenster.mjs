@@ -1,16 +1,17 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, TEXTPLAETZE, EFFEKT_WAHL, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
-import { el, istOffen, oeffnen } from "./menue.mjs";
+import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, GRENZEN, EFFEKT_WAHL, farben, wirksam, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { el, istOffen, oeffnen, vorschauAktualisieren } from "./menue.mjs";
+import { konturSvg, textSchatten, titelFilter } from "./texteffekte.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
 import { kategorien } from "./bereiche.mjs";
-import { effekteWirksam, stilVon } from "./stile.mjs";
+import { effekteWirksam, schriften as schriftFamilien, stilVon } from "./stile.mjs";
 import { PortraitEditor } from "./portrait-editor.mjs";
 import { SchriftenFenster, importierteNamen } from "./schriftimport.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
 
-const REITER_ICON = { effekte: "fa-solid fa-wand-magic-sparkles", start: "fa-solid fa-flag", bild: "fa-solid fa-image", titel: "fa-solid fa-font", menue: "fa-solid fa-bars", gruppe: "fa-solid fa-users", ton: "fa-solid fa-music" };
+const REITER_ICON = { start: "fa-solid fa-flag", bild: "fa-solid fa-image", schrift: "fa-solid fa-font", menue: "fa-solid fa-bars", gruppe: "fa-solid fa-users", ton: "fa-solid fa-music" };
 
 const auswahl = (name, werte, aktuell, beschriften) => el("select", { name },
   werte.map((w) => el("option", { value: w, selected: w === aktuell, text: beschriften(w) })));
@@ -33,6 +34,9 @@ export class KonfigFenster extends ApplicationV2 {
 
   entwurf = konfigurationLesen();
   reiter = "start";
+  textElement = "titel"; // im Typografie-Panel gewähltes Textelement
+  zu = new Set();        // eingeklappte Abschnitte (gelten für alle Elemente)
+  ablage = null;         // kopierter Stil { von, stil, familie }
 
   async _renderHTML() {
     const k = this.entwurf;
@@ -45,25 +49,55 @@ export class KonfigFenster extends ApplicationV2 {
     const schriften = [...new Set(["", ...MITGELIEFERT, ...google, ...Object.keys(globalThis.CONFIG?.fontDefinitions ?? {}), ...Object.keys(eigene && typeof eigene === "object" ? eigene : {}), k.schrift, k.schriftOber, k.schriftUnter, k.schriftMenue, k.kartenSchrift, k.leseSchrift].filter((w) => w !== undefined))];
     const schriftName = (w) => (!w ? t("Konfig.SchriftAuto") : w === "Pixelify Sans" ? t("Konfig.SchriftPixel") : MITGELIEFERT.includes(w) ? `${w} (${t("Konfig.SchriftMitgeliefert")})` : google.includes(w) ? `${w} (Google Fonts)` : w);
     const schriftNameWie = (w) => (!w ? t("Konfig.SchriftWieTitel") : schriftName(w));
-    // Je Schriftplatz: Auswahl, Stärke als Knopfreihe (Optionsfelder), Farbe mit Farbrad und „Standard“
-    const schriftZeile = (platz, label, auswahlEl, hinweis) => {
-      const st = k.schriftStil[platz];
-      return el("div", { class: "form-group fhm-schriftzeile", "data-platz": platz },
-        el("label", { text: t(label) }),
-        el("div", { class: "form-fields fhm-schriftfelder" },
-          auswahlEl,
-          el("div", { class: "fhm-knopfwahl", role: "radiogroup", "aria-label": `${t(label)}: ${t("Konfig.Gewicht")}` }, ["", "300", "400", "700"].map((g) => el("label", { title: t(`Gewicht.${g || "standard"}`) },
-            el("input", { type: "radio", name: `gew.${platz}`, value: g, checked: st.gewicht === g }),
-            el("span", { text: t(`Gewicht.${g || "standard"}`), style: g ? { "font-weight": g } : null })))),
-          el("label", { class: "fhm-groesse", title: t("Konfig.Groesse") },
-            icon("fa-solid fa-text-height"),
-            el("input", { type: "range", name: `gr.${platz}`, min: "50", max: "200", step: "5", value: String(st.groesse), "aria-label": `${t(label)}: ${t("Konfig.Groesse")}` }),
-            el("output", { "data-gr-anzeige": platz, text: `${st.groesse} %` })),
-          el("span", { class: "fhm-schriftfarbe" },
-            el("input", { type: "hidden", name: `farbe.${platz}`, value: st.farbe }),
-            el("input", { type: "color", "data-schriftfarbe": platz, value: st.farbe || "#e8dcc0", title: t("Konfig.Schriftfarbe"), "aria-label": `${t(label)}: ${t("Konfig.Schriftfarbe")}`, class: st.farbe ? null : "fhm-farbe-standard" }),
-            el("button", { type: "button", "data-farbe-zurueck": platz, title: t("Konfig.FarbeStandard"), "aria-label": `${t(label)}: ${t("Konfig.FarbeStandard")}`, disabled: !st.farbe }, icon("fa-solid fa-rotate-left")))),
-        hinweis ? el("p", { class: "hint", text: hinweis }) : null);
+    // Stufenloser Regler: Schieber und Zahlenfeld, beide zeigen denselben Wert (Name nur am Zahlenfeld)
+    const regler = (name, [min, max], step, wert, einheit, label, platzhalter) => el("div", { class: "fhm-regler" },
+      el("span", { class: "fhm-regler-titel", text: label }),
+      el("input", { type: "range", min: String(min), max: String(max), step: String(step), value: String(wert === "" ? platzhalter ?? min : wert), "data-paar": name, "aria-label": label, class: wert === "" ? "fhm-standard" : null }),
+      el("span", { class: "fhm-zahl" },
+        el("input", { type: "number", name, min: String(min), max: String(max), step: String(step), value: String(wert), placeholder: wert === "" ? t("Konfig.Standard") : null, "aria-label": label }),
+        el("span", { text: einheit })));
+    // Farbe: Farbfläche, HEX-Wert und Pipette nebeneinander; mitStandard: leer = Farbe des Stils
+    const pipette = typeof globalThis.EyeDropper === "function";
+    const farbwahl = (name, wert, vorgabe, label, mitStandard) => el("div", { class: "fhm-farbwahl" },
+      el("span", { class: "fhm-regler-titel", text: label }),
+      el("input", { type: "color", "data-hex": name, value: wert || vorgabe, class: wert ? null : "fhm-farbe-standard", "aria-label": label }),
+      el("input", { type: "text", name, value: wert, placeholder: mitStandard ? t("Konfig.Standard") : vorgabe, maxlength: "7", spellcheck: "false", class: "fhm-hex", "aria-label": `${label} (HEX)` }),
+      pipette ? el("button", { type: "button", "data-pipette": name, title: t("Konfig.Pipette"), "aria-label": t("Konfig.Pipette") }, icon("fa-solid fa-eye-dropper")) : null,
+      mitStandard ? el("button", { type: "button", "data-hex-zurueck": name, disabled: !wert, title: t("Konfig.FarbeStandard"), "aria-label": t("Konfig.FarbeStandard") }, icon("fa-solid fa-rotate-left")) : null);
+    // Einklappbarer Abschnitt; schalter: Ein/Aus des Effekts, eigen: eigene Werte statt Profil
+    const abschnitt = (art, titel, inhalt, { p, schalter, eigen } = {}) => el("section", { class: `fhm-abschnitt${this.zu.has(art) ? " fhm-zu" : ""}`, "data-abschnitt": art, "data-eigen": eigen === undefined ? null : String(eigen) },
+      el("header", {},
+        el("button", { type: "button", class: "fhm-klapp", "data-klapp": art, "aria-expanded": String(!this.zu.has(art)) }, icon("fa-solid fa-chevron-down"), el("span", { text: titel })),
+        eigen === undefined ? null : el("input", { type: "hidden", name: `ts.${p}.${art}.eigen`, value: eigen ? "1" : "" }),
+        eigen === undefined ? null : el("span", { class: "fhm-quelle", text: eigen ? t("Konfig.EigeneWerte") : t(p === "karten" || p === "lese" ? "Konfig.WieStil" : "Konfig.WieProfil") }),
+        eigen ? el("button", { type: "button", class: "fhm-profil-zurueck", "data-profil": `${p}.${art}`, title: t("Konfig.ZumProfil"), "aria-label": t("Konfig.ZumProfil") }, icon("fa-solid fa-rotate-left")) : null,
+        schalter ? el("label", { class: "fhm-schalter", title: titel }, el("input", { type: "checkbox", name: schalter.name, checked: schalter.an, "aria-label": titel }), el("span")) : null),
+      el("div", { class: "fhm-abschnitt-inhalt" }, ...inhalt));
+    const FAMILIE = { titel: "schrift", ober: "schriftOber", unter: "schriftUnter", menue: "schriftMenue", karten: "kartenSchrift", lese: "leseSchrift" };
+    const elementTafel = (p) => {
+      const st = k.schriftStil[p], tx = fxw.text[p];
+      const wie = ["ober", "unter", "menue"].includes(p);
+      return el("div", { class: "fhm-element", "data-element": p, hidden: this.textElement !== p },
+        abschnitt("typo", t("Konfig.Typografie"), [
+          el("div", { class: "fhm-familie" },
+            el("span", { class: "fhm-regler-titel", text: t("Konfig.Schriftfamilie") }),
+            auswahl(FAMILIE[p], schriften, k[FAMILIE[p]], wie ? schriftNameWie : schriftName), googleKnopf()),
+          regler(`gew.${p}`, GRENZEN.gewicht, 100, st.gewicht, "", t("Konfig.Gewicht"), p === "titel" ? 700 : 400),
+          regler(`gr.${p}`, GRENZEN.groesse, 1, st.groesse, "%", t("Konfig.Groesse")),
+          farbwahl(`farbe.${p}`, st.farbe, "#e8dcc0", t("Konfig.Textfarbe"), true),
+          p === "lese" ? el("p", { class: "hint", text: t("Konfig.LeseSchriftHinweis") }) : null]),
+        abschnitt("kontur", t("Konfig.Kontur"), [
+          regler(`ts.${p}.kontur.breite`, GRENZEN.breite, 0.5, tx.kontur.breite, "px", t("Konfig.Staerke")),
+          farbwahl(`ts.${p}.kontur.farbe`, tx.kontur.farbe, "#120a05", t("Konfig.Konturfarbe"))],
+        { p, eigen: !!st.kontur, schalter: { name: `ts.${p}.kontur.an`, an: tx.kontur.an } }),
+        abschnitt("schatten", t("Konfig.Schatten"), [
+          regler(`ts.${p}.schatten.deckkraft`, GRENZEN.deckkraft, 1, tx.schatten.deckkraft, "%", t("Konfig.Deckkraft")),
+          regler(`ts.${p}.schatten.weich`, GRENZEN.weich, 0.5, tx.schatten.weich, "px", t("Konfig.Weich")),
+          regler(`ts.${p}.schatten.x`, GRENZEN.versatz, 0.5, tx.schatten.x, "px", t("Konfig.VersatzX")),
+          regler(`ts.${p}.schatten.y`, GRENZEN.versatz, 0.5, tx.schatten.y, "px", t("Konfig.VersatzY")),
+          farbwahl(`ts.${p}.schatten.farbe`, tx.schatten.farbe, "#000000", t("Konfig.Schattenfarbe"))],
+        { p, eigen: !!st.schatten, schalter: { name: `ts.${p}.schatten.an`, an: tx.schatten.an } }),
+        p === "karten" || p === "lese" ? el("p", { class: "hint", text: t("Konfig.EffektStilHinweis") }) : null);
     };
     // Knopfreihe (Optionsfelder) und Farbfeld mit „Standard“ für die Effekte
     const knopfwahl = (name, werte, aktuell, beschriften) => el("div", { class: "fhm-knopfwahl", role: "radiogroup" }, werte.map((w) => el("label", {},
@@ -76,11 +110,6 @@ export class KonfigFenster extends ApplicationV2 {
     const effZeile = (n, farbe, vorgabe, hinweis) => zeile(t(`Effekte.${n}`), el("div", { class: "fhm-effektfelder" },
       knopfwahl(`fx.${n}`, EFFEKT_WAHL[n], ef[n], (w) => (w === "auto" ? t("Effekte.Auto") : t(`Effekte.Wert.${n}.${w}`))),
       farbe ? farbfeld(`fx.${farbe}`, ef[farbe], vorgabe) : null), hinweis);
-    // Kontur und Schatten je Schrift: "" = wie die allgemeine Einstellung darüber
-    const textFxZeile = (p) => zeile(t(`Effekte.Platz.${p}`), el("div", { class: "fhm-effektfelder fhm-textfx" },
-      ...["kontur", "schatten"].flatMap((n) => [
-        el("span", { class: "fhm-textfx-titel", text: t(`Effekte.${n}`) }),
-        knopfwahl(`fxt.${p}.${n}`, ["", ...EFFEKT_WAHL[n].filter((w) => w !== "auto")], ef.text[p][n], (w) => (w === "" ? t("Effekte.WieOben") : t(`Effekte.Wert.${n}.${w}`)))])));
     // mehr als zwei Schriftfamilien in Titel, Zeile darüber, Untertitel und Menü?
     const familien = new Set([k.schrift, k.schriftOber || k.schrift, k.schriftUnter || k.schrift, k.schriftMenue || k.schrift].map((s) => s || "stil"));
     // Ton: Datei, Lautstärke in Prozent (mal Foundrys Regler), Probehören
@@ -97,7 +126,7 @@ export class KonfigFenster extends ApplicationV2 {
     const akteur = (uuid) => { try { return globalThis.fromUuidSync?.(uuid) ?? null; } catch { return null; } };
     const automatisch = k.gruppe.length ? [] : gruppenAkteure(k);
     return el("div", { class: "fhm-konfig-inhalt" },
-      el("nav", { class: "fhm-reiter", role: "tablist" }, ["start", "bild", "titel", "effekte", "menue", "gruppe", "ton"].map((r) => el("button", {
+      el("nav", { class: "fhm-reiter", role: "tablist" }, ["start", "bild", "schrift", "menue", "gruppe", "ton"].map((r) => el("button", {
         type: "button", role: "tab", "data-reiter-knopf": r, "aria-selected": String(this.reiter === r) }, icon(REITER_ICON[r]), el("span", { text: t(`Konfig.Reiter.${r}`) })))),
       el("div", { class: "fhm-reiterseiten" },
       el("section", { class: "fhm-reiterseite", "data-reiter": "start", hidden: this.reiter !== "start" },
@@ -147,23 +176,6 @@ export class KonfigFenster extends ApplicationV2 {
             el("button", { type: "button", "data-akt-zug": "runter", "data-i": String(i), disabled: i === k.akte.length - 1, title: t("Konfig.Runter"), "aria-label": t("Konfig.Runter") }, icon("fa-solid fa-arrow-down")),
             el("button", { type: "button", "data-akt-zug": "weg", "data-i": String(i), title: t("Konfig.Entfernen"), "aria-label": t("Konfig.Entfernen") }, icon("fa-solid fa-trash")))))),
         el("button", { type: "button", "data-akt-zug": "neu" }, icon("fa-solid fa-plus"), el("span", { text: t("Konfig.AktNeu") })))),
-      el("section", { class: "fhm-reiterseite", "data-reiter": "titel", hidden: this.reiter !== "titel" },
-      el("fieldset", {}, el("legend", { text: t("Konfig.Texte") }),
-        zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),
-        zeile(t("Konfig.Obertitel"), el("input", { type: "text", name: "obertitel", value: k.obertitel, placeholder: t("Konfig.Platzhalter.obertitel") })),
-        zeile(t("Konfig.TitelText"), el("input", { type: "text", name: "titel", value: k.titel, placeholder: game.world?.title ?? "" })),
-        zeile(t("Konfig.TitelAusAkt"), el("input", { type: "checkbox", name: "titelAusAkt", checked: k.titelAusAkt }), t("Konfig.TitelAusAktHinweis")),
-        zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
-        zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`)))),
-      el("fieldset", {}, el("legend", { text: t("Konfig.Schriften") }),
-        el("p", { class: "hint", text: t("Konfig.SchriftenHinweis") }),
-        familien.size > 2 ? el("p", { class: "fhm-schriftwarnung", role: "status", text: t("Konfig.SchriftWarnung", { n: familien.size }) }) : null,
-        schriftZeile("titel", "Konfig.SchriftTitel", el("span", { class: "fhm-farbe" }, auswahl("schrift", schriften, k.schrift, schriftName), googleKnopf())),
-        schriftZeile("ober", "Konfig.SchriftOber", auswahl("schriftOber", schriften, k.schriftOber, schriftNameWie)),
-        schriftZeile("unter", "Konfig.SchriftUnter", auswahl("schriftUnter", schriften, k.schriftUnter, schriftNameWie)),
-        schriftZeile("menue", "Konfig.SchriftMenue", auswahl("schriftMenue", schriften, k.schriftMenue, schriftNameWie)),
-        schriftZeile("karten", "Konfig.KartenSchrift", auswahl("kartenSchrift", schriften, k.kartenSchrift, schriftName)),
-        schriftZeile("lese", "Konfig.LeseSchrift", auswahl("leseSchrift", schriften, k.leseSchrift, schriftName), t("Konfig.LeseSchriftHinweis")))),
       el("section", { class: "fhm-reiterseite", "data-reiter": "menue", hidden: this.reiter !== "menue" },
       el("fieldset", { class: "fhm-eintraege" }, el("legend", { text: t("Konfig.Eintraege") }),
         el("p", { class: "hint", text: t("Konfig.EintraegeHinweis") }),
@@ -234,18 +246,29 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.NotizJournal"), el("span", { class: "fhm-pfad" },
           el("input", { type: "text", name: "notizJournal", value: k.notizJournal, class: "fhm-ziel", placeholder: t("Konfig.Platzhalter.uuid") }),
           el("button", { type: "button", "data-knopf": "notizjournal", title: t("Konfig.NotizJournalAnlegen") }, icon("fa-solid fa-book-medical"), el("span", { text: t("Konfig.NotizJournalAnlegen") }))), t("Konfig.NotizJournalHinweis")))),
-      el("section", { class: "fhm-reiterseite", "data-reiter": "effekte", hidden: this.reiter !== "effekte" },
+      el("section", { class: "fhm-reiterseite", "data-reiter": "schrift", hidden: this.reiter !== "schrift" },
+      el("fieldset", {}, el("legend", { text: t("Konfig.Texte") }),
+        zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),
+        zeile(t("Konfig.Obertitel"), el("input", { type: "text", name: "obertitel", value: k.obertitel, placeholder: t("Konfig.Platzhalter.obertitel") })),
+        zeile(t("Konfig.TitelText"), el("input", { type: "text", name: "titel", value: k.titel, placeholder: game.world?.title ?? "" })),
+        zeile(t("Konfig.TitelAusAkt"), el("input", { type: "checkbox", name: "titelAusAkt", checked: k.titelAusAkt }), t("Konfig.TitelAusAktHinweis")),
+        zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
+        zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`)))),
         el("fieldset", {}, el("legend", { text: t("Effekte.Profil") }),
           el("p", { class: "hint", text: t("Effekte.ProfilHinweis", { profil: t(`Effekte.Wert.profil.${fxw.profil}`) }) }),
           effZeile("profil")),
-        el("fieldset", {}, el("legend", { text: t("Effekte.TitelText") }),
-          effZeile("kontur", "konturFarbe", "#120a05", t("Effekte.KonturHinweis")),
-          effZeile("schatten", "schattenFarbe", "#000000"),
-          effZeile("titelLinie")),
-        el("fieldset", {}, el("legend", { text: t("Effekte.JeSchrift") }),
-          el("p", { class: "hint", text: t("Effekte.JeSchriftHinweis") }),
-          ...TEXTPLAETZE.map(textFxZeile)),
+        el("fieldset", { class: "fhm-textpanel" }, el("legend", { text: t("Konfig.Textelemente") }),
+          familien.size > 2 ? el("p", { class: "fhm-schriftwarnung", role: "status", text: t("Konfig.SchriftWarnung", { n: familien.size }) }) : null,
+          el("div", { class: "fhm-elementwahl", role: "tablist", "aria-label": t("Konfig.Element") }, SCHRIFTPLAETZE.map((p) => el("button", {
+            type: "button", role: "tab", "data-element-knopf": p, "aria-selected": String(this.textElement === p), text: t(`Konfig.Platz.${p}`) }))),
+          el("div", { class: "fhm-livevorschau", "aria-hidden": "true" }, el("span", { class: "fhm-probe" })),
+          el("div", { class: "fhm-stilknoepfe" },
+            el("span", { class: "fhm-live-hinweis" }, icon("fa-solid fa-rotate"), el("span", { text: t("Konfig.LiveHinweis") })),
+            el("button", { type: "button", "data-knopf": "stilKopieren" }, icon("fa-regular fa-copy"), el("span", { text: t("Konfig.StilKopieren") })),
+            el("button", { type: "button", "data-knopf": "stilEinfuegen", disabled: !this.ablage, title: this.ablage ? t("Konfig.StilVon", { name: t(`Konfig.Platz.${this.ablage.von}`) }) : null }, icon("fa-solid fa-paste"), el("span", { text: t("Konfig.StilEinfuegen") }))),
+          ...SCHRIFTPLAETZE.map(elementTafel)),
         el("fieldset", {}, el("legend", { text: t("Effekte.Linien") }),
+          effZeile("titelLinie"),
           effZeile("linie", "linienFarbe", "#d9b56c", t("Effekte.LinieHinweis"))),
         el("fieldset", {}, el("legend", { text: t("Effekte.Menue") }),
           effZeile("zeiger"),
@@ -267,7 +290,63 @@ export class KonfigFenster extends ApplicationV2 {
         el("button", { type: "button", "data-knopf": "speichern", class: "fhm-speichern" }, icon("fa-solid fa-floppy-disk"), el("span", { text: t("Konfig.Speichern") }))));
   }
 
-  _replaceHTML(inhalt, ziel) { ziel.replaceChildren(inhalt); }
+  // Rollposition beim Neuzeichnen behalten (etwa nach Schriftwahl mitten auf der Seite)
+  _replaceHTML(inhalt, ziel) {
+    const oben = ziel.querySelector(".fhm-reiterseiten")?.scrollTop ?? 0;
+    ziel.replaceChildren(inhalt);
+    const r = ziel.querySelector(".fhm-reiterseiten");
+    if (r) r.scrollTop = oben;
+  }
+
+  _onRender(...args) {
+    super._onRender?.(...args);
+    this.#probeZeichnen();
+  }
+
+  /** Probetext des gewählten Elements mit Schrift, Farbe, Kontur und Schatten aus dem Entwurf */
+  #probeZeichnen(k = this.lesen()) {
+    const kasten = this.element?.querySelector(".fhm-livevorschau");
+    if (!kasten) return;
+    const p = this.textElement, st = k.schriftStil[p], fx = effekteWirksam(k), tx = fx.text[p], f = farben(k), w = wirksam(k);
+    const sch = schriftFamilien(k);
+    const familie = { titel: sch.titel, ober: sch.ober, unter: sch.unter, menue: sch.menue, karten: sch.karteName, lese: sch.lese }[p];
+    const basis = { titel: 46, ober: 17, unter: 20, menue: 20, karten: 20, lese: 16 }[p];
+    const text = { titel: w.titel || game.world?.title || t("Konfig.Platz.titel"), ober: w.obertitel || t("Konfig.Platz.ober"), unter: w.untertitel || t("Konfig.Platz.unter"),
+      menue: t("Konfig.ProbeMenue"), karten: t("Konfig.ProbeKarte"), lese: t("Konfig.ProbeLese") }[p];
+    const probe = kasten.querySelector(".fhm-probe");
+    probe.textContent = text;
+    Object.assign(probe.style, {
+      fontFamily: familie, fontWeight: st.gewicht || (p === "titel" ? "700" : "400"), color: st.farbe || (p === "titel" ? f.akzent : f.text),
+      fontSize: `${Math.min(96, basis * st.groesse / 100)}px`, textTransform: p === "ober" || p === "menue" ? "uppercase" : "none",
+      letterSpacing: p === "ober" || p === "menue" ? "0.12em" : "normal",
+      filter: p === "titel" ? titelFilter(tx, "fhm-kontur-probe") : "none",
+      textShadow: p === "titel" ? "none" : textSchatten(tx, fx.profil === "pixel"),
+    });
+    kasten.querySelector(".fhm-svgfilter")?.remove();
+    if (p === "titel" && tx.kontur.an && tx.kontur.breite > 0) kasten.prepend(konturSvg(tx, "fhm-kontur-probe"));
+    kasten.style.setProperty("--fhm-probe-bild", k.hintergrund && !/\.(webm|mp4|m4v|ogv)$/i.test(k.hintergrund) ? `url("${k.hintergrund}")` : "none");
+    kasten.style.setProperty("--fhm-probe-tiefe", f.tiefe);
+  }
+
+  /** Kontur bzw. Schatten eines Elements wurde bearbeitet: ab jetzt eigene Werte statt Profil */
+  #eigenMarkieren(ziel) {
+    const ab = ziel.closest?.(".fhm-abschnitt[data-eigen]");
+    if (!ab || ab.dataset.eigen === "true") return;
+    ab.dataset.eigen = "true";
+    ab.querySelector('input[type="hidden"][name$=".eigen"]').value = "1";
+    ab.querySelector(".fhm-quelle").textContent = t("Konfig.EigeneWerte");
+  }
+
+  /** Probe im Panel sofort, offene Vorschau der Startseite kurz danach */
+  #live() {
+    clearTimeout(this.liveTakt);
+    this.liveTakt = setTimeout(() => {
+      if (!this.rendered) return;
+      const k = this.lesen();
+      this.#probeZeichnen(k);
+      vorschauAktualisieren(k);
+    }, 30);
+  }
 
   /** Einrücken geht nur unter einem Untermenü (oder unter einem bereits eingerückten Eintrag). */
   #einrueckbar(i) {
@@ -284,10 +363,34 @@ export class KonfigFenster extends ApplicationV2 {
     form.addEventListener("input", (ev) => {
       const m = /^ton\.(\w+)$/.exec(ev.target.name ?? "");
       if (m) form.querySelector(`[data-ton-anzeige="${m[1]}"]`).textContent = `${ev.target.value} %`;
-      const g = /^gr\.(\w+)$/.exec(ev.target.name ?? "");
-      if (g) form.querySelector(`[data-gr-anzeige="${g[1]}"]`).textContent = `${ev.target.value} %`;
+      const z = ev.target;
+      // Schieber und Zahlenfeld gleichziehen
+      if (z.dataset.paar) { const n = form.elements[z.dataset.paar]; n.value = z.value; z.classList.remove("fhm-standard"); n.placeholder = ""; }
+      else if (z.type === "number" && z.closest(".fhm-regler")) {
+        const r = z.closest(".fhm-regler").querySelector("input[type=range]");
+        if (z.value !== "") { r.value = z.value; r.classList.remove("fhm-standard"); }
+      }
+      // Farbfläche und HEX-Wert gleichziehen
+      if (z.dataset.hex) {
+        form.elements[z.dataset.hex].value = z.value;
+        z.classList.remove("fhm-farbe-standard");
+        const zurueck = form.querySelector(`[data-hex-zurueck="${z.dataset.hex}"]`);
+        if (zurueck) zurueck.disabled = false;
+      } else if (z.classList.contains("fhm-hex") && /^#[0-9a-f]{6}$/i.test(z.value)) {
+        const c = form.querySelector(`[data-hex="${z.name}"]`);
+        c.value = z.value; c.classList.remove("fhm-farbe-standard");
+        const zurueck = form.querySelector(`[data-hex-zurueck="${z.name}"]`);
+        if (zurueck) zurueck.disabled = false;
+      }
+      if (z.closest(".fhm-abschnitt[data-eigen]") && !z.matches('[name$=".an"]')) this.#eigenMarkieren(z);
+      this.#live();
     });
     form.addEventListener("submit", (ev) => ev.preventDefault());
+    // Ein/Aus von Kontur und Schatten zählt auch als eigene Wahl; jede Auswahl wirkt live
+    form.addEventListener("change", (ev) => {
+      if (ev.target.matches?.(".fhm-schalter input")) this.#eigenMarkieren(ev.target);
+      this.#live();
+    });
     form.addEventListener("click", (ev) => { if (ev.target.closest(".fhm-konfig-inhalt")) this.#klick(ev); });
     form.addEventListener("change", (ev) => {
       const n = ev.target.name ?? "";
@@ -299,12 +402,6 @@ export class KonfigFenster extends ApplicationV2 {
       }
       // Profil oder Schriften geändert: Hinweise (aufgelöstes Profil, Schriftwarnung) aktualisieren
       if (n === "fx.profil" || ["schrift", "schriftOber", "schriftUnter", "schriftMenue", "kartenSchrift"].includes(n)) { this.entwurf = this.lesen(); this.render(); return; }
-      if (ev.target.dataset.schriftfarbe) {
-        const p = ev.target.dataset.schriftfarbe;
-        form.elements[`farbe.${p}`].value = ev.target.value;
-        ev.target.classList.remove("fhm-farbe-standard");
-        form.querySelector(`[data-farbe-zurueck="${p}"]`).disabled = false;
-      }
       if (n === "akzent" && /^#[0-9a-f]{6}$/i.test(ev.target.value)) form.querySelector("[data-farbe]").value = ev.target.value;
       // Art geändert: Zielfeld erscheint oder verschwindet
       if (/^e\.\d+\.art$/.test(n) || n === "thema" || n === "position") { this.entwurf = this.lesen(); this.render(); }
@@ -351,9 +448,13 @@ export class KonfigFenster extends ApplicationV2 {
         ...Object.fromEntries(Object.keys(EFFEKT_WAHL).map((n) => [n, this.element.querySelector(`input[name="fx.${n}"]:checked`)?.value ?? "auto"])),
         ...Object.fromEntries(EFFEKT_FARBEN.map((n) => [n, wert(`fx.${n}`)])),
         bandDeckkraft: Number(wert("fx.bandDeckkraft") || 55),
-        text: Object.fromEntries(TEXTPLAETZE.map((p) => [p, Object.fromEntries(["kontur", "schatten"].map((n) => [n, this.element.querySelector(`input[name="fxt.${p}.${n}"]:checked`)?.value ?? ""]))])),
       },
-      schriftStil: Object.fromEntries(SCHRIFTPLAETZE.map((p) => [p, { gewicht: this.element.querySelector(`input[name="gew.${p}"]:checked`)?.value ?? "", farbe: wert(`farbe.${p}`), groesse: Number(wert(`gr.${p}`) || 100) }])),
+      schriftStil: Object.fromEntries(SCHRIFTPLAETZE.map((p) => {
+        const effekt = (art, felder) => (wert(`ts.${p}.${art}.eigen`) !== "1" ? null
+          : { an: !!f[`ts.${p}.${art}.an`]?.checked, ...Object.fromEntries(felder.map((n) => [n, wert(`ts.${p}.${art}.${n}`)])) });
+        return [p, { gewicht: wert(`gew.${p}`), farbe: wert(`farbe.${p}`).trim(), groesse: Number(wert(`gr.${p}`) || 100),
+          kontur: effekt("kontur", ["breite", "farbe"]), schatten: effekt("schatten", ["deckkraft", "weich", "x", "y", "farbe"]) }];
+      })),
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"), titelAusAkt: f.titelAusAkt.checked,
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
       titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,
@@ -406,17 +507,50 @@ export class KonfigFenster extends ApplicationV2 {
       if (art === "musik" && s) setTimeout(() => { if (this.probe === s) s.fade ? s.fade(0, { duration: 600 }).then(() => s.stop?.()) : s.stop?.(); }, 6000);
       return;
     }
+    if (b.dataset.elementKnopf) {
+      this.textElement = b.dataset.elementKnopf;
+      for (const x of this.element.querySelectorAll("[data-element-knopf]")) x.setAttribute("aria-selected", String(x === b));
+      for (const x of this.element.querySelectorAll(".fhm-element")) x.hidden = x.dataset.element !== this.textElement;
+      return this.#probeZeichnen();
+    }
+    if (b.dataset.klapp) {
+      const art = b.dataset.klapp, zu = !this.zu.has(art);
+      zu ? this.zu.add(art) : this.zu.delete(art);
+      for (const a of this.element.querySelectorAll(`.fhm-abschnitt[data-abschnitt="${art}"]`)) {
+        a.classList.toggle("fhm-zu", zu);
+        a.querySelector(".fhm-klapp").setAttribute("aria-expanded", String(!zu));
+      }
+      return;
+    }
+    if (b.dataset.hexZurueck) {
+      const n = b.dataset.hexZurueck;
+      this.element.elements[n].value = "";
+      this.element.querySelector(`[data-hex="${n}"]`).classList.add("fhm-farbe-standard");
+      b.disabled = true;
+      return this.#live();
+    }
+    if (b.dataset.pipette) {
+      try {
+        const { sRGBHex } = await new globalThis.EyeDropper().open();
+        const hex = /^#/.test(sRGBHex) ? sRGBHex : `#${(sRGBHex.match(/\d+/g) ?? []).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
+        const feld = this.element.elements[b.dataset.pipette];
+        feld.value = hex;
+        feld.dispatchEvent(new Event("input", { bubbles: true }));
+      } catch { /* abgebrochen */ }
+      return;
+    }
+    if (b.dataset.profil) {
+      const [p, art] = b.dataset.profil.split(".");
+      const k = this.lesen();
+      k.schriftStil[p][art] = null;
+      this.entwurf = vervollstaendigen(k);
+      await this.render();
+      return vorschauAktualisieren(this.entwurf);
+    }
     if (b.dataset.farbfeldZurueck) {
       const n = b.dataset.farbfeldZurueck;
       this.element.elements[n].value = "";
       this.element.querySelector(`[data-farbfeld="${n}"]`).classList.add("fhm-farbe-standard");
-      b.disabled = true;
-      return;
-    }
-    if (b.dataset.farbeZurueck) {
-      const p = b.dataset.farbeZurueck;
-      this.element.elements[`farbe.${p}`].value = "";
-      this.element.querySelector(`[data-schriftfarbe="${p}"]`).classList.add("fhm-farbe-standard");
       b.disabled = true;
       return;
     }
@@ -469,7 +603,28 @@ export class KonfigFenster extends ApplicationV2 {
       this.entwurf = k;
       return this.render();
     }
+    const FAMILIE = { titel: "schrift", ober: "schriftOber", unter: "schriftUnter", menue: "schriftMenue", karten: "kartenSchrift", lese: "leseSchrift" };
     switch (b.dataset.knopf) {
+      case "stilKopieren": {
+        const k = this.lesen(), p = this.textElement, tx = effekteWirksam(k).text[p];
+        // „wie der Titel“ als tatsächliche Schrift mitnehmen, Kontur und Schatten so, wie sie gerade wirken
+        const familie = k[FAMILIE[p]] || (["ober", "unter", "menue"].includes(p) ? k.schrift : "");
+        this.ablage = { von: p, familie, stil: { ...k.schriftStil[p], kontur: { ...tx.kontur }, schatten: { ...tx.schatten } } };
+        const ein = this.element.querySelector('[data-knopf="stilEinfuegen"]');
+        ein.disabled = false;
+        ein.title = t("Konfig.StilVon", { name: t(`Konfig.Platz.${p}`) });
+        ui.notifications?.info(t("Konfig.StilKopiert", { name: t(`Konfig.Platz.${p}`) }));
+        return;
+      }
+      case "stilEinfuegen": {
+        if (!this.ablage) return;
+        const k = this.lesen(), p = this.textElement;
+        k.schriftStil[p] = JSON.parse(JSON.stringify(this.ablage.stil));
+        k[FAMILIE[p]] = this.ablage.familie;
+        this.entwurf = vervollstaendigen(k);
+        await this.render();
+        return vorschauAktualisieren(this.entwurf);
+      }
       case "vorschau": if (!istOffen()) oeffnen(this.lesen()); return;
       case "speichern":
         await game.settings.set(MODUL_ID, "konfiguration", this.lesen());

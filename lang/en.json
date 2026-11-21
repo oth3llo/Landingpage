@@ -135,7 +135,7 @@
         "uuids": "Drop journals here (several in turn)"
       },
       "SchriftHinweis": "Add your own fonts in Foundry's settings under “Fonts”; they then appear here. The Midgard style automatically uses a font named “Belwe” if one is set up there.",
-      "Gewicht": "Font weight",
+      "Gewicht": "Weight",
       "Obertitel": "Line above the title",
       "TitelStil": "Title style",
       "TitelAusrichtung": "Title",
@@ -204,11 +204,10 @@
       "Reiter": {
         "start": "Start",
         "bild": "Image & acts",
-        "titel": "Title & fonts",
         "menue": "Menu & content",
         "gruppe": "Party & people",
         "ton": "Sound",
-        "effekte": "Effects & lines"
+        "schrift": "Fonts & Effects"
       },
       "Schriftfarbe": "Font colour (free choice)",
       "FarbeStandard": "Reset colour (default)",
@@ -220,7 +219,44 @@
       "LautstaerkeHinweis": "Per-sound sliders in percent, applied on top of Foundry's playlist (music) and interface (sounds) volume. Press ▶ to preview.",
       "Probe": "Preview",
       "ProbeLeer": "Choose a sound file first.",
-      "Groesse": "Font size (100 % = default)"
+      "Groesse": "Size",
+      "Standard": "Default",
+      "Pipette": "Pick a colour from the screen",
+      "EigeneWerte": "own values",
+      "WieProfil": "follows the profile",
+      "WieStil": "as the style",
+      "ZumProfil": "Discard own values, follow the profile again",
+      "Typografie": "Typography",
+      "Schriftfamilie": "Font family",
+      "Kontur": "Outline",
+      "Staerke": "Width",
+      "Konturfarbe": "Outline colour",
+      "Schatten": "Shadow",
+      "Deckkraft": "Opacity",
+      "Weich": "Blur",
+      "VersatzX": "Horizontal offset",
+      "VersatzY": "Vertical offset",
+      "Schattenfarbe": "Shadow colour",
+      "EffektStilHinweis": "While outline and shadow follow the style, this text keeps the style's own shadows. Own values replace them.",
+      "Textelemente": "Text elements",
+      "Element": "Text element",
+      "LiveHinweis": "Changes show immediately, and on the start page too while the preview is open.",
+      "StilKopieren": "Copy style",
+      "StilEinfuegen": "Paste style",
+      "StilVon": "Paste style of “{name}”",
+      "StilKopiert": "Style of “{name}” copied. Choose an element and press “Paste style”.",
+      "ProbeMenue": "Continue  Party  Lore",
+      "ProbeKarte": "Ailinn · Level 3",
+      "ProbeLese": "The mist over the harbour lifts, and the bells fall silent.",
+      "Platz": {
+        "titel": "Title",
+        "ober": "Line above",
+        "unter": "Subtitle",
+        "menue": "Menu",
+        "karten": "Cards",
+        "lese": "Body text"
+      },
+      "Textfarbe": "Text colour"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -403,7 +439,6 @@
       "Linien": "Lines",
       "Menue": "Menu",
       "BewegungTitel": "Motion and particles",
-      "KonturHinweis": "General outline and shadow for title, line above, subtitle and menu. Below, each font can be set differently.",
       "LinieHinweis": "Applies to the bar line and the ornament under the title. Colour: default is the accent colour.",
       "Wert": {
         "profil": {
@@ -448,15 +483,6 @@
           "rund": "round",
           "pixel": "pixel"
         }
-      },
-      "JeSchrift": "Per font",
-      "JeSchriftHinweis": "Outline and shadow for each font separately. “as above” uses the general choice above (small texts then get at most 2 px outline).",
-      "WieOben": "as above",
-      "Platz": {
-        "titel": "Title",
-        "ober": "Line above the title",
-        "unter": "Subtitle",
-        "menue": "Menu"
       }
     }
   }

@@ -53,9 +53,22 @@ export const istPixelschrift = (name) => PIXEL_SCHRIFT.test(String(name ?? ""));
 
 /** Voreinstellungen je Darstellungsprofil */
 const PROFILWERTE = {
-  glatt: { kontur: "1", schatten: "weich", titelLinie: "an", linie: "graviert", zeiger: "leuchten", band: "aus", bewegung: "weich", partikel: "rund" },
-  pixel: { kontur: "2", schatten: "hart", titelLinie: "an", linie: "pixel", zeiger: "pfeil", band: "an", bewegung: "stufig", partikel: "pixel" },
+  glatt: { titelLinie: "an", linie: "graviert", zeiger: "leuchten", band: "aus", bewegung: "weich", partikel: "rund" },
+  pixel: { titelLinie: "an", linie: "pixel", zeiger: "pfeil", band: "an", bewegung: "stufig", partikel: "pixel" },
 };
+
+/**
+ * Kontur und Schatten, wie das Profil sie ohne eigene Wahl vorsieht. Karten und Fließtext liegen auf gemalten
+ * Platten bzw. Pergament und behalten dann die Schatten des Stils (beides aus).
+ */
+export function textVorgabe(profil, platz) {
+  const titel = platz === "titel", eigenerStil = platz === "karten" || platz === "lese";
+  const pixel = profil === "pixel";
+  return {
+    kontur: { an: !eigenerStil, breite: pixel ? 2 : 1, farbe: "#120a05" },
+    schatten: { an: !eigenerStil, deckkraft: pixel ? 100 : titel ? 75 : 85, weich: pixel ? 0 : titel ? 12 : eigenerStil ? 4 : 8, x: pixel ? 4 : 0, y: pixel ? 4 : titel ? 4 : 2, farbe: "#000000" },
+  };
+}
 
 /**
  * Effekte mit aufgelöster Automatik. Profil „auto“: pixel, sobald eine Pixelschrift gewählt ist oder der Stil einen
@@ -69,14 +82,13 @@ export function effekteWirksam(k) {
   const v = PROFILWERTE[profil];
   const wert = (n) => (e[n] === "auto" ? v[n] : e[n]);
   return {
-    profil, kontur: Number(wert("kontur")), schatten: wert("schatten"), titelLinie: wert("titelLinie") === "an",
+    profil, titelLinie: wert("titelLinie") === "an",
     linie: wert("linie"), zeiger: wert("zeiger"), band: wert("band") === "an", bewegung: wert("bewegung"), partikel: wert("partikel"),
-    konturFarbe: e.konturFarbe || "#120a05", schattenFarbe: e.schattenFarbe || "#000000",
     linienFarbe: e.linienFarbe, bandFarbe: e.bandFarbe, bandDeckkraft: e.bandDeckkraft,
-    // je Schrift: eigene Wahl oder die allgemeine; geerbte Kontur bei kleinen Texten höchstens 2 px
-    text: Object.fromEntries(Object.entries(e.text ?? {}).map(([p, t]) => {
-      const kontur = t.kontur !== "" ? Number(t.kontur) : p === "titel" ? Number(wert("kontur")) : Math.min(Number(wert("kontur")), 2);
-      return [p, { kontur, schatten: t.schatten || wert("schatten") }];
+    // je Schrift: eigene Werte oder die Vorgabe des Profils
+    text: Object.fromEntries(Object.entries(k.schriftStil ?? {}).map(([p, st]) => {
+      const v = textVorgabe(profil, p);
+      return [p, { kontur: st.kontur ?? v.kontur, schatten: st.schatten ?? v.schatten }];
     })),
     // „Goldglanz“ wird im Pixelprofil zu harten Farbstufen
     stufen: k.titelStil === "stufen" || (profil === "pixel" && k.titelStil === "glanz"),

@@ -24,8 +24,6 @@ export const TITELSTILE = ["glanz", "stufen", "leuchten", "schlicht"];
 /** Effekte: jeder Wert "auto" folgt dem Darstellungsprofil (glatt bzw. pixel) */
 export const EFFEKT_WAHL = {
   profil: ["auto", "glatt", "pixel"],
-  kontur: ["auto", "0", "1", "2", "3"],
-  schatten: ["auto", "aus", "weich", "hart"],
   titelLinie: ["auto", "aus", "an"],
   linie: ["auto", "fein", "graviert", "pixel", "aus"],
   zeiger: ["auto", "leuchten", "pfeil"],
@@ -33,9 +31,11 @@ export const EFFEKT_WAHL = {
   bewegung: ["auto", "weich", "stufig"],
   partikel: ["auto", "rund", "pixel"],
 };
-/** Schriften mit eigener Kontur/Schatten-Wahl; "" = wie die allgemeine Einstellung */
+/** Schriften, deren Kontur und Schatten ohne eigene Wahl dem Darstellungsprofil folgen (Karten und Fließtext: dem Stil) */
 export const TEXTPLAETZE = ["titel", "ober", "unter", "menue"];
-export const EFFEKT_FARBEN = ["konturFarbe", "schattenFarbe", "linienFarbe", "bandFarbe"];
+export const EFFEKT_FARBEN = ["linienFarbe", "bandFarbe"];
+/** Grenzen der stufenlosen Regler */
+export const GRENZEN = { groesse: [25, 300], gewicht: [100, 900], breite: [0, 20], deckkraft: [0, 100], weich: [0, 50], versatz: [-40, 40] };
 export const AUSRICHTUNGEN = ["links", "mitte", "rechts"];
 export const GEWICHTE = ["300", "400", "700"];
 export const OBERFLAECHE = ["verdecken", "sichtbar"];
@@ -136,22 +136,33 @@ export function vervollstaendigen(roh) {
   const lt = k.lautstaerke && typeof k.lautstaerke === "object" ? k.lautstaerke : {};
   k.lautstaerke = Object.fromEntries(["musik", "hover", "klick"].map((n) => [n, Number.isFinite(Number(lt[n])) ? Math.min(100, Math.max(0, Math.round(Number(lt[n])))) : 100]));
   const ef = k.effekte && typeof k.effekte === "object" ? k.effekte : {};
+  const farbe = (w, vorgabe) => (/^#[0-9a-f]{6}$/i.test(w ?? "") ? w : vorgabe);
+  const zahl = (w, [min, max], vorgabe) => (w !== "" && w !== null && Number.isFinite(Number(w)) ? Math.min(max, Math.max(min, Math.round(Number(w) * 10) / 10)) : vorgabe);
+  // Kontur und Schatten je Schrift: null = folgt dem Profil, sonst eigene Werte (bleiben auch ausgeschaltet erhalten)
+  const konturLesen = (e) => (e && typeof e === "object" ? { an: e.an !== false, breite: zahl(e.breite, GRENZEN.breite, 1), farbe: farbe(e.farbe, "#120a05") } : null);
+  const schattenLesen = (e) => (e && typeof e === "object" ? { an: e.an !== false, deckkraft: zahl(e.deckkraft, GRENZEN.deckkraft, 75), weich: zahl(e.weich, GRENZEN.weich, 8), x: zahl(e.x, GRENZEN.versatz, 0), y: zahl(e.y, GRENZEN.versatz, 3), farbe: farbe(e.farbe, "#000000") } : null);
+  // frühere Fassungen: Kontur (0–3 px) und Schatten (aus/weich/hart) allgemein oder je Schrift
+  const altKontur = (p) => { const w = ef.text?.[p]?.kontur || (ef.kontur && ef.kontur !== "auto" ? ef.kontur : ""); return w === "" || w === undefined ? null : { an: Number(w) > 0, breite: Number(w) || 1, farbe: farbe(ef.konturFarbe, "#120a05") }; };
+  const altSchatten = (p) => {
+    const w = ef.text?.[p]?.schatten || (ef.schatten && ef.schatten !== "auto" ? ef.schatten : "");
+    if (!w) return null;
+    const titel = p === "titel";
+    return { an: w !== "aus", deckkraft: w === "hart" ? 100 : titel ? 75 : 85, weich: w === "hart" ? 0 : titel ? 12 : 8, x: w === "hart" ? 4 : 0, y: w === "hart" ? 4 : titel ? 4 : 2, farbe: farbe(ef.schattenFarbe, "#000000") };
+  };
   k.effekte = {
     ...Object.fromEntries(Object.entries(EFFEKT_WAHL).map(([n, werte]) => [n, werte.includes(String(ef[n])) ? String(ef[n]) : "auto"])),
     ...Object.fromEntries(EFFEKT_FARBEN.map((n) => [n, /^#[0-9a-f]{6}$/i.test(ef[n] ?? "") ? ef[n] : ""])),
     bandDeckkraft: Number.isFinite(Number(ef.bandDeckkraft)) ? Math.min(100, Math.max(0, Math.round(Number(ef.bandDeckkraft)))) : 55,
-    text: Object.fromEntries(TEXTPLAETZE.map((p) => {
-      const e = ef.text?.[p] ?? {};
-      const gueltig = (n) => (EFFEKT_WAHL[n].includes(String(e[n])) && e[n] !== "auto" ? String(e[n]) : "");
-      return [p, { kontur: gueltig("kontur"), schatten: gueltig("schatten") }];
-    })),
   };
   k.schriftStil = Object.fromEntries(SCHRIFTPLAETZE.map((p) => {
     const e = altStil?.[p] ?? {};
-    let gewicht = ["300", "400", "700"].includes(String(e.gewicht)) ? String(e.gewicht) : "";
+    const g = Number(e.gewicht);
+    let gewicht = e.gewicht !== "" && Number.isFinite(g) && g >= 100 ? String(Math.min(900, Math.round(g / 100) * 100)) : "";
     if (!altStil && p === "titel" && ["300", "700"].includes(String(k.gewicht))) gewicht = String(k.gewicht); // frühere gemeinsame Schriftstärke
-    const groesse = Number.isFinite(Number(e.groesse)) ? Math.min(200, Math.max(50, Math.round(Number(e.groesse)))) : 100;
-    return [p, { gewicht, farbe: /^#[0-9a-f]{6}$/i.test(e.farbe ?? "") ? e.farbe : "", groesse }];
+    const groesse = Math.round(zahl(e.groesse, GRENZEN.groesse, 100));
+    const kontur = "kontur" in e ? konturLesen(e.kontur) : TEXTPLAETZE.includes(p) ? altKontur(p) : null;
+    const schatten = "schatten" in e ? schattenLesen(e.schatten) : TEXTPLAETZE.includes(p) ? altSchatten(p) : null;
+    return [p, { gewicht, farbe: farbe(e.farbe, ""), groesse, kontur, schatten }];
   }));
   k.leseSchrift = String(k.leseSchrift ?? "");
   if (!EFFEKTE.includes(k.effekt)) k.effekt = STANDARD.effekt;

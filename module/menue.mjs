@@ -4,6 +4,7 @@ import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
 import { akteurOeffnen, besitzer, gruppenAkteure, spielerVon } from "./akteure.mjs";
 import { BEREICHE, bereichKlick, bereichZeichnen, kartenRaster, leserSchliessen } from "./bereiche.mjs";
+import { effektAktiv, konturSvg, textSchatten, titelFilter } from "./texteffekte.mjs";
 import { PROFILE, begriff, effekteWirksam, istPixelschrift, schriften, stilVon } from "./stile.mjs";
 
 export { el };
@@ -131,7 +132,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   const fx = effekteWirksam(k);
   klassen.push(`fhm-profil-${fx.profil}`, `fhm-linie-${fx.linie}`, `fhm-zeiger-${fx.zeiger}`, `fhm-bewegung-${fx.bewegung}`,
     fx.band ? "fhm-band" : "", fx.titelLinie ? "" : "fhm-ohne-titellinie", fx.stufen ? "fhm-titelfuellung-stufen" : "",
-    ...Object.entries(fx.text).map(([p, t]) => (t.kontur > 0 || t.schatten !== "aus" ? `fhm-fx-${p}` : "")));
+    ...Object.entries(fx.text).map(([p, t]) => (effektAktiv(t) ? `fhm-fx-${p}` : "")));
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
     role: sichtbar ? "region" : "dialog", "aria-modal": sichtbar ? null : "true", "aria-label": k.titel || game.world?.title || "",
@@ -157,6 +158,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
     el("section", { class: "fhm-panel", hidden: true, "aria-live": "polite" })),
   el("button", { type: "button", class: "fhm-zu", "data-aktion": "zu", title: t("BereichSchliessen"), "aria-label": t("BereichSchliessen") }, icon("fa-solid fa-xmark")),
   fuss(k));
+  if (fx.text.titel.kontur.an && fx.text.titel.kontur.breite > 0) wurzel.prepend(konturSvg(fx.text.titel, "fhm-kontur-titel"));
 
   offen = { wurzel, k, baum, liste: baum, ebene: null, bereich: null, zustand: {}, vorschau: !!vorschau, grund, stopp: [], musik: null, zuletzt: -1 };
   menueZeichnen();
@@ -294,23 +296,12 @@ async function bereichNeu(neuEingeblendet = false) {
   if (!wurzel.querySelector(".fhm-menue").matches(":hover")) zeigerSetzen(wurzel.querySelector(".fhm-eintrag.fhm-aktiv"));
 }
 
-const hexRgba = (hex, a) => { const n = parseInt(String(hex).slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
-
-/**
- * Kontur und Schatten als fertige CSS-Werte. Titel per filter (funktioniert auch bei Verlaufsfüllung),
- * kleinere Texte per text-shadow. „hart“: versetzt ohne Weichzeichnung (Pixelgrafik), „weich“: klassisch.
- */
+/** Kontur und Schatten je Schrift, Linien- und Bandfarbe als CSS-Variablen */
 function effektVariablen(fx, f) {
-  const kf = fx.konturFarbe, sf = fx.schattenFarbe;
-  const kontur = (n) => (n > 0 ? [`${n}px 0 0 ${kf}`, `-${n}px 0 0 ${kf}`, `0 ${n}px 0 ${kf}`, `0 -${n}px 0 ${kf}`] : []);
-  const t = fx.text.titel;
-  const titelFilter = [...kontur(t.kontur).map((s) => `drop-shadow(${s})`),
-    t.schatten === "hart" ? `drop-shadow(0.045em 0.045em 0 ${sf})` : t.schatten === "weich" ? `drop-shadow(0 0.04em 0.12em ${hexRgba(sf, 0.75)})` : ""].filter(Boolean);
-  const textSchatten = ({ kontur: n, schatten }) => [...kontur(n),
-    schatten === "hart" ? `${Math.min(n, 2) + 2}px ${Math.min(n, 2) + 2}px 0 ${sf}` : schatten === "weich" ? `0 2px 8px ${hexRgba(sf, 0.85)}` : ""].filter(Boolean).join(", ") || "none";
+  const pixel = fx.profil === "pixel";
   return {
-    "--fhm-titel-filter": titelFilter.join(" ") || "none",
-    ...Object.fromEntries(["ober", "unter", "menue"].map((p) => [`--fhm-schatten-${p}`, textSchatten(fx.text[p])])),
+    "--fhm-titel-filter": titelFilter(fx.text.titel, "fhm-kontur-titel"),
+    ...Object.fromEntries(["ober", "unter", "menue", "karten", "lese"].map((p) => [`--fhm-schatten-${p}`, textSchatten(fx.text[p], pixel)])),
     "--fhm-linie-farbe": fx.linienFarbe || f.akzent,
     "--fhm-band-farbe": fx.bandFarbe || f.schatten,
     "--fhm-band-alpha": String(fx.bandDeckkraft / 100),
@@ -435,15 +426,23 @@ function einhaengen(wurzel) {
 }
 
 /** Neu aufbauen mit der gespeicherten Konfiguration; offener Bereich, Öffnungsgrund und laufende Musik bleiben. */
-async function neuAufbauen() {
-  if (!offen || offen.vorschau) return;
+async function neuAufbauen(vorschau = null) {
+  if (!offen || !!offen.vorschau !== !!vorschau) return;
   const o = offen, art = o.bereich?.art ?? null, grund = o.grund, zustand = o.zustand;
   offen = null;
   for (const s of o.stopp) s();
   o.wurzel.remove();
-  await oeffnen(null, { grund, sofort: true, musik: { src: o.k.musik || null, sound: o.musik } });
+  await oeffnen(vorschau, { grund, sofort: true, musik: { src: o.k.musik || null, sound: o.musik } });
   const e = art && offen?.liste.find((x) => x.art === art);
   if (e) { offen.bereich = e; offen.zustand = zustand; await bereichNeu(true); }
+}
+
+/** Offene Vorschau aus dem Einstellungsfenster mit dem aktuellen Entwurf neu aufbauen (Live-Vorschau) */
+let vorschauTakt = null;
+export function vorschauAktualisieren(entwurf) {
+  if (!offen?.vorschau) return;
+  clearTimeout(vorschauTakt);
+  vorschauTakt = setTimeout(() => neuAufbauen(entwurf), 120);
 }
 
 export async function schliessen() {

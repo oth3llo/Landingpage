@@ -1369,6 +1369,8 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-fx-ober .fhm-obertitel { text-shadow: var(--fhm-schatten-ober) !important; }
 #fantasy-hauptmenue.fhm-fx-unter .fhm-untertitel { text-shadow: var(--fhm-schatten-unter) !important; }
 #fantasy-hauptmenue.fhm-fx-menue :is(.fhm-eintrag, .fhm-heim, .fhm-ebenentitel) { text-shadow: var(--fhm-schatten-menue) !important; }
+#fantasy-hauptmenue.fhm-fx-karten :is(.fhm-karte-kopf h3, .fhm-spieler, .fhm-herkunft, .fhm-wert b, .fhm-wert span, .fhm-tp span, .fhm-karte-knoepfe button) { text-shadow: var(--fhm-schatten-karten) !important; }
+#fantasy-hauptmenue.fhm-fx-lese :is(.fhm-leser-text, .fhm-leser-text *, .fhm-notiz, .fhm-ankuendigung p, .fhm-tipp, .fhm-spalte li button, .fhm-auftrag p) { text-shadow: var(--fhm-schatten-lese) !important; }
 #fantasy-hauptmenue.fhm-fx-menue.fhm-zeiger-leuchten .fhm-eintrag:is(:hover, :focus, .fhm-aktiv) { text-shadow: var(--fhm-schatten-menue), 0 0 18px var(--fhm-akzent) !important; }
 
 /* Titelfüllung in harten Farbstufen (wie Titelschriften alter Konsolenspiele) */
@@ -1487,3 +1489,55 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 .fhm-konfig .fhm-groesse { display: inline-flex; align-items: center; gap: 4px; }
 .fhm-konfig .fhm-groesse input { width: 110px; }
 .fhm-konfig .fhm-groesse output { min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Typografie-Panel: ein Element wählen, alles dazu auf einen Blick */
+.fhm-konfig .fhm-textpanel { display: flex; flex-direction: column; gap: 10px; }
+.fhm-konfig .fhm-elementwahl { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 8px; background: rgba(127, 127, 127, 0.14); }
+.fhm-konfig .fhm-elementwahl button { flex: 1 1 auto; width: auto; min-width: 0; height: 30px; margin: 0; padding: 0 10px; border: 0; border-radius: 6px; background: none; white-space: nowrap; font-size: 0.92em; }
+.fhm-konfig .fhm-elementwahl button[aria-selected="true"] { background: var(--color-warm-2, #b5651d); color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.fhm-konfig .fhm-livevorschau {
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 118px; padding: 14px 18px; overflow: hidden; border-radius: 8px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.7)), var(--fhm-probe-bild, none) center / cover, var(--fhm-probe-tiefe, #15110c);
+}
+.fhm-konfig .fhm-probe { max-width: 100%; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.fhm-konfig .fhm-stilknoepfe { display: flex; align-items: center; gap: 6px; }
+.fhm-konfig .fhm-stilknoepfe button { flex: none; width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; white-space: nowrap; }
+.fhm-konfig .fhm-live-hinweis { flex: 1; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82em; opacity: 0.7; }
+.fhm-konfig .fhm-element { display: flex; flex-direction: column; gap: 8px; }
+.fhm-konfig .fhm-element[hidden] { display: none; }
+.fhm-konfig .fhm-element > .hint { margin: 0; font-size: 0.85em; opacity: 0.75; }
+.fhm-konfig .fhm-abschnitt { border: 1px solid rgba(127, 127, 127, 0.3); border-radius: 8px; background: rgba(127, 127, 127, 0.07); }
+.fhm-konfig .fhm-abschnitt > header { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; }
+.fhm-konfig .fhm-klapp { flex: 1; width: auto; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 6px; border: 0; background: none; text-align: left; justify-content: flex-start; font-weight: bold; font-size: 1em; box-shadow: none; }
+.fhm-konfig .fhm-klapp i { width: 12px; font-size: 0.8em; opacity: 0.7; transition: transform 0.15s; }
+.fhm-konfig .fhm-abschnitt.fhm-zu .fhm-klapp i { transform: rotate(-90deg); }
+.fhm-konfig .fhm-abschnitt.fhm-zu .fhm-abschnitt-inhalt { display: none; }
+.fhm-konfig .fhm-quelle { padding: 1px 8px; border-radius: 10px; font-size: 0.78em; background: rgba(127, 127, 127, 0.2); opacity: 0.85; white-space: nowrap; }
+.fhm-konfig .fhm-abschnitt[data-eigen="true"] .fhm-quelle { background: color-mix(in srgb, var(--color-warm-2, #b5651d) 35%, transparent); opacity: 1; }
+.fhm-konfig .fhm-profil-zurueck { flex: none; width: 26px; height: 26px; margin: 0; padding: 0; }
+.fhm-konfig .fhm-abschnitt-inhalt { display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 12px; }
+.fhm-konfig .fhm-abschnitt-inhalt > .hint { margin: 0; font-size: 0.85em; opacity: 0.75; }
+.fhm-konfig .fhm-regler, .fhm-konfig .fhm-farbwahl, .fhm-konfig .fhm-familie { display: grid; grid-template-columns: 140px minmax(0, 1fr) 104px; align-items: center; gap: 10px; min-height: 30px; }
+.fhm-konfig .fhm-regler-titel { font-size: 0.9em; opacity: 0.85; }
+.fhm-konfig .fhm-regler input[type="range"] { width: 100%; margin: 0; }
+.fhm-konfig .fhm-regler input[type="range"].fhm-standard { opacity: 0.4; }
+.fhm-konfig .fhm-zahl { display: flex; align-items: center; gap: 4px; }
+.fhm-konfig .fhm-zahl input { width: 100%; min-width: 0; height: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.fhm-konfig .fhm-zahl span { flex: none; min-width: 1.4em; font-size: 0.85em; opacity: 0.7; }
+.fhm-konfig .fhm-familie { grid-template-columns: 140px minmax(0, 1fr) auto; }
+.fhm-konfig .fhm-familie select { width: 100%; }
+.fhm-konfig .fhm-farbwahl { grid-template-columns: 140px 40px 96px auto auto 1fr; gap: 6px 8px; }
+.fhm-konfig .fhm-farbwahl input[type="color"] { width: 40px; height: 28px; padding: 0; border: 1px solid rgba(127, 127, 127, 0.5); border-radius: 4px; background: none; cursor: pointer; }
+.fhm-konfig .fhm-farbwahl input[type="color"].fhm-farbe-standard { opacity: 0.45; }
+.fhm-konfig .fhm-farbwahl .fhm-hex { width: 96px; height: 28px; font-family: monospace; text-transform: uppercase; }
+.fhm-konfig .fhm-farbwahl button { width: 28px; height: 28px; margin: 0; padding: 0; }
+.fhm-konfig .fhm-schalter { position: relative; flex: none; display: inline-block; width: 38px; height: 22px; margin: 0; cursor: pointer; }
+.fhm-konfig .fhm-schalter input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.fhm-konfig .fhm-schalter span { position: absolute; inset: 0; border-radius: 11px; background: rgba(127, 127, 127, 0.45); transition: background 0.15s; }
+.fhm-konfig .fhm-schalter span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); transition: transform 0.15s; }
+.fhm-konfig .fhm-schalter input:checked + span { background: var(--color-warm-2, #b5651d); }
+.fhm-konfig .fhm-schalter input:checked + span::after { transform: translateX(16px); }
+.fhm-konfig .fhm-schalter input:focus-visible + span { outline: 2px solid var(--color-warm-1, #ff6400); outline-offset: 2px; }
+.fhm-konfig .fhm-abschnitt:has(.fhm-schalter input:not(:checked)) .fhm-abschnitt-inhalt { opacity: 0.5; }
+@media (max-width: 640px) { .fhm-konfig .fhm-regler, .fhm-konfig .fhm-familie { grid-template-columns: 1fr 80px; } .fhm-konfig .fhm-regler-titel { grid-column: 1 / -1; } }

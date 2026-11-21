@@ -135,7 +135,7 @@
         "uuids": "Journale hierher ziehen (mehrere nacheinander)"
       },
       "SchriftHinweis": "Eigene Schriften fügst du in Foundrys Einstellungen unter „Schriften“ hinzu, sie erscheinen dann hier. Der Midgard-Stil nimmt automatisch eine Schrift namens „Belwe“, wenn sie dort angelegt ist.",
-      "Gewicht": "Schriftstärke",
+      "Gewicht": "Dicke",
       "Obertitel": "Zeile über dem Titel",
       "TitelStil": "Titelstil",
       "TitelAusrichtung": "Titel",
@@ -204,11 +204,10 @@
       "Reiter": {
         "start": "Start",
         "bild": "Bild & Akte",
-        "titel": "Titel & Schrift",
         "menue": "Menü & Inhalte",
         "gruppe": "Gruppe & Personen",
         "ton": "Ton",
-        "effekte": "Effekte & Linien"
+        "schrift": "Schrift & Effekte"
       },
       "Schriftfarbe": "Schriftfarbe (frei wählbar)",
       "FarbeStandard": "Farbe zurücksetzen (Standard)",
@@ -220,7 +219,44 @@
       "LautstaerkeHinweis": "Regler je Ton in Prozent; sie wirken zusätzlich zu Foundrys Lautstärke für Playlists (Musik) bzw. Oberfläche (Klänge). Mit ▶ probehören.",
       "Probe": "Probehören",
       "ProbeLeer": "Erst eine Tondatei wählen.",
-      "Groesse": "Schriftgröße (100 % = Vorgabe)"
+      "Groesse": "Größe",
+      "Standard": "Standard",
+      "Pipette": "Farbe vom Bildschirm aufnehmen",
+      "EigeneWerte": "eigene Werte",
+      "WieProfil": "folgt dem Profil",
+      "WieStil": "wie der Stil",
+      "ZumProfil": "Eigene Werte verwerfen, wieder dem Profil folgen",
+      "Typografie": "Typografie",
+      "Schriftfamilie": "Schriftfamilie",
+      "Kontur": "Kontur",
+      "Staerke": "Stärke",
+      "Konturfarbe": "Konturfarbe",
+      "Schatten": "Schatten",
+      "Deckkraft": "Deckkraft",
+      "Weich": "Weichzeichnung",
+      "VersatzX": "Versatz waagerecht",
+      "VersatzY": "Versatz senkrecht",
+      "Schattenfarbe": "Schattenfarbe",
+      "EffektStilHinweis": "Solange Kontur und Schatten dem Stil folgen, behält dieser Text die Schatten des Stils. Eigene Werte ersetzen sie.",
+      "Textelemente": "Textelemente",
+      "Element": "Textelement",
+      "LiveHinweis": "Änderungen erscheinen sofort, in der offenen Vorschau auch auf der Startseite.",
+      "StilKopieren": "Stil kopieren",
+      "StilEinfuegen": "Stil einfügen",
+      "StilVon": "Stil von „{name}“ einfügen",
+      "StilKopiert": "Stil von „{name}“ kopiert. Element wählen und „Stil einfügen“ drücken.",
+      "ProbeMenue": "Fortsetzen  Gruppe  Lore",
+      "ProbeKarte": "Ailinn · Grad 3",
+      "ProbeLese": "Die Nebel über dem Hafen lichten sich, und die Glocken schweigen.",
+      "Platz": {
+        "titel": "Titel",
+        "ober": "Zeile darüber",
+        "unter": "Untertitel",
+        "menue": "Menü",
+        "karten": "Karten",
+        "lese": "Fließtext"
+      },
+      "Textfarbe": "Schriftfarbe"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -403,7 +439,6 @@
       "Linien": "Linien",
       "Menue": "Menü",
       "BewegungTitel": "Bewegung und Partikel",
-      "KonturHinweis": "Allgemeine Kontur und allgemeiner Schatten für Titel, Zeile darüber, Untertitel und Menü. Darunter lässt sich jede Schrift einzeln abweichend einstellen.",
       "LinieHinweis": "Gilt für die Linie der Leiste und die Zierlinie unter dem Titel. Farbe: Standard ist die Akzentfarbe.",
       "Wert": {
         "profil": {
@@ -447,15 +482,6 @@
           "rund": "rund",
           "pixel": "Pixel"
         }
-      },
-      "JeSchrift": "Je Schrift",
-      "JeSchriftHinweis": "Kontur und Schatten für jede Schrift einzeln. „wie oben“ übernimmt die allgemeine Wahl darüber (kleine Texte dann mit höchstens 2 px Kontur).",
-      "WieOben": "wie oben",
-      "Platz": {
-        "titel": "Titel",
-        "ober": "Zeile über dem Titel",
-        "unter": "Untertitel",
-        "menue": "Menü"
       }
     }
   }
