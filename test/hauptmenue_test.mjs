@@ -776,8 +776,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(await offen(page) && (await page.evaluate(() => window.__escFoundry)) === 1, "Esc außerhalb des Menüs geht an Foundry, Startseite bleibt");
 
   await page.hover('.fhm-eintrag[data-index="2"]');
-  const x = await page.evaluate(() => { const l = document.querySelector(".fhm-linie"), b = document.querySelector('.fhm-eintrag[data-index="2"]').getBoundingClientRect(); return [parseFloat(l.style.getPropertyValue("--fhm-zeiger-x")), b.left + b.width / 2 - l.getBoundingClientRect().left]; });
-  pruefe(Math.abs(x[0] - x[1]) < 1, "Markierung auf der Linie folgt dem gewählten Eintrag");
+  pruefe(await page.evaluate(() => { const l = document.querySelector(".fhm-linie"); return !!l && l.children.length === 0 && !document.querySelector(".fhm-zeiger"); }), "Linie ohne Perle bzw. Markierung");
 
   await page.click('.fhm-eintrag[data-index="1"]'); // durch #interface hindurch klickbar
   pruefe((await eintraege(page)).join() === "journal" && (await page.$eval(".fhm-ebenentitel", (e) => e.textContent)) === "Lore", "Untermenü „Lore“: nur der Eintrag für Spieler, Ebenentitel");

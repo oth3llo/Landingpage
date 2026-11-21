@@ -147,7 +147,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
     el("nav", { class: "fhm-menue", "aria-label": t("Menue") },
       el("p", { class: "fhm-ebenentitel", hidden: true }),
       el("ul"),
-      el("div", { class: "fhm-linie", "aria-hidden": "true" }, el("i", { class: "fhm-zeiger" })),
+      el("div", { class: "fhm-linie", "aria-hidden": "true" }),
       el("div", { class: "fhm-unter" },
         el("button", { type: "button", class: "fhm-heim", "data-aktion": "heim", hidden: true }, icon("fa-solid fa-chevron-left"), el("span", { text: t("ZurueckHome") })),
         sichtbar ? tippElement(k) : null)),
@@ -192,7 +192,6 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
     if (!b || !offen) return;
     const i = Number(b.dataset.index);
     if (i !== offen.zuletzt) { offen.zuletzt = i; klang(k.klangHover, klangLautstaerke(k, "hover")); }
-    zeigerSetzen(b);
   });
   const tasten = (ev) => tastatur(ev);
   window.addEventListener("keydown", tasten, true);
@@ -232,8 +231,6 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   });
   offen.stopp.push(() => Hooks.off("updateSetting", einst), () => clearTimeout(takt));
   wurzel.addEventListener("fhm-leser-zu", () => bereichNeu());
-  // Markierung auf der Linie kehrt zum geöffneten Bereich zurück
-  wurzel.querySelector(".fhm-menue").addEventListener("pointerleave", () => zeigerSetzen(wurzel.querySelector(".fhm-eintrag.fhm-aktiv")));
 
   if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent, fx.partikel));
   if (musik && musik.src === k.musik) { offen.musik = musik.sound; if (musik.sound) musik.sound.volume = musikLautstaerke(k); }
@@ -293,7 +290,6 @@ async function bereichNeu(neuEingeblendet = false) {
   const i = offen.liste.indexOf(e);
   for (const b of wurzel.querySelectorAll(".fhm-eintrag")) b.classList.toggle("fhm-aktiv", Number(b.dataset.index) === i);
   wurzel.querySelector(".fhm-heim").hidden = false;
-  if (!wurzel.querySelector(".fhm-menue").matches(":hover")) zeigerSetzen(wurzel.querySelector(".fhm-eintrag.fhm-aktiv"));
 }
 
 /** Kontur und Schatten je Schrift, Linien- und Bandfarbe als CSS-Variablen */
@@ -373,9 +369,6 @@ function menueZeichnen() {
   if (offen.passen) offen.passen(); else leisteEinpassen(wurzel);
   nav.classList.toggle("fhm-in-ebene", !!ebene);
   offen.zuletzt = -1;
-  const linie = nav.querySelector(".fhm-linie");
-  linie.classList.remove("fhm-zeigt");
-  linie.style.removeProperty("--fhm-zeiger-x"); // zurück zur Mitte
 }
 
 function ebeneWechseln(menue) {
@@ -388,17 +381,6 @@ function ebeneWechseln(menue) {
   menueZeichnen();
   const ziel = offen.wurzel.querySelector(".fhm-eintrag");
   if (offen.k.oberflaeche === "verdecken" || hatteFokus) ziel?.focus({ preventScroll: true });
-}
-
-/** Markierung auf der Zierlinie unter den gewählten Eintrag schieben (Leiste). */
-function zeigerSetzen(knopf) {
-  const linie = offen?.wurzel.querySelector(".fhm-linie");
-  if (!linie) return;
-  if (!knopf) { linie.style.removeProperty("--fhm-zeiger-x"); return; }
-  if (linie.getAnimations?.().some((a) => a.playState === "running")) return; // Linie blendet noch ein: Maße stimmen nicht
-  const l = linie.getBoundingClientRect(), b = knopf.getBoundingClientRect();
-  linie.style.setProperty("--fhm-zeiger-x", `${b.left + b.width / 2 - l.left}px`);
-  linie.classList.add("fhm-zeigt");
 }
 
 /**
@@ -583,7 +565,6 @@ function panelSchliessen() {
   offen.wurzel.classList.remove("fhm-liest", "fhm-im-bereich");
   for (const b of offen.wurzel.querySelectorAll(".fhm-eintrag.fhm-aktiv")) b.classList.remove("fhm-aktiv");
   offen.wurzel.querySelector(".fhm-heim").hidden = !offen.ebene;
-  zeigerSetzen(null);
   offen.wurzel.querySelectorAll(".fhm-eintrag")[Math.max(0, offen.zuletzt)]?.focus({ preventScroll: true });
 }
 
