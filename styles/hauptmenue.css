@@ -1356,3 +1356,99 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 }
 #fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-karte-knoepfe button span { overflow: hidden; text-overflow: ellipsis; }
 #fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-karte-knoepfe button i { flex: none; margin: 0 !important; }
+
+/* ================================================================ Effekte & Linien (Reiter „Effekte & Linien“)
+   Profil glatt: weiche Schatten, gravierte Linien, Leuchten. Profil pixel: harte Kontur, versetzte Schatten ohne
+   Weichzeichnung, gestufte Linien, Pixel-Zeiger, Bewegung in Einzelbildern. Jeder Teil einzeln übersteuerbar. */
+
+/* Kontur und Schatten */
+#fantasy-hauptmenue.fhm-fx .fhm-titel { filter: var(--fhm-titel-filter) !important; }
+#fantasy-hauptmenue.fhm-fx :is(.fhm-obertitel, .fhm-untertitel, .fhm-eintrag, .fhm-heim, .fhm-ebenentitel) { text-shadow: var(--fhm-text-schatten) !important; }
+#fantasy-hauptmenue.fhm-fx.fhm-zeiger-leuchten .fhm-eintrag:is(:hover, :focus, .fhm-aktiv) { text-shadow: var(--fhm-text-schatten), 0 0 18px var(--fhm-akzent) !important; }
+
+/* Titelfüllung in harten Farbstufen (wie Titelschriften alter Konsolenspiele) */
+#fantasy-hauptmenue.fhm-titelfuellung-stufen .fhm-titel {
+  --st: var(--fhm-farbe-titel, var(--fhm-akzent));
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--st) 45%, #fff) 0 30%, var(--st) 30% 58%,
+    color-mix(in srgb, var(--st) 72%, #000) 58% 82%, color-mix(in srgb, var(--st) 50%, #000) 82%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; animation: none !important;
+}
+
+/* Linien: Leiste und Zierlinie unter dem Titel */
+#fantasy-hauptmenue.fhm-ohne-titellinie .fhm-zier { display: none !important; }
+#fantasy-hauptmenue.fhm-linie-aus .fhm-linie { visibility: hidden; }
+#fantasy-hauptmenue.fhm-linie-aus .fhm-zier { display: none !important; }
+/* graviert: dunkle Furche, Farblinie, Lichtkante */
+#fantasy-hauptmenue.fhm-linie-graviert.fhm-pos-leiste .fhm-linie, #fantasy-hauptmenue.fhm-linie-graviert .fhm-zier span {
+  height: 4px !important; box-shadow: none !important; border: 0 !important;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0 1px, var(--fhm-linie-farbe) 1px 2px, color-mix(in srgb, var(--fhm-linie-farbe) 55%, #fff) 2px 3px, rgba(0, 0, 0, 0.45) 3px 4px) !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+/* pixel: drei harte Streifen, Enden treppenförmig ausgedünnt */
+#fantasy-hauptmenue.fhm-linie-pixel.fhm-pos-leiste .fhm-linie, #fantasy-hauptmenue.fhm-linie-pixel .fhm-zier span {
+  height: 6px !important; box-shadow: none !important; border: 0 !important; animation: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0 2px, var(--fhm-linie-farbe) 2px 4px, color-mix(in srgb, var(--fhm-linie-farbe) 45%, #000) 4px 6px) !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0 2%, rgba(0,0,0,0.25) 2% 4%, rgba(0,0,0,0.5) 4% 6%, rgba(0,0,0,0.75) 6% 8%, #000 8% 92%, rgba(0,0,0,0.75) 92% 94%, rgba(0,0,0,0.5) 94% 96%, rgba(0,0,0,0.25) 96% 98%, transparent 98%);
+  mask-image: linear-gradient(90deg, transparent 0 2%, rgba(0,0,0,0.25) 2% 4%, rgba(0,0,0,0.5) 4% 6%, rgba(0,0,0,0.75) 6% 8%, #000 8% 92%, rgba(0,0,0,0.75) 92% 94%, rgba(0,0,0,0.5) 94% 96%, rgba(0,0,0,0.25) 96% 98%, transparent 98%);
+}
+/* Maske ist auf der Linie, der Zeiger muss sichtbar bleiben: Maske nur auf dem Hintergrund durch eigenes Element */
+#fantasy-hauptmenue:is(.fhm-linie-pixel, .fhm-linie-graviert).fhm-pos-leiste .fhm-linie { -webkit-mask-image: none; mask-image: none; background-size: 100% 100%; }
+#fantasy-hauptmenue.fhm-linie-pixel.fhm-pos-leiste .fhm-linie { background:
+  linear-gradient(90deg, transparent 0 2%, rgba(0,0,0,0) 2%), linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0 2px, var(--fhm-linie-farbe) 2px 4px, color-mix(in srgb, var(--fhm-linie-farbe) 45%, #000) 4px 6px) 50% 0 / 92% 100% no-repeat,
+  linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0 2px, color-mix(in srgb, var(--fhm-linie-farbe) 60%, transparent) 2px 4px, transparent 4px) 50% 0 / 96% 100% no-repeat !important; }
+#fantasy-hauptmenue.fhm-linie-graviert.fhm-pos-leiste .fhm-linie { background:
+  linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0 1px, var(--fhm-linie-farbe) 1px 2px, color-mix(in srgb, var(--fhm-linie-farbe) 55%, #fff) 2px 3px, rgba(0, 0, 0, 0.45) 3px 4px) 50% 0 / 90% 100% no-repeat !important; }
+/* Zeiger auf der Linie und Raute unter dem Titel als Pixelraute */
+#fantasy-hauptmenue.fhm-linie-pixel .fhm-zeiger { width: 18px; height: 18px; }
+#fantasy-hauptmenue.fhm-linie-pixel .fhm-zeiger::after { content: none !important; }
+#fantasy-hauptmenue.fhm-linie-pixel .fhm-zeiger::before, #fantasy-hauptmenue.fhm-linie-pixel .fhm-zier i {
+  content: "" !important; position: absolute; left: 0; top: 0; width: 18px !important; height: 18px !important; margin: 0 !important; transform: none !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fhm-linie-farbe) 40%, #fff) 0 33%, var(--fhm-linie-farbe) 33% 66%, color-mix(in srgb, var(--fhm-linie-farbe) 55%, #000) 66%) !important;
+  clip-path: polygon(50% 0, 61% 11%, 72% 22%, 83% 33%, 100% 50%, 83% 67%, 72% 78%, 61% 89%, 50% 100%, 39% 89%, 28% 78%, 17% 67%, 0 50%, 17% 33%, 28% 22%, 39% 11%);
+}
+#fantasy-hauptmenue.fhm-linie-pixel .fhm-zier i { position: relative; flex: none; }
+#fantasy-hauptmenue.fhm-linie-pixel .fhm-zeiger { transition-timing-function: steps(4); }
+
+/* Pixel-Zeiger am gewählten Menüeintrag (blinkt in zwei Stufen) */
+#fantasy-hauptmenue.fhm-zeiger-pfeil .fhm-eintrag::before {
+  content: "" !important; display: block !important; position: absolute; left: -0.62em; top: 50%; right: auto; bottom: auto; inset-inline-end: auto;
+  width: 0.42em; height: 0.56em; transform: translateY(-50%) !important; opacity: 0; border: 0 !important; mask-image: none;
+  background: var(--fhm-farbe-menue, var(--fhm-linie-farbe)) !important; box-shadow: none !important;
+  clip-path: polygon(0 0, 25% 0, 25% 12.5%, 50% 12.5%, 50% 25%, 75% 25%, 75% 37.5%, 100% 37.5%, 100% 62.5%, 75% 62.5%, 75% 75%, 50% 75%, 50% 87.5%, 25% 87.5%, 25% 100%, 0 100%);
+}
+#fantasy-hauptmenue.fhm-zeiger-pfeil .fhm-eintrag:is(:hover, :focus, .fhm-aktiv)::before { opacity: 1; animation: fhm-blinken 1s steps(2, jump-none) infinite; }
+#fantasy-hauptmenue.fhm-zeiger-pfeil .fhm-eintrag:is(:hover, :focus) { transform: none !important; }
+#fantasy-hauptmenue.fhm-zeiger-pfeil.fhm-pos-leiste .fhm-eintrag.fhm-aktiv::after { content: none !important; }
+#fantasy-hauptmenue.fhm-zeiger-pfeil .fhm-marke { display: none !important; }
+@keyframes fhm-blinken { 0% { opacity: 1; } 100% { opacity: 0.25; } }
+
+/* Ruhiges Band hinter dem Menü */
+#fantasy-hauptmenue.fhm-band .fhm-menue { position: relative; isolation: isolate; }
+#fantasy-hauptmenue.fhm-band .fhm-menue::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: -14px -24px -10px -24px;
+  background: color-mix(in srgb, var(--fhm-band-farbe) calc(var(--fhm-band-alpha) * 100%), transparent);
+}
+#fantasy-hauptmenue.fhm-band.fhm-pos-leiste .fhm-menue::before { left: 50%; right: auto; width: 100vw; transform: translateX(-50%); }
+#fantasy-hauptmenue.fhm-band.fhm-profil-glatt .fhm-menue::before {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+}
+#fantasy-hauptmenue.fhm-band.fhm-profil-pixel .fhm-menue::before {
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.7), inset 0 4px 0 color-mix(in srgb, var(--fhm-linie-farbe) 55%, transparent), inset 0 -2px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* Bewegung in Einzelbildern */
+#fantasy-hauptmenue.fhm-bewegung-stufig :is(.fhm-kopf, .fhm-menue li, .fhm-seite, .fhm-fuss, .fhm-karte, .fhm-spalte, .fhm-panel > *) { animation-timing-function: steps(6) !important; }
+#fantasy-hauptmenue.fhm-bewegung-stufig :is(.fhm-eintrag, .fhm-karte, .fhm-karte-bild, .fhm-zeiger) { transition-timing-function: steps(3) !important; }
+
+/* Tiefenstufen: Pixel mit harten Schlagschatten statt Weichzeichnung */
+#fantasy-hauptmenue.fhm-profil-pixel .fhm-karten .fhm-karte { filter: drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.55)) !important; }
+#fantasy-hauptmenue.fhm-profil-pixel .fhm-karten .fhm-karte:hover { filter: drop-shadow(8px 10px 0 rgba(0, 0, 0, 0.6)) !important; }
+#fantasy-hauptmenue.fhm-profil-pixel :is(.fhm-leser-rahmen, .fhm-seite section) { box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.55) !important; }
+
+/* Einstellungsfenster: Effektzeilen */
+.fhm-konfig .fhm-effektfelder { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fhm-konfig .fhm-effektfelder input[type="range"] { flex: 1; min-width: 120px; }
+.fhm-konfig .fhm-schriftwarnung { margin: 0 0 6px; padding: 6px 10px; border-left: 3px solid #c08a1e; background: rgba(192, 138, 30, 0.12); font-size: 0.9em; }

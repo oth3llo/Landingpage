@@ -7,7 +7,7 @@ const ARTEN = {
 };
 
 /** Startet die Partikel auf der Leinwand; gibt eine Stoppfunktion zurück. */
-export function partikelStarten(leinwand, art, farbe) {
+export function partikelStarten(leinwand, art, farbe, form = "rund") {
   const def = ARTEN[art];
   if (!def || !leinwand.getContext) return () => {};
   const ctx = leinwand.getContext("2d");
@@ -36,6 +36,15 @@ export function partikelStarten(leinwand, art, farbe) {
       if (art === "gluehwuermchen") alpha *= 0.5 + 0.5 * Math.sin(zeit / 400 + p.phase);
       if (art === "staub") alpha *= 0.45;
       if (alpha <= 0.01) continue;
+      if (form === "pixel") {
+        // quadratische Pixel auf 2-px-Raster, harte Kanten, Deckkraft in drei Stufen
+        const g = Math.max(2, Math.round(p.r * 1.5) * 2), x = Math.round(p.x / 2) * 2, y = Math.round(p.y / 2) * 2;
+        const stufe = alpha > 0.66 ? 1 : alpha > 0.33 ? 0.66 : 0.33;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = art === "schnee" ? `rgba(255,255,255,${stufe})` : farbeMitAlpha(farbe, stufe);
+        ctx.fillRect(x, y, g, g);
+        continue;
+      }
       const verlauf = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
       verlauf.addColorStop(0, art === "schnee" ? `rgba(255,255,255,${alpha * 0.9})` : farbeMitAlpha(farbe, alpha));
       verlauf.addColorStop(1, "rgba(0,0,0,0)");

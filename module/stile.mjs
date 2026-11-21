@@ -47,3 +47,33 @@ export function begriff(k, schluessel) {
   const text = game.i18n.localize(eigen);
   return text !== eigen ? text : t(schluessel);
 }
+
+const PIXEL_SCHRIFT = /pixel|silkscreen|press start|vt323|tiny5|jacquard/i;
+export const istPixelschrift = (name) => PIXEL_SCHRIFT.test(String(name ?? ""));
+
+/** Voreinstellungen je Darstellungsprofil */
+const PROFILWERTE = {
+  glatt: { kontur: "1", schatten: "weich", titelLinie: "an", linie: "graviert", zeiger: "leuchten", band: "aus", bewegung: "weich", partikel: "rund" },
+  pixel: { kontur: "2", schatten: "hart", titelLinie: "an", linie: "pixel", zeiger: "pfeil", band: "an", bewegung: "stufig", partikel: "pixel" },
+};
+
+/**
+ * Effekte mit aufgelöster Automatik. Profil „auto“: pixel, sobald eine Pixelschrift gewählt ist oder der Stil einen
+ * Pixel-Kartenrahmen nutzt (Midgard), sonst glatt. Farben "" = Vorgabe aus Thema bzw. Akzent.
+ */
+export function effekteWirksam(k) {
+  const e = k.effekte;
+  const pixel = [k.schrift, k.schriftOber, k.schriftUnter, k.schriftMenue, k.kartenSchrift].some(istPixelschrift)
+    || (stilVon(k) === "midgard" && !k.kartenSchrift);
+  const profil = e.profil === "auto" ? (pixel ? "pixel" : "glatt") : e.profil;
+  const v = PROFILWERTE[profil];
+  const wert = (n) => (e[n] === "auto" ? v[n] : e[n]);
+  return {
+    profil, kontur: Number(wert("kontur")), schatten: wert("schatten"), titelLinie: wert("titelLinie") === "an",
+    linie: wert("linie"), zeiger: wert("zeiger"), band: wert("band") === "an", bewegung: wert("bewegung"), partikel: wert("partikel"),
+    konturFarbe: e.konturFarbe || "#120a05", schattenFarbe: e.schattenFarbe || "#000000",
+    linienFarbe: e.linienFarbe, bandFarbe: e.bandFarbe, bandDeckkraft: e.bandDeckkraft,
+    // „Goldglanz“ wird im Pixelprofil zu harten Farbstufen
+    stufen: k.titelStil === "stufen" || (profil === "pixel" && k.titelStil === "glanz"),
+  };
+}

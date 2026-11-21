@@ -4,7 +4,7 @@ import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
 import { akteurOeffnen, besitzer, gruppenAkteure, spielerVon } from "./akteure.mjs";
 import { BEREICHE, bereichKlick, bereichZeichnen, kartenRaster, leserSchliessen } from "./bereiche.mjs";
-import { PROFILE, begriff, schriften, stilVon } from "./stile.mjs";
+import { PROFILE, begriff, effekteWirksam, istPixelschrift, schriften, stilVon } from "./stile.mjs";
 
 export { el };
 let offen = null; // { wurzel, k, stopp: [], musik, ... }
@@ -127,10 +127,14 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   const sichtbar = k.oberflaeche === "sichtbar";
   const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, ...SCHRIFTPLAETZE.flatMap((p) => [k.schriftStil[p].gewicht ? `fhm-gew-${p}` : "", k.schriftStil[p].farbe ? `fhm-farbe-${p}` : ""]), PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", PROFILE[stilVon(k)].siegelAbdecken ? "fhm-siegel-abdecken" : "", ...[["titel", k.schrift], ["ober", k.schriftOber || k.schrift], ["unter", k.schriftUnter || k.schrift], ["menue", k.schriftMenue || k.schrift]].map(([teil, s]) => (/pixel/i.test(s) ? `fhm-pixel-${teil}` : "")), wenigBewegung() ? "fhm-ruhig" : ""];
   const sch = schriften(k);
+  const fx = effekteWirksam(k);
+  klassen.push(`fhm-profil-${fx.profil}`, `fhm-linie-${fx.linie}`, `fhm-zeiger-${fx.zeiger}`, `fhm-bewegung-${fx.bewegung}`,
+    fx.band ? "fhm-band" : "", fx.titelLinie ? "" : "fhm-ohne-titellinie", fx.stufen ? "fhm-titelfuellung-stufen" : "",
+    fx.kontur > 0 || fx.schatten !== "aus" ? "fhm-fx" : "");
   const wurzel = el("div", {
     id: "fantasy-hauptmenue", class: klassen.filter(Boolean).join(" "),
     role: sichtbar ? "region" : "dialog", "aria-modal": sichtbar ? null : "true", "aria-label": k.titel || game.world?.title || "",
-    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, "--fhm-schrift": sch.titel, "--fhm-schrift-ober": sch.ober, "--fhm-schrift-unter": sch.unter, "--fhm-schrift-menue": sch.menue, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-karte-name": sch.karteName, "--fhm-karte-text": sch.karteText, "--fhm-gewicht": k.gewicht, ...Object.fromEntries(SCHRIFTPLAETZE.flatMap((p) => [[`--fhm-gew-${p}`, k.schriftStil[p].gewicht || "inherit"], [`--fhm-farbe-${p}`, k.schriftStil[p].farbe || "inherit"]])), "--fhm-vignette": String(k.vignette / 100) },
+    style: { "--fhm-akzent": f.akzent, "--fhm-text": f.text, "--fhm-schatten": f.schatten, "--fhm-tiefe": f.tiefe, ...effektVariablen(fx, f), "--fhm-schrift": sch.titel, "--fhm-schrift-ober": sch.ober, "--fhm-schrift-unter": sch.unter, "--fhm-schrift-menue": sch.menue, "--fhm-lese": sch.lese, "--fhm-tag-schrift": sch.marke, "--fhm-karte-name": sch.karteName, "--fhm-karte-text": sch.karteText, "--fhm-gewicht": k.gewicht, ...Object.fromEntries(SCHRIFTPLAETZE.flatMap((p) => [[`--fhm-gew-${p}`, k.schriftStil[p].gewicht || "inherit"], [`--fhm-farbe-${p}`, k.schriftStil[p].farbe || "inherit"]])), "--fhm-vignette": String(k.vignette / 100) },
   },
   hintergrund(k, f),
   k.effekt === "nebel" ? el("div", { class: "fhm-nebel", "aria-hidden": "true" }, el("i"), el("i")) : null,
@@ -159,7 +163,8 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   document.body.classList.add("fhm-ohne-oberflaeche");
   titelEinpassen(wurzel);
   leisteEinpassen(wurzel);
-  const passen = () => { titelEinpassen(wurzel); leisteEinpassen(wurzel); if (offen?.bereich?.art === "gruppe") kartenRaster(wurzel.querySelector(".fhm-panel")); };
+  pixelRunden(wurzel);
+  const passen = () => { titelEinpassen(wurzel); leisteEinpassen(wurzel); pixelRunden(wurzel); if (offen?.bereich?.art === "gruppe") kartenRaster(wurzel.querySelector(".fhm-panel")); };
   window.addEventListener("resize", passen);
   offen.stopp.push(() => window.removeEventListener("resize", passen));
   document.fonts?.ready?.then(passen); // Schrift kann später laden und breiter sein
@@ -222,7 +227,7 @@ export async function oeffnen(vorschau = null, { grund = "hand" } = {}) {
   // Markierung auf der Linie kehrt zum geöffneten Bereich zurück
   wurzel.querySelector(".fhm-menue").addEventListener("pointerleave", () => zeigerSetzen(wurzel.querySelector(".fhm-eintrag.fhm-aktiv")));
 
-  if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent));
+  if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent, fx.partikel));
   if (k.musik) musikStarten(k.musik);
 
   requestAnimationFrame(() => wurzel.classList.add("fhm-sichtbar"));
@@ -274,11 +279,46 @@ async function bereichNeu(neuEingeblendet = false) {
   panel.replaceChildren(inhalt);
   panel.hidden = false;
   if (e.art === "gruppe") kartenRaster(panel);
+  pixelRunden(wurzel);
   wurzel.classList.add("fhm-liest", "fhm-im-bereich");
   const i = offen.liste.indexOf(e);
   for (const b of wurzel.querySelectorAll(".fhm-eintrag")) b.classList.toggle("fhm-aktiv", Number(b.dataset.index) === i);
   wurzel.querySelector(".fhm-heim").hidden = false;
   if (!wurzel.querySelector(".fhm-menue").matches(":hover")) zeigerSetzen(wurzel.querySelector(".fhm-eintrag.fhm-aktiv"));
+}
+
+const hexRgba = (hex, a) => { const n = parseInt(String(hex).slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+
+/**
+ * Kontur und Schatten als fertige CSS-Werte. Titel per filter (funktioniert auch bei Verlaufsfüllung),
+ * kleinere Texte per text-shadow. „hart“: versetzt ohne Weichzeichnung (Pixelgrafik), „weich“: klassisch.
+ */
+function effektVariablen(fx, f) {
+  const k = fx.kontur, kf = fx.konturFarbe, sf = fx.schattenFarbe;
+  const kontur = (n) => (n > 0 ? [`${n}px 0 0 ${kf}`, `-${n}px 0 0 ${kf}`, `0 ${n}px 0 ${kf}`, `0 -${n}px 0 ${kf}`] : []);
+  const titelFilter = [...kontur(k).map((s) => `drop-shadow(${s})`),
+    fx.schatten === "hart" ? `drop-shadow(0.045em 0.045em 0 ${sf})` : fx.schatten === "weich" ? `drop-shadow(0 0.04em 0.12em ${hexRgba(sf, 0.75)})` : ""].filter(Boolean);
+  const klein = Math.min(k, 2);
+  const textSchatten = [...kontur(klein), fx.schatten === "hart" ? `${klein + 2}px ${klein + 2}px 0 ${sf}` : fx.schatten === "weich" ? `0 2px 8px ${hexRgba(sf, 0.85)}` : ""].filter(Boolean);
+  return {
+    "--fhm-titel-filter": titelFilter.join(" ") || "none",
+    "--fhm-text-schatten": textSchatten.join(", ") || "none",
+    "--fhm-linie-farbe": fx.linienFarbe || f.akzent,
+    "--fhm-band-farbe": fx.bandFarbe || f.schatten,
+    "--fhm-band-alpha": String(fx.bandDeckkraft / 100),
+  };
+}
+
+/** Pixelschriften nur in ganzen Pixeln setzen, sonst verschmieren sie (Größen hängen teils an der Kartenbreite). */
+function pixelRunden(wurzel) {
+  if (!wurzel.classList.contains("fhm-profil-pixel")) return;
+  for (const e of wurzel.querySelectorAll(".fhm-eintrag, .fhm-heim, .fhm-obertitel, .fhm-untertitel, .fhm-karte-kopf h3, .fhm-spieler, .fhm-herkunft, .fhm-wert span, .fhm-wert b, .fhm-karte-knoepfe button")) {
+    e.style.removeProperty("font-size");
+    const st = getComputedStyle(e);
+    if (!istPixelschrift(st.fontFamily.split(",")[0])) continue;
+    const px = parseFloat(st.fontSize);
+    if (px && Math.abs(px - Math.round(px)) > 0.01) e.style.setProperty("font-size", `${Math.round(px)}px`);
+  }
 }
 
 /** Leiste einzeilig halten: Schrift verkleinern, bis alle Einträge in einer Reihe stehen. */

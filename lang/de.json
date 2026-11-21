@@ -207,13 +207,15 @@
         "titel": "Titel & Schrift",
         "menue": "Menü & Inhalte",
         "gruppe": "Gruppe & Personen",
-        "ton": "Ton"
+        "ton": "Ton",
+        "effekte": "Effekte & Linien"
       },
       "Schriftfarbe": "Schriftfarbe (frei wählbar)",
       "FarbeStandard": "Farbe zurücksetzen (Standard)",
       "SchriftenHinweis": "Je Schrift: Stärke über die Knöpfe, Farbe über das Farbfeld. „Standard“ und eine blasse Farbe bedeuten: so, wie es der Stil vorsieht. Stärken gibt es nur, wenn die Schrift sie hat; sonst rechnet der Browser sie nach.",
       "SpielerAuto": "Spieler: automatisch",
-      "SpielerKeiner": "kein Spieler (NSC)"
+      "SpielerKeiner": "kein Spieler (NSC)",
+      "SchriftWarnung": "Titel, Zeile darüber, Untertitel und Menü nutzen {n} Schriftfamilien. Zwei wirken meist ruhiger, etwa eine für den Titel und eine für den Rest."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -225,7 +227,8 @@
     "TitelStil": {
       "glanz": "Goldglanz",
       "leuchten": "Leuchten",
-      "schlicht": "Schlicht"
+      "schlicht": "Schlicht",
+      "stufen": "Farbstufen (Pixel)"
     },
     "Ausrichtung": {
       "links": "links",
@@ -376,6 +379,70 @@
       "BildPlatzhalter": "leer: Bild des Akteurs",
       "Zuruecksetzen": "Zurücksetzen",
       "Uebernehmen": "Übernehmen"
+    },
+    "Effekte": {
+      "Profil": "Darstellungsprofil",
+      "ProfilHinweis": "„Glatt“ für klassische Grafik (weiche Schatten, gravierte Linien), „Pixel“ für Pixelgrafik (harte Kontur, versetzte Schatten, gestufte Linien, Einzelbilder). Automatisch ergibt im Moment: {profil}. Alle Punkte darunter folgen dem Profil, solange sie auf „automatisch“ stehen.",
+      "profil": "Profil",
+      "kontur": "Kontur",
+      "schatten": "Schatten",
+      "titelLinie": "Zierlinie unter dem Titel",
+      "linie": "Linienstil",
+      "zeiger": "Markierung im Menü",
+      "band": "Band hinter dem Menü",
+      "bandDeckkraft": "Deckkraft des Bands",
+      "bewegung": "Bewegung",
+      "partikel": "Partikel",
+      "Auto": "automatisch",
+      "TitelText": "Titel und Texte",
+      "Linien": "Linien",
+      "Menue": "Menü",
+      "BewegungTitel": "Bewegung und Partikel",
+      "KonturHinweis": "Kontur und Schatten gelten für Titel, Zeile darüber, Untertitel und Menü; kleine Texte erhalten höchstens 2 px Kontur.",
+      "LinieHinweis": "Gilt für die Linie der Leiste und die Zierlinie unter dem Titel. Farbe: Standard ist die Akzentfarbe.",
+      "Wert": {
+        "profil": {
+          "glatt": "glatt",
+          "pixel": "pixel"
+        },
+        "kontur": {
+          "0": "aus",
+          "1": "1 px",
+          "2": "2 px",
+          "3": "3 px"
+        },
+        "schatten": {
+          "aus": "aus",
+          "weich": "weich",
+          "hart": "hart"
+        },
+        "titelLinie": {
+          "aus": "aus",
+          "an": "an"
+        },
+        "linie": {
+          "fein": "fein",
+          "graviert": "graviert",
+          "pixel": "gestuft",
+          "aus": "aus"
+        },
+        "zeiger": {
+          "leuchten": "Leuchten",
+          "pfeil": "Pixel-Zeiger"
+        },
+        "band": {
+          "aus": "aus",
+          "an": "an"
+        },
+        "bewegung": {
+          "weich": "weich",
+          "stufig": "Einzelbilder"
+        },
+        "partikel": {
+          "rund": "rund",
+          "pixel": "Pixel"
+        }
+      }
     }
   }
 }

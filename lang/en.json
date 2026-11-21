@@ -207,13 +207,15 @@
         "titel": "Title & fonts",
         "menue": "Menu & content",
         "gruppe": "Party & people",
-        "ton": "Sound"
+        "ton": "Sound",
+        "effekte": "Effects & lines"
       },
       "Schriftfarbe": "Font colour (free choice)",
       "FarbeStandard": "Reset colour (default)",
       "SchriftenHinweis": "Per font: weight via the buttons, colour via the colour field. “Default” and a faded colour mean: as the style intends. Weights exist only if the font has them; otherwise the browser synthesises them.",
       "SpielerAuto": "Player: automatic",
-      "SpielerKeiner": "no player (NPC)"
+      "SpielerKeiner": "no player (NPC)",
+      "SchriftWarnung": "Title, line above, subtitle and menu use {n} font families. Two usually look calmer, e.g. one for the title and one for the rest."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -225,7 +227,8 @@
     "TitelStil": {
       "glanz": "Golden sheen",
       "leuchten": "Glow",
-      "schlicht": "Plain"
+      "schlicht": "Plain",
+      "stufen": "Colour steps (pixel)"
     },
     "Ausrichtung": {
       "links": "left",
@@ -376,6 +379,71 @@
       "BildPlatzhalter": "empty: actor image",
       "Zuruecksetzen": "Reset",
       "Uebernehmen": "Apply"
+    },
+    "Effekte": {
+      "Profil": "Rendering profile",
+      "ProfilHinweis": "“Smooth” for classic artwork (soft shadows, engraved lines), “Pixel” for pixel art (hard outline, offset shadows, stepped lines, frame steps). Automatic currently gives: {profil}. Everything below follows the profile while set to “automatic”.",
+      "profil": "Profile",
+      "kontur": "Outline",
+      "schatten": "Shadow",
+      "titelLinie": "Ornament line under the title",
+      "linie": "Line style",
+      "zeiger": "Menu marker",
+      "band": "Band behind the menu",
+      "bandDeckkraft": "Band opacity",
+      "bewegung": "Motion",
+      "partikel": "Particles",
+      "Auto": "automatic",
+      "TitelText": "Title and texts",
+      "Linien": "Lines",
+      "Menue": "Menu",
+      "BewegungTitel": "Motion and particles",
+      "KonturHinweis": "Outline and shadow apply to title, line above, subtitle and menu; small texts get at most 2 px outline.",
+      "LinieHinweis": "Applies to the bar line and the ornament under the title. Colour: default is the accent colour.",
+      "Wert": {
+        "profil": {
+          "glatt": "smooth",
+          "pixel": "pixel"
+        },
+        "kontur": {
+          "0": "off",
+          "1": "1 px",
+          "2": "2 px",
+          "3": "3 px"
+        },
+        "schatten": {
+          "aus": "off",
+          "weich": "soft",
+          "hart": "hard"
+        },
+        "titelLinie": {
+          "aus": "off",
+          "an": "on"
+        },
+        "linie": {
+          "fein": "fine",
+          "graviert": "engraved",
+          "pixel": "stepped",
+          "aus": "off"
+        },
+        "zeiger": {
+          "leuchten": "glow",
+          "pixel": "pixel",
+          "pfeil": "pixel cursor"
+        },
+        "band": {
+          "aus": "off",
+          "an": "on"
+        },
+        "bewegung": {
+          "weich": "smooth",
+          "stufig": "frame steps"
+        },
+        "partikel": {
+          "rund": "round",
+          "pixel": "pixel"
+        }
+      }
     }
   }
 }

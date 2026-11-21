@@ -20,7 +20,20 @@ export const STILE = ["auto", "pathfinder", "midgard"];
 export const SCHRIFTPLAETZE = ["titel", "ober", "unter", "menue", "karten", "lese"];
 export const EFFEKTE = ["glut", "staub", "nebel", "gluehwuermchen", "schnee", "keine"];
 export const POSITIONEN = ["links", "mitte", "leiste"];
-export const TITELSTILE = ["glanz", "leuchten", "schlicht"];
+export const TITELSTILE = ["glanz", "stufen", "leuchten", "schlicht"];
+/** Effekte: jeder Wert "auto" folgt dem Darstellungsprofil (glatt bzw. pixel) */
+export const EFFEKT_WAHL = {
+  profil: ["auto", "glatt", "pixel"],
+  kontur: ["auto", "0", "1", "2", "3"],
+  schatten: ["auto", "aus", "weich", "hart"],
+  titelLinie: ["auto", "aus", "an"],
+  linie: ["auto", "fein", "graviert", "pixel", "aus"],
+  zeiger: ["auto", "leuchten", "pfeil"],
+  band: ["auto", "aus", "an"],
+  bewegung: ["auto", "weich", "stufig"],
+  partikel: ["auto", "rund", "pixel"],
+};
+export const EFFEKT_FARBEN = ["konturFarbe", "schattenFarbe", "linienFarbe", "bandFarbe"];
 export const AUSRICHTUNGEN = ["links", "mitte", "rechts"];
 export const GEWICHTE = ["300", "400", "700"];
 export const OBERFLAECHE = ["verdecken", "sichtbar"];
@@ -117,6 +130,12 @@ export function vervollstaendigen(roh) {
   for (const f of ["schriftOber", "schriftUnter", "schriftMenue"]) k[f] = String(k[f] ?? "");
   // Stärke ("" = Standard des Stils, 300, 400, 700) und Farbe ("" = Standard) je Schriftplatz
   const altStil = roh && typeof roh === "object" && roh.schriftStil && typeof roh.schriftStil === "object" ? roh.schriftStil : null;
+  const ef = k.effekte && typeof k.effekte === "object" ? k.effekte : {};
+  k.effekte = {
+    ...Object.fromEntries(Object.entries(EFFEKT_WAHL).map(([n, werte]) => [n, werte.includes(String(ef[n])) ? String(ef[n]) : "auto"])),
+    ...Object.fromEntries(EFFEKT_FARBEN.map((n) => [n, /^#[0-9a-f]{6}$/i.test(ef[n] ?? "") ? ef[n] : ""])),
+    bandDeckkraft: Number.isFinite(Number(ef.bandDeckkraft)) ? Math.min(100, Math.max(0, Math.round(Number(ef.bandDeckkraft)))) : 55,
+  };
   k.schriftStil = Object.fromEntries(SCHRIFTPLAETZE.map((p) => {
     const e = altStil?.[p] ?? {};
     let gewicht = ["300", "400", "700"].includes(String(e.gewicht)) ? String(e.gewicht) : "";

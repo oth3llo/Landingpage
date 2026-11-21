@@ -569,6 +569,45 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await sl.close();
 }
 
+// --- Effekte & Linien: Profile, Automatik, Übersteuerung, Einstellungsfenster
+{
+  const { effekteWirksam } = await import("../module/stile.mjs").catch(() => ({}));
+  const basis = `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", titelStil: "glanz", effekt: "glut", eintraege: [{ art: "fortsetzen" }, { art: "einstellungen" }] `;
+  // glatt (PF2e ohne Pixelschrift)
+  const glatt = await seite({ vorher: `game.system = { id: "pf2e" }; ${basis}});` });
+  const g = await glatt.$eval("#fantasy-hauptmenue", (w) => ({ k: w.className, filter: getComputedStyle(w.querySelector(".fhm-titel")).filter, linie: getComputedStyle(w.querySelector(".fhm-linie")).height }));
+  pruefe(g.k.includes("fhm-profil-glatt") && g.k.includes("fhm-linie-graviert") && g.k.includes("fhm-zeiger-leuchten") && !g.k.includes("fhm-band") && !g.k.includes("fhm-titelfuellung-stufen"), "PF2e: Profil „glatt“ mit gravierter Linie, Leuchten, ohne Band");
+  pruefe(g.filter.includes("drop-shadow") && g.linie === "4px", `glatt: Kontur und weicher Schatten am Titel, Linie 4 px (${g.linie})`);
+  await glatt.close();
+  // pixel automatisch über Pixelschrift
+  const pixel = await seite({ vorher: `game.system = { id: "pf2e" }; ${basis}, schriftMenue: "Pixelify Sans" });` });
+  const p = await pixel.$eval("#fantasy-hauptmenue", (w) => { const e = w.querySelector(".fhm-eintrag"); return { k: w.className, ts: getComputedStyle(e).textShadow, band: getComputedStyle(w.querySelector(".fhm-menue"), "::before").content, linie: getComputedStyle(w.querySelector(".fhm-linie")).height, fs: parseFloat(getComputedStyle(e).fontSize) }; });
+  pruefe(p.k.includes("fhm-profil-pixel") && p.k.includes("fhm-linie-pixel") && p.k.includes("fhm-zeiger-pfeil") && p.k.includes("fhm-band") && p.k.includes("fhm-titelfuellung-stufen"), "Pixelschrift gewählt: Profil „pixel“ automatisch (gestufte Linie, Zeiger, Band, Farbstufen)");
+  pruefe(/0px 0px|2px 0px 0px/.test(p.ts) && !/\d+px \d+px [1-9]\d*px/.test(p.ts.replace(/rgb[^)]*\)/g, "")) && p.band !== "none" && p.linie === "6px" && Number.isInteger(p.fs), `pixel: harte Kontur ohne Weichzeichnung, Band, Linie 6 px, Menüschrift in ganzen Pixeln (${p.fs}px)`);
+  await pixel.focus(".fhm-eintrag");
+  pruefe(await pixel.$eval(".fhm-eintrag:focus", (e) => getComputedStyle(e, "::before").opacity === "1" || getComputedStyle(e, "::before").animationName === "fhm-blinken"), "Pixel-Zeiger am gewählten Eintrag");
+  await pixel.close();
+  // einzeln übersteuert, eigene Farben
+  const eigen = await seite({ vorher: `game.system = { id: "pf2e" }; ${basis}, effekte: { profil: "pixel", band: "aus", linie: "fein", kontur: "3", konturFarbe: "#ff0000", linienFarbe: "#00ff00", schatten: "aus" } });` });
+  const e = await eigen.$eval("#fantasy-hauptmenue", (w) => ({ k: w.className, filter: getComputedStyle(w.querySelector(".fhm-titel")).filter, lf: w.style.getPropertyValue("--fhm-linie-farbe") }));
+  pruefe(e.k.includes("fhm-profil-pixel") && !e.k.includes("fhm-band") && e.k.includes("fhm-linie-fein") && e.filter.includes("rgb(255, 0, 0) 3px 0px 0px") && e.lf === "#00ff00", "einzelne Effekte und Farben übersteuern das Profil");
+  await eigen.close();
+  // Einstellungsfenster
+  const sl = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2, schrift: "Pixelify Sans", schriftOber: "Alegreya SC", schriftUnter: "Cinzel" });` });
+  await sl.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await sl.waitForSelector(".fhm-reiter");
+  await sl.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="effekte"]');
+  pruefe((await sl.$eval('#fantasy-hauptmenue-konfig [data-reiter="effekte"] .hint', (h) => h.textContent)).includes("pixel"), "Reiter zeigt das automatisch ermittelte Profil");
+  await sl.click('#fantasy-hauptmenue-konfig input[name="fx.linie"][value="graviert"]');
+  await sl.fill('#fantasy-hauptmenue-konfig input[data-farbfeld="fx.bandFarbe"]', "#223344");
+  await sl.fill('#fantasy-hauptmenue-konfig input[name="fx.bandDeckkraft"]', "80");
+  pruefe(await sl.$eval('#fantasy-hauptmenue-konfig .fhm-schriftwarnung', (w) => w.textContent.includes("3")), "Hinweis bei mehr als zwei Schriftfamilien");
+  await sl.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');
+  const fx = await sl.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration").effekte);
+  pruefe(fx.linie === "graviert" && fx.bandFarbe === "#223344" && fx.bandDeckkraft === 80 && fx.profil === "auto", "Effekt-Einstellungen gespeichert");
+  await sl.close();
+}
+
 // --- Leiste unten, Foundry-Oberfläche sichtbar, Untermenü
 {
   const k = {
@@ -674,7 +713,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
   await page.waitForSelector("#fantasy-hauptmenue-konfig .fhm-konfig-inhalt");
   await alleReiter(page);
-  pruefe(await page.$$eval("#fantasy-hauptmenue-konfig [data-reiter-knopf]", (l) => l.map((b) => b.dataset.reiterKnopf).join()) === "start,bild,titel,menue,gruppe,ton", "Einstellungen in sechs Reitern");
+  pruefe(await page.$$eval("#fantasy-hauptmenue-konfig [data-reiter-knopf]", (l) => l.map((b) => b.dataset.reiterKnopf).join()) === "start,bild,titel,effekte,menue,gruppe,ton", "Einstellungen in sieben Reitern (mit „Effekte & Linien“)");
   await page.addStyleTag({ content: "#fantasy-hauptmenue-konfig .fhm-reiterseite[hidden] { display: none !important; }" });
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="schriftMenue"]', (e) => e.offsetParent === null), "Felder anderer Reiter sind verborgen");
   await page.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="titel"]');

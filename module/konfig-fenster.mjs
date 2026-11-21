@@ -1,16 +1,16 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, EFFEKT_WAHL, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen } from "./menue.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
 import { kategorien } from "./bereiche.mjs";
-import { stilVon } from "./stile.mjs";
+import { effekteWirksam, stilVon } from "./stile.mjs";
 import { PortraitEditor } from "./portrait-editor.mjs";
 import { SchriftenFenster, importierteNamen } from "./schriftimport.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
 
-const REITER_ICON = { start: "fa-solid fa-flag", bild: "fa-solid fa-image", titel: "fa-solid fa-font", menue: "fa-solid fa-bars", gruppe: "fa-solid fa-users", ton: "fa-solid fa-music" };
+const REITER_ICON = { effekte: "fa-solid fa-wand-magic-sparkles", start: "fa-solid fa-flag", bild: "fa-solid fa-image", titel: "fa-solid fa-font", menue: "fa-solid fa-bars", gruppe: "fa-solid fa-users", ton: "fa-solid fa-music" };
 
 const auswahl = (name, werte, aktuell, beschriften) => el("select", { name },
   werte.map((w) => el("option", { value: w, selected: w === aktuell, text: beschriften(w) })));
@@ -61,6 +61,19 @@ export class KonfigFenster extends ApplicationV2 {
             el("button", { type: "button", "data-farbe-zurueck": platz, title: t("Konfig.FarbeStandard"), "aria-label": `${t(label)}: ${t("Konfig.FarbeStandard")}`, disabled: !st.farbe }, icon("fa-solid fa-rotate-left")))),
         hinweis ? el("p", { class: "hint", text: hinweis }) : null);
     };
+    // Knopfreihe (Optionsfelder) und Farbfeld mit „Standard“ für die Effekte
+    const knopfwahl = (name, werte, aktuell, beschriften) => el("div", { class: "fhm-knopfwahl", role: "radiogroup" }, werte.map((w) => el("label", {},
+      el("input", { type: "radio", name, value: w, checked: aktuell === w }), el("span", { text: beschriften(w) }))));
+    const farbfeld = (name, wert, vorgabe) => el("span", { class: "fhm-schriftfarbe" },
+      el("input", { type: "hidden", name, value: wert }),
+      el("input", { type: "color", "data-farbfeld": name, value: wert || vorgabe, class: wert ? null : "fhm-farbe-standard", title: t("Konfig.Schriftfarbe"), "aria-label": t("Konfig.Schriftfarbe") }),
+      el("button", { type: "button", "data-farbfeld-zurueck": name, disabled: !wert, title: t("Konfig.FarbeStandard"), "aria-label": t("Konfig.FarbeStandard") }, icon("fa-solid fa-rotate-left")));
+    const ef = k.effekte, fxw = effekteWirksam(k);
+    const effZeile = (n, farbe, vorgabe, hinweis) => zeile(t(`Effekte.${n}`), el("div", { class: "fhm-effektfelder" },
+      knopfwahl(`fx.${n}`, EFFEKT_WAHL[n], ef[n], (w) => (w === "auto" ? t("Effekte.Auto") : t(`Effekte.Wert.${n}.${w}`))),
+      farbe ? farbfeld(`fx.${farbe}`, ef[farbe], vorgabe) : null), hinweis);
+    // mehr als zwei Schriftfamilien in Titel, Zeile darüber, Untertitel und Menü?
+    const familien = new Set([k.schrift, k.schriftOber || k.schrift, k.schriftUnter || k.schrift, k.schriftMenue || k.schrift].map((s) => s || "stil"));
     const googleKnopf = () => el("button", { type: "button", "data-knopf": "schriften", class: "fhm-google-knopf", title: t("Schriften.MenueKnopf") }, icon("fa-brands fa-google"), el("span", { text: t("Schriften.Kurz") }));
     const pfad = (name, typ) => el("span", { class: "fhm-pfad" },
       el("input", { type: "text", name, value: k[name], placeholder: t(`Konfig.Platzhalter.${name}`) }),
@@ -69,7 +82,7 @@ export class KonfigFenster extends ApplicationV2 {
     const akteur = (uuid) => { try { return globalThis.fromUuidSync?.(uuid) ?? null; } catch { return null; } };
     const automatisch = k.gruppe.length ? [] : gruppenAkteure(k);
     return el("div", { class: "fhm-konfig-inhalt" },
-      el("nav", { class: "fhm-reiter", role: "tablist" }, ["start", "bild", "titel", "menue", "gruppe", "ton"].map((r) => el("button", {
+      el("nav", { class: "fhm-reiter", role: "tablist" }, ["start", "bild", "titel", "effekte", "menue", "gruppe", "ton"].map((r) => el("button", {
         type: "button", role: "tab", "data-reiter-knopf": r, "aria-selected": String(this.reiter === r) }, icon(REITER_ICON[r]), el("span", { text: t(`Konfig.Reiter.${r}`) })))),
       el("section", { class: "fhm-reiterseite", "data-reiter": "start", hidden: this.reiter !== "start" },
       el("div", { class: "fhm-vorlage" },
@@ -128,6 +141,7 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`)))),
       el("fieldset", {}, el("legend", { text: t("Konfig.Schriften") }),
         el("p", { class: "hint", text: t("Konfig.SchriftenHinweis") }),
+        familien.size > 2 ? el("p", { class: "fhm-schriftwarnung", role: "status", text: t("Konfig.SchriftWarnung", { n: familien.size }) }) : null,
         schriftZeile("titel", "Konfig.SchriftTitel", el("span", { class: "fhm-farbe" }, auswahl("schrift", schriften, k.schrift, schriftName), googleKnopf())),
         schriftZeile("ober", "Konfig.SchriftOber", auswahl("schriftOber", schriften, k.schriftOber, schriftNameWie)),
         schriftZeile("unter", "Konfig.SchriftUnter", auswahl("schriftUnter", schriften, k.schriftUnter, schriftNameWie)),
@@ -204,6 +218,23 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.NotizJournal"), el("span", { class: "fhm-pfad" },
           el("input", { type: "text", name: "notizJournal", value: k.notizJournal, class: "fhm-ziel", placeholder: t("Konfig.Platzhalter.uuid") }),
           el("button", { type: "button", "data-knopf": "notizjournal", title: t("Konfig.NotizJournalAnlegen") }, icon("fa-solid fa-book-medical"), el("span", { text: t("Konfig.NotizJournalAnlegen") }))), t("Konfig.NotizJournalHinweis")))),
+      el("section", { class: "fhm-reiterseite", "data-reiter": "effekte", hidden: this.reiter !== "effekte" },
+        el("fieldset", {}, el("legend", { text: t("Effekte.Profil") }),
+          el("p", { class: "hint", text: t("Effekte.ProfilHinweis", { profil: t(`Effekte.Wert.profil.${fxw.profil}`) }) }),
+          effZeile("profil")),
+        el("fieldset", {}, el("legend", { text: t("Effekte.TitelText") }),
+          effZeile("kontur", "konturFarbe", "#120a05", t("Effekte.KonturHinweis")),
+          effZeile("schatten", "schattenFarbe", "#000000"),
+          effZeile("titelLinie")),
+        el("fieldset", {}, el("legend", { text: t("Effekte.Linien") }),
+          effZeile("linie", "linienFarbe", "#d9b56c", t("Effekte.LinieHinweis"))),
+        el("fieldset", {}, el("legend", { text: t("Effekte.Menue") }),
+          effZeile("zeiger"),
+          effZeile("band", "bandFarbe", "#120c06"),
+          zeile(t("Effekte.bandDeckkraft"), el("div", { class: "fhm-effektfelder" }, el("input", { type: "range", name: "fx.bandDeckkraft", min: "0", max: "100", step: "5", value: String(ef.bandDeckkraft) })))),
+        el("fieldset", {}, el("legend", { text: t("Effekte.BewegungTitel") }),
+          effZeile("bewegung"),
+          effZeile("partikel"))),
       el("section", { class: "fhm-reiterseite", "data-reiter": "ton", hidden: this.reiter !== "ton" },
       el("fieldset", {}, el("legend", { text: t("Konfig.Ton") }),
         zeile(t("Konfig.Musik"), pfad("musik", "audio"), t("Konfig.MusikHinweis")),
@@ -235,6 +266,13 @@ export class KonfigFenster extends ApplicationV2 {
     form.addEventListener("change", (ev) => {
       const n = ev.target.name ?? "";
       if (ev.target.dataset.farbe) form.elements.akzent.value = ev.target.value;
+      if (ev.target.dataset.farbfeld) {
+        form.elements[ev.target.dataset.farbfeld].value = ev.target.value;
+        ev.target.classList.remove("fhm-farbe-standard");
+        form.querySelector(`[data-farbfeld-zurueck="${ev.target.dataset.farbfeld}"]`).disabled = false;
+      }
+      // Profil oder Schriften geändert: Hinweise (aufgelöstes Profil, Schriftwarnung) aktualisieren
+      if (n === "fx.profil" || ["schrift", "schriftOber", "schriftUnter", "schriftMenue", "kartenSchrift"].includes(n)) { this.entwurf = this.lesen(); this.render(); return; }
       if (ev.target.dataset.schriftfarbe) {
         const p = ev.target.dataset.schriftfarbe;
         form.elements[`farbe.${p}`].value = ev.target.value;
@@ -282,6 +320,11 @@ export class KonfigFenster extends ApplicationV2 {
     const k = {
       stil: wert("stil"), thema: wert("thema"), akzent: wert("akzent").trim(), schrift: wert("schrift"), gewicht: wert("gewicht"), kartenSchrift: wert("kartenSchrift"), leseSchrift: wert("leseSchrift"),
       schriftOber: wert("schriftOber"), schriftUnter: wert("schriftUnter"), schriftMenue: wert("schriftMenue"),
+      effekte: {
+        ...Object.fromEntries(Object.keys(EFFEKT_WAHL).map((n) => [n, this.element.querySelector(`input[name="fx.${n}"]:checked`)?.value ?? "auto"])),
+        ...Object.fromEntries(EFFEKT_FARBEN.map((n) => [n, wert(`fx.${n}`)])),
+        bandDeckkraft: Number(wert("fx.bandDeckkraft") || 55),
+      },
       schriftStil: Object.fromEntries(SCHRIFTPLAETZE.map((p) => [p, { gewicht: this.element.querySelector(`input[name="gew.${p}"]:checked`)?.value ?? "", farbe: wert(`farbe.${p}`) }])),
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"), titelAusAkt: f.titelAusAkt.checked,
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
@@ -322,6 +365,13 @@ export class KonfigFenster extends ApplicationV2 {
         this.entwurf = vervollstaendigen(k);
         this.render();
       } }).render(true);
+    }
+    if (b.dataset.farbfeldZurueck) {
+      const n = b.dataset.farbfeldZurueck;
+      this.element.elements[n].value = "";
+      this.element.querySelector(`[data-farbfeld="${n}"]`).classList.add("fhm-farbe-standard");
+      b.disabled = true;
+      return;
     }
     if (b.dataset.farbeZurueck) {
       const p = b.dataset.farbeZurueck;
