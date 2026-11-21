@@ -1345,3 +1345,14 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 .fhm-portrait-editor input[type="text"] { flex: 1; }
 .fhm-portrait-editor .form-footer { display: flex; gap: 8px; }
 .fhm-portrait-editor .form-footer button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Knöpfe gegen System-CSS absichern (PF2e u. a. setzen für button Breite, Mindestbreite, Rand und Innenabstand):
+   Spalten dürfen schrumpfen, Knöpfe füllen genau ihr Feld, zu lange Beschriftung wird gekürzt */
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-karte-knoepfe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; box-sizing: border-box; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-karte-knoepfe button {
+  box-sizing: border-box !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: 100% !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 4% !important; flex: none !important; line-height: 1 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; gap: 0.5em !important; overflow: hidden; white-space: nowrap;
+}
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-karte-knoepfe button span { overflow: hidden; text-overflow: ellipsis; }
+#fantasy-hauptmenue.fhm-kartengrafik .fhm-karte-innen .fhm-karte-knoepfe button i { flex: none; margin: 0 !important; }

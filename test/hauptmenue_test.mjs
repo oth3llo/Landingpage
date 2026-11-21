@@ -259,6 +259,14 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const herkunftP = await kartenLage(page, ".fhm-herkunft");
   const siegelP = await kartenLage(page, ".fhm-stufe span");
   pruefe(siegelP.text === "6" && Math.abs(siegelP.mitte - 933 / 15.36) < 0.8 && siegelP.groesse >= 16, `Pathfinder: Stufe als Zahl im Siegel (Mitte ${siegelP.mitte.toFixed(1)} %)`);
+  // aggressives System-CSS wie in PF2e: Knöpfe müssen trotzdem genau in ihren Feldern sitzen
+  await page.addStyleTag({ content: "button { display: flex; justify-content: flex-start; text-align: left; gap: 2px; width: auto; min-width: 200px; margin: 0 8px; padding: 0 24px; flex: 1 0 auto; }" });
+  await page.waitForTimeout(200);
+  const knoepfe = await page.$eval(".fhm-karte", (karte) => { const k = karte.getBoundingClientRect(), f = karte.querySelector(".fhm-karte-knoepfe").getBoundingClientRect();
+    return [...karte.querySelectorAll(".fhm-karte-knoepfe button")].map((b) => { const r = b.getBoundingClientRect(); const ico = b.querySelector("i").getBoundingClientRect(), txt = b.querySelector("span").getBoundingClientRect();
+      const inhaltMitte = (ico.left + txt.right) / 2, knopfMitte = (r.left + r.right) / 2;
+      return { l: (r.left - k.left) / k.width * 1024, r: (r.right - k.left) / k.width * 1024, drin: r.left >= f.left - 1 && r.right <= f.right + 1, mittig: Math.abs(inhaltMitte - knopfMitte) < 3 }; }); });
+  pruefe(knoepfe.length === 2 && knoepfe.every((b) => b.drin && b.mittig) && Math.abs(knoepfe[0].l - 81) < 6 && Math.abs(knoepfe[1].r - 941) < 6, `Knöpfe sitzen auch mit Foundrys Knopfregeln mittig in den blauen Feldern (${knoepfe.map((b) => `${b.l.toFixed(0)}–${b.r.toFixed(0)}`).join(", ")})`);
   const fensterP = await kartenLage(page, ".fhm-karte-fenster");
   pruefe(Math.abs(fensterP.oben - 298 / 15.36) < 0.5 && Math.abs(fensterP.unten - 918 / 15.36) < 0.5, `Porträt sitzt im Fenster des Rahmens (${fensterP.oben.toFixed(1)}–${fensterP.unten.toFixed(1)} %)`);
   pruefe(herkunftP.text === "Elfe · Klerikerin" && Math.abs(herkunftP.oben - 1049 / 15.36) < 0.5 && herkunftP.drin, "Pathfinder: Abstammung und Klasse in der breiten Platte darunter");
