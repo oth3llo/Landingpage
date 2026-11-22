@@ -81,6 +81,11 @@
   journalBauen("notizen", "Gruppennotizen", [], true);
   window.JournalEntry = { create: async (d) => { window.__journalAngelegt = d; return journalBauen("neuesjournal", d.name, [], d.ownership?.default === 3); } };
   for (const a of [held, borin, haendler, schurke]) dokumente[a.uuid] = a;
+  // Playlist mit drei Stücken (Reihenfolge über sort)
+  const stueck = (id, name, sort) => ({ id, name, path: `musik/${id}.ogg`, sort });
+  const taverne = { id: "taverne", uuid: "Playlist.taverne", documentName: "Playlist", name: "Taverne", sounds: { contents: [stueck("b", "Zweites", 2), stueck("a", "Erstes", 1), stueck("c", "Drittes", 3)] } };
+  dokumente[taverne.uuid] = taverne;
+  window.__playlists = { contents: [taverne], get: (id) => (id === "taverne" ? taverne : undefined) };
   window.fromUuid = async (u) => dokumente[u] ?? null;
   window.fromUuidSync = (u) => dokumente[u] ?? null;
 
@@ -119,7 +124,13 @@
       settings: { SettingsConfig: class { render() { window.__geoeffnet.push("einstellungen"); } } },
       ux: { TextEditor: { implementation: { enrichHTML: async (h) => h } } },
     },
-    audio: { AudioHelper: { play: async (o) => { window.__toene.push(o); return { volume: o.volume, fade: async () => {}, stop() { this.gestoppt = true; } }; } } },
+    audio: { AudioHelper: { play: async (o) => {
+      window.__toene.push(o);
+      const s = { src: o.src, loop: o.loop, volume: o.volume, horcher: {}, fade: async () => {}, stop() { this.gestoppt = true; },
+        addEventListener(n, f) { (this.horcher[n] ??= []).push(f); }, ende() { for (const f of this.horcher.end ?? []) f(); } };
+      (window.__klaenge ??= []).push(s);
+      return s;
+    } } },
   };
 
   window.game = {
@@ -144,6 +155,7 @@
   };
   game.users = [nutzer("sl", "Spielleitung", true), nutzer("a", "Jana", false, held, true, "#3a8"), nutzer("b", "Tom", false, borin, false, "#58c"), nutzer("c", "Mia", false, null, true, "#c84"), nutzer("tisch", "Spielbrett", false, null, true, "#888")];
   game.actors = { party: null };
+  game.playlists = window.__playlists;
   game.user = game.users[1];
   window.__held = held;
 

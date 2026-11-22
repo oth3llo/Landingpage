@@ -91,7 +91,7 @@
       "Vignette": "Abdunkelung der Ränder",
       "Ton": "Ton",
       "Musik": "Musik",
-      "MusikHinweis": "Läuft in Schleife mit der Playlist-Lautstärke und blendet beim Fortsetzen aus.",
+      "MusikHinweis": "Einzelne Datei, läuft in Schleife. Gilt nur, wenn keine Playlist gewählt ist. Blendet beim Fortsetzen aus.",
       "KlangHover": "Klang beim Auswählen",
       "KlangKlick": "Klang beim Bestätigen",
       "Inhalte": "Inhalte",
@@ -256,7 +256,12 @@
         "karten": "Karten",
         "lese": "Fließtext"
       },
-      "Textfarbe": "Schriftfarbe"
+      "Textfarbe": "Schriftfarbe",
+      "MusikListe": "Musik aus Playlist",
+      "KeineListe": "keine (einzelne Datei unten)",
+      "Fehlt": "nicht gefunden",
+      "Zufall": "gemischt",
+      "MusikListeHinweis": "Spielt die Stücke einer Foundry-Playlist nacheinander und danach von vorn, nur auf der Startseite und nur bei jedem Spieler selbst (Foundrys Wiedergabe für alle bleibt unberührt). Hat Vorrang vor der einzelnen Datei."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {

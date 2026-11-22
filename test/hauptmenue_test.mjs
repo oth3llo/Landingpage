@@ -673,6 +673,50 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.close();
 }
 
+// --- Musik aus einer Playlist: nacheinander, von vorn, gemischt, nur lokal, endet beim Schließen
+{
+  const spur = () => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).map((k) => k.src.slice(6, -4)).join("");
+  const page = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", titel: "Alt", musik: "musik/thema.ogg", musikListe: "Playlist.taverne", eintraege: [{ art: "fortsetzen" }, { art: "einstellungen" }] });` });
+  await page.waitForFunction(() => window.__klaenge?.some((k) => k.src === "musik/a.ogg"));
+  pruefe(await page.evaluate(() => { const k = window.__klaenge.find((x) => x.src === "musik/a.ogg"); return k.loop === false && !window.__klaenge.some((x) => x.src === "musik/thema.ogg"); }), "Playlist hat Vorrang, erstes Stück ohne Schleife");
+  for (const n of [1, 2, 3]) {
+    await page.evaluate(() => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).at(-1).ende());
+    await page.waitForFunction((n) => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).length === n + 1, n);
+  }
+  pruefe(await page.evaluate(spur) === "abca", "Stücke in der Reihenfolge der Playlist, danach von vorn");
+  await page.evaluate(async () => { const k = game.settings.get("fantasy-hauptmenue", "konfiguration"); k.titel = "Neu"; await game.settings.set("fantasy-hauptmenue", "konfiguration", k); });
+  await page.waitForFunction(() => document.querySelector(".fhm-titel")?.textContent === "Neu");
+  pruefe(await page.evaluate(spur) === "abca", "Neuaufbau nach Einstellungsänderung startet die Playlist nicht neu");
+  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.schliessen());
+  await page.waitForFunction(() => !document.getElementById("fantasy-hauptmenue"));
+  const nachher = await page.evaluate(() => { const l = window.__klaenge.at(-1); l.ende(); return window.__klaenge.length; });
+  await page.waitForTimeout(150);
+  pruefe(await page.evaluate((n) => window.__klaenge.length === n, nachher), "nach dem Schließen spielt kein weiteres Stück");
+  await page.close();
+
+  const z = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", musikListe: "Playlist.taverne", musikZufall: true, eintraege: [{ art: "fortsetzen" }] });` });
+  await z.waitForFunction(() => window.__klaenge?.some((k) => k.src?.startsWith("musik/")));
+  for (const n of [1, 2]) {
+    await z.evaluate(() => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).at(-1).ende());
+    await z.waitForFunction((n) => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).length === n + 1, n);
+  }
+  pruefe(await z.evaluate(spur).then((r) => [...r].sort().join("") === "abc"), "gemischt: jede Runde spielt jedes Stück einmal");
+  await z.close();
+
+  const sl = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2 });` });
+  await sl.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await sl.waitForSelector('#fantasy-hauptmenue-konfig select[name="musikListe"]', { state: "attached" });
+  pruefe(await sl.$eval('#fantasy-hauptmenue-konfig select[name="musikListe"]', (s) => [...s.options].some((o) => o.value === "Playlist.taverne" && o.textContent === "Taverne")), "Einstellungen bieten die Playlists der Welt an");
+  await sl.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="ton"]');
+  await sl.selectOption('#fantasy-hauptmenue-konfig select[name="musikListe"]', "Playlist.taverne");
+  await sl.check('#fantasy-hauptmenue-konfig input[name="musikZufall"]');
+  await sl.click('#fantasy-hauptmenue-konfig [data-ton-probe="musik"]');
+  await sl.waitForFunction(() => window.__klaenge?.some((k) => k.src === "musik/a.ogg"));
+  await sl.click('#fantasy-hauptmenue-konfig [data-knopf="speichern"]');
+  pruefe(await sl.evaluate(() => { const k = game.settings.get("fantasy-hauptmenue", "konfiguration"); return k.musikListe === "Playlist.taverne" && k.musikZufall === true; }), "Playlist und „gemischt“ gespeichert, Probe spielt das erste Stück");
+  await sl.close();
+}
+
 // --- Ohne Neuladen: Einstellungen wirken sofort; Lautstärke je Ton; Vorhang beim Laden
 {
   const page = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", titel: "Alt", musik: "musik/thema.ogg", klangHover: "klang/hover.ogg", lautstaerke: { musik: 40, hover: 25, klick: 100 }, gruppe: ["Actor.ailinn"], eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }, { art: "einstellungen" }] });` });

@@ -90,6 +90,8 @@ export const STANDARD = {
   kamerafahrt: true,
   vignette: 60,
   musik: "",
+  musikListe: "",     // Playlist (UUID); hat Vorrang vor der einzelnen Datei
+  musikZufall: false, // Stücke der Playlist gemischt statt in ihrer Reihenfolge
   klangHover: "",
   klangKlick: "",
   ankuendigung: "",
@@ -135,6 +137,8 @@ export function vervollstaendigen(roh) {
   // Lautstärke je Ton in Prozent, multipliziert mit Foundrys Reglern (Playlist bzw. Oberfläche)
   const lt = k.lautstaerke && typeof k.lautstaerke === "object" ? k.lautstaerke : {};
   k.lautstaerke = Object.fromEntries(["musik", "hover", "klick"].map((n) => [n, Number.isFinite(Number(lt[n])) ? Math.min(100, Math.max(0, Math.round(Number(lt[n])))) : 100]));
+  k.musikListe = typeof k.musikListe === "string" ? k.musikListe.trim() : "";
+  k.musikZufall = k.musikZufall === true;
   const ef = k.effekte && typeof k.effekte === "object" ? k.effekte : {};
   const farbe = (w, vorgabe) => (/^#[0-9a-f]{6}$/i.test(w ?? "") ? w : vorgabe);
   const zahl = (w, [min, max], vorgabe) => (w !== "" && w !== null && Number.isFinite(Number(w)) ? Math.min(max, Math.max(min, Math.round(Number(w) * 10) / 10)) : vorgabe);

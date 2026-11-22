@@ -280,6 +280,11 @@ export class KonfigFenster extends ApplicationV2 {
       el("section", { class: "fhm-reiterseite", "data-reiter": "ton", hidden: this.reiter !== "ton" },
       el("fieldset", {}, el("legend", { text: t("Konfig.Ton") }),
         el("p", { class: "hint", text: t("Konfig.LautstaerkeHinweis") }),
+        zeile(t("Konfig.MusikListe"), el("div", { class: "fhm-musikliste" },
+          auswahl("musikListe", ["", ...new Set([...(game.playlists?.contents ?? []).map((p) => p.uuid), k.musikListe].filter((u) => u !== undefined))], k.musikListe,
+            (u) => (!u ? t("Konfig.KeineListe") : (game.playlists?.contents ?? []).find((p) => p.uuid === u)?.name ?? `${u} (${t("Konfig.Fehlt")})`)),
+          el("label", { class: "fhm-zufall" }, el("input", { type: "checkbox", name: "musikZufall", checked: k.musikZufall }), el("span", { text: t("Konfig.Zufall") }))),
+          t("Konfig.MusikListeHinweis")),
         zeile(t("Konfig.Musik"), tonZeile("musik", "musik"), t("Konfig.MusikHinweis")),
         zeile(t("Konfig.KlangHover"), tonZeile("klangHover", "hover")),
         zeile(t("Konfig.KlangKlick"), tonZeile("klangKlick", "klick"))))),
@@ -460,7 +465,7 @@ export class KonfigFenster extends ApplicationV2 {
       titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,
       hintergrund: wert("hintergrund").trim(), logo: wert("logo").trim(), titel: wert("titel").trim(), untertitel: wert("untertitel").trim(),
       position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
-      musik: wert("musik").trim(), klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
+      musik: wert("musik").trim(), musikListe: wert("musikListe"), musikZufall: !!f.musikZufall?.checked, klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
       gruppe: this.entwurf.gruppe, journalAnzeige: wert("journalAnzeige"), portraits: this.entwurf.portraits,
       gruppeSpieler: Object.fromEntries(this.entwurf.gruppe.map((u, i) => [u, f[`gs.${i}`]?.value ?? this.entwurf.gruppeSpieler[u] ?? ""]).filter(([, v]) => v)),
@@ -496,7 +501,11 @@ export class KonfigFenster extends ApplicationV2 {
       } }).render(true);
     }
     if (b.dataset.tonProbe) {
-      const art = b.dataset.tonProbe, src = this.element.elements[b.dataset.feld].value.trim();
+      const art = b.dataset.tonProbe;
+      let src = this.element.elements[b.dataset.feld].value.trim();
+      // Musik: bei gewählter Playlist deren erstes Stück
+      const liste = art === "musik" ? this.element.elements.musikListe?.value : "";
+      if (liste) { const pl = globalThis.fromUuidSync?.(liste); src = [...(pl?.sounds?.contents ?? [])].sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0))[0]?.path || src; }
       if (!src) return ui.notifications?.warn(t("Konfig.ProbeLeer"));
       const prozent = Number(this.element.elements[`ton.${art}`].value) / 100;
       const regler = (n) => { try { return Number(game.settings.get("core", n)) || 0; } catch { return 0.5; } };

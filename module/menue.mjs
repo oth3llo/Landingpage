@@ -115,7 +115,7 @@ function fuss(k) {
     el("span", { class: "fhm-info", text: [game.world?.title, sys].filter(Boolean).join(" · ") }),
     tippEl,
     el("span", { class: "fhm-tasten" },
-      k.musik && k.position !== "leiste" ? el("button", { type: "button", class: "fhm-ton", "data-aktion": "ton", title: t("Stumm"), "aria-label": t("Stumm") }, icon("fa-solid fa-volume-high")) : null));
+      musikQuelle(k) && k.position !== "leiste" ? el("button", { type: "button", class: "fhm-ton", "data-aktion": "ton", title: t("Stumm"), "aria-label": t("Stumm") }, icon("fa-solid fa-volume-high")) : null));
 }
 
 /** Öffnet das Menü. vorschau: Konfiguration aus dem Fenster statt aus der Einstellung. */
@@ -233,8 +233,8 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   wurzel.addEventListener("fhm-leser-zu", () => bereichNeu());
 
   if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent, fx.partikel));
-  if (musik && musik.src === k.musik) { offen.musik = musik.sound; if (musik.sound) musik.sound.volume = musikLautstaerke(k); }
-  else { if (musik?.sound) musikBeenden(musik.sound); if (k.musik) musikStarten(k.musik); }
+  if (musik && musik.src === musikQuelle(k)) { offen.musik = musik.sound; if (musik.sound) musik.sound.volume = musikLautstaerke(k); }
+  else { if (musik?.sound) musikBeenden(musik.sound); if (musikQuelle(k)) musikStarten(k); }
 
   requestAnimationFrame(() => wurzel.classList.add("fhm-sichtbar"));
   // Erster Eintrag bekommt den Fokus, sobald die Einblendung läuft (Tastatur sofort nutzbar).
@@ -414,7 +414,7 @@ async function neuAufbauen(vorschau = null) {
   offen = null;
   for (const s of o.stopp) s();
   o.wurzel.remove();
-  await oeffnen(vorschau, { grund, sofort: true, musik: { src: o.k.musik || null, sound: o.musik } });
+  await oeffnen(vorschau, { grund, sofort: true, musik: { src: musikQuelle(o.k) || null, sound: o.musik } });
   const e = art && offen?.liste.find((x) => x.art === art);
   if (e) { offen.bereich = e; offen.zustand = zustand; await bereichNeu(true); }
 }
@@ -581,12 +581,53 @@ export function klang(src, volume) {
   return foundry.audio?.AudioHelper?.play({ src, volume: v, loop: false }, false)?.catch?.(() => {});
 }
 
-async function musikStarten(src) {
-  const o = offen;
-  try {
-    const s = await foundry.audio.AudioHelper.play({ src, volume: musikLautstaerke(o?.k), loop: true }, false);
-    if (offen === o && o) o.musik = s; else musikBeenden(s); // inzwischen geschlossen
-  } catch (err) { console.warn("Fantasy-Hauptmenü | Musik", err); }
+/** Woher die Musik kommt: Playlist (Vorrang) oder einzelne Datei; dient auch zum Vergleich beim Neuaufbau */
+export const musikQuelle = (k) => (k.musikListe && musikSpuren(k).length ? `liste:${k.musikListe}:${k.musikZufall ? "z" : "r"}` : k.musik || "");
+
+/** Pfade der Stücke: Playlist in ihrer Reihenfolge (sort), sonst die einzelne Datei */
+function musikSpuren(k) {
+  if (k.musikListe) {
+    let pl = null;
+    try { pl = globalThis.fromUuidSync?.(k.musikListe) ?? game.playlists?.get?.(k.musikListe.replace(/^Playlist\./, "")) ?? null; } catch { pl = null; }
+    const stuecke = [...(pl?.sounds?.contents ?? pl?.sounds ?? [])].filter((s) => s?.path).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+    if (stuecke.length) return stuecke.map((s) => s.path);
+  }
+  return k.musik ? [k.musik] : [];
+}
+
+const mischen = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/**
+ * Startet die Musik nur auf diesem Client (Foundrys eigene Playlist-Wiedergabe liefe bei allen und über die Startseite
+ * hinaus). Eine Datei läuft in Schleife, eine Playlist Stück für Stück und danach von vorn (gemischt: jede Runde neu).
+ * Ergebnis ist ein Abspieler mit volume, fade und stop, wie ein einzelner Klang.
+ */
+async function musikStarten(k) {
+  const o = offen, spuren = musikSpuren(k);
+  if (!spuren.length) return;
+  const abspieler = {
+    klang: null, aus: false, lautstaerke: musikLautstaerke(k), reihe: [], i: 0,
+    get volume() { return this.lautstaerke; },
+    set volume(v) { this.lautstaerke = v; if (this.klang) this.klang.volume = v; },
+    fade(ziel, opt) { this.aus = true; return this.klang?.fade ? this.klang.fade(ziel, opt) : Promise.resolve(); },
+    stop() { this.aus = true; this.klang?.stop?.(); },
+    async weiter() {
+      if (this.aus) return;
+      if (this.i >= this.reihe.length) { this.reihe = k.musikZufall ? mischen(spuren) : spuren; this.i = 0; }
+      const src = this.reihe[this.i++], einzeln = spuren.length === 1;
+      try {
+        const s = await foundry.audio.AudioHelper.play({ src, volume: this.lautstaerke, loop: einzeln }, false);
+        if (this.aus || offen !== o) { s?.stop?.(); return; } // inzwischen geschlossen oder neu aufgebaut
+        this.klang = s;
+        if (!einzeln) s?.addEventListener?.("end", () => { if (this.klang === s) this.weiter(); });
+      } catch (err) {
+        console.warn("Fantasy-Hauptmenü | Musik", src, err);
+        if (!einzeln) setTimeout(() => this.weiter(), 500); // defektes Stück überspringen
+      }
+    },
+  };
+  if (o) o.musik = abspieler;
+  await abspieler.weiter();
 }
 
 function musikBeenden(s) {

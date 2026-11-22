@@ -1516,3 +1516,6 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 .fhm-konfig .fhm-schalter input:focus-visible + span { outline: 2px solid var(--color-warm-1, #ff6400); outline-offset: 2px; }
 .fhm-konfig .fhm-abschnitt:has(.fhm-schalter input:not(:checked)) .fhm-abschnitt-inhalt { opacity: 0.5; }
 @media (max-width: 640px) { .fhm-konfig .fhm-regler, .fhm-konfig .fhm-familie { grid-template-columns: 1fr 80px; } .fhm-konfig .fhm-regler-titel { grid-column: 1 / -1; } }
+.fhm-konfig .fhm-musikliste { display: flex; align-items: center; gap: 10px; flex: 1; }
+.fhm-konfig .fhm-musikliste select { flex: 1; }
+.fhm-konfig .fhm-zufall { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }

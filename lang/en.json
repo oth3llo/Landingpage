@@ -91,7 +91,7 @@
       "Vignette": "Edge darkening",
       "Ton": "Sound",
       "Musik": "Music",
-      "MusikHinweis": "Loops at playlist volume and fades out on continue.",
+      "MusikHinweis": "Single file, loops. Used only when no playlist is chosen. Fades out on continue.",
       "KlangHover": "Sound on select",
       "KlangKlick": "Sound on confirm",
       "Inhalte": "Content",
@@ -256,7 +256,12 @@
         "karten": "Cards",
         "lese": "Body text"
       },
-      "Textfarbe": "Text colour"
+      "Textfarbe": "Text colour",
+      "MusikListe": "Music from playlist",
+      "KeineListe": "none (single file below)",
+      "Fehlt": "not found",
+      "Zufall": "shuffled",
+      "MusikListeHinweis": "Plays the tracks of a Foundry playlist one after another, then starts over; only on the start page and only for each player locally (Foundry's shared playback is untouched). Takes precedence over the single file."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
