@@ -19,7 +19,10 @@ export const STILE = ["auto", "pathfinder", "midgard"];
 /** Schriftplätze mit eigener Stärke und Farbe */
 export const SCHRIFTPLAETZE = ["titel", "ober", "unter", "menue", "karten", "lese"];
 export const EFFEKTE = ["glut", "staub", "nebel", "gluehwuermchen", "schnee", "keine"];
-export const POSITIONEN = ["links", "mitte", "leiste"];
+export const POSITIONEN = ["links", "rechts", "mitte", "leiste"];
+/** Frei platzierbare Texte; Lage in Prozent der Inhaltsfläche, anker: welche Kante bzw. Mitte auf x liegt */
+export const FREITEXTE = ["ober", "titel", "unter"];
+export const ANKER = ["links", "mitte", "rechts"];
 export const TITELSTILE = ["glanz", "stufen", "leuchten", "schlicht"];
 /** Effekte: jeder Wert "auto" folgt dem Darstellungsprofil (glatt bzw. pixel) */
 export const EFFEKT_WAHL = {
@@ -138,6 +141,13 @@ export function vervollstaendigen(roh) {
   const lt = k.lautstaerke && typeof k.lautstaerke === "object" ? k.lautstaerke : {};
   k.lautstaerke = Object.fromEntries(["musik", "hover", "klick"].map((n) => [n, Number.isFinite(Number(lt[n])) ? Math.min(100, Math.max(0, Math.round(Number(lt[n])))) : 100]));
   k.musikListe = typeof k.musikListe === "string" ? k.musikListe.trim() : "";
+  const tl = k.textLage && typeof k.textLage === "object" ? k.textLage : {};
+  k.textLage = Object.fromEntries(FREITEXTE.map((p) => {
+    const l = tl[p];
+    if (!l || typeof l !== "object" || !Number.isFinite(Number(l.x)) || !Number.isFinite(Number(l.y))) return [p, null];
+    const pct = (w) => Math.min(100, Math.max(0, Math.round(Number(w) * 100) / 100));
+    return [p, { x: pct(l.x), y: pct(l.y), anker: ANKER.includes(l.anker) ? l.anker : "mitte" }];
+  }));
   k.musikZufall = k.musikZufall === true;
   const ef = k.effekte && typeof k.effekte === "object" ? k.effekte : {};
   const farbe = (w, vorgabe) => (/^#[0-9a-f]{6}$/i.test(w ?? "") ? w : vorgabe);

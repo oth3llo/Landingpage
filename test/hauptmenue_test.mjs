@@ -673,6 +673,92 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.close();
 }
 
+// --- Menü rechts untereinander, frei platzierte Texte, Anordnen-Modus
+{
+  const r = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "rechts", gruppeZeigen: false, titel: "Rechts", eintraege: [{ art: "fortsetzen" }, { art: "einstellungen" }] });`, breite: 1600, hoehe: 900 });
+  const lr = await r.evaluate(() => { const m = document.querySelector(".fhm-menue").getBoundingClientRect(), e = document.querySelector(".fhm-eintrag"); return { links: m.left, breite: innerWidth, richtung: getComputedStyle(e).flexDirection, gruppe: !!document.querySelector(".fhm-gruppe") }; });
+  pruefe(lr.links > lr.breite * 0.5 && lr.richtung === "row-reverse" && !lr.gruppe, "Menü rechts untereinander, ohne Gruppe");
+  await r.close();
+
+  const f = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", titel: "Frei", untertitel: "Unten", textLage: { titel: { x: 50, y: 30, anker: "mitte" } }, eintraege: [{ art: "fortsetzen" }] });`, breite: 1600, hoehe: 900 });
+  await f.waitForTimeout(900); // Einblendung abwarten
+  const fr = await f.evaluate(() => {
+    const i = document.querySelector(".fhm-inhalt").getBoundingClientRect(), box = document.querySelector('.fhm-frei[data-text="titel"]'), h = box?.querySelector(".fhm-titel")?.getBoundingClientRect();
+    return { mitte: h ? (h.left + h.width / 2 - i.left) / i.width : 0, oben: box ? (box.getBoundingClientRect().top - i.top) / i.height : 0, zier: !!box?.querySelector(".fhm-zier"), kopfOhne: !document.querySelector("header.fhm-kopf .fhm-titel"), unterImKopf: !!document.querySelector("header.fhm-kopf .fhm-untertitel") };
+  });
+  pruefe(Math.abs(fr.mitte - 0.5) < 0.01 && Math.abs(fr.oben - 0.3) < 0.01 && fr.zier && fr.kopfOhne && fr.unterImKopf, "frei platzierter Titel (mit Zierlinie) bei 50 % / 30 %, Untertitel bleibt im Kopf");
+  await f.close();
+
+  const page = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2, position: "links", titel: "Anordnen", obertitel: "Oben", untertitel: "Unten", eintraege: [{ art: "fortsetzen" }] });`, breite: 1600, hoehe: 900 });
+  await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await page.waitForSelector('#fantasy-hauptmenue-konfig [data-knopf="layout"]', { state: "attached" });
+  await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="layout"]', (b) => b.click());
+  await page.waitForSelector("#fantasy-hauptmenue.fhm-layout .fhm-layoutleiste");
+  const vorher = await page.evaluate(() => [...document.querySelectorAll(".fhm-frei")].map((b) => b.dataset.text).join());
+  pruefe(vorher === "ober,titel,unter", "Anordnen: alle drei Texte werden zu Boxen");
+  const lage = (p) => page.evaluate((p) => { const i = document.querySelector(".fhm-inhalt").getBoundingClientRect(), r = document.querySelector(`.fhm-frei[data-text="${p}"]`).getBoundingClientRect(); return { l: r.left - i.left, m: r.left + r.width / 2 - i.left, r: r.right - i.left, t: r.top, w: i.width, cx: r.left + r.width / 2, cy: r.top + r.height / 2, breite: r.width }; }, p);
+  // Titel in die Nähe der Bildschirmmitte ziehen: rastet auf Mitte ein
+  let a = await lage("titel");
+  await page.mouse.move(a.cx, a.cy); await page.mouse.down();
+  await page.mouse.move(a.cx + (a.w / 2 - a.m) / 2, a.cy + 40, { steps: 4 });
+  await page.mouse.move(a.cx + (a.w / 2 - a.m) + 5, a.cy + 60, { steps: 4 });
+  const linieDa = await page.evaluate(() => !!document.querySelector(".fhm-hilfslinie.fhm-senkrecht"));
+  await page.mouse.up();
+  a = await lage("titel");
+  pruefe(Math.abs(a.m - a.w / 2) < 1 && linieDa && await page.evaluate(() => document.querySelector('.fhm-frei[data-text="titel"]').classList.contains("fhm-anker-mitte")), "Titel rastet auf der Bildschirmmitte ein (mit Hilfslinie)");
+  // Zeile darüber mit ihrer linken Kante an die linke Kante des Titels: rastet ein und wird linksbündig
+  let o = await lage("ober");
+  await page.mouse.move(o.cx, o.cy); await page.mouse.down();
+  await page.mouse.move(o.cx + (a.l - o.l) + 4, o.cy + 3, { steps: 6 });
+  await page.mouse.up();
+  o = await lage("ober");
+  pruefe(Math.abs(o.l - a.l) < 1 && await page.evaluate(() => document.querySelector('.fhm-frei[data-text="ober"]').classList.contains("fhm-anker-links")), "Zeile darüber rastet linksbündig am Titel ein");
+  // Untertitel mit Umschalt frei, ohne Einrasten
+  let u = await lage("unter");
+  await page.keyboard.down("Shift");
+  await page.mouse.move(u.cx, u.cy); await page.mouse.down(); await page.mouse.move(u.cx + 3, u.cy + 2, { steps: 2 }); await page.mouse.up();
+  await page.keyboard.up("Shift");
+  // Titel über die Ecke vergrößern
+  await page.click('.fhm-frei[data-text="titel"]');
+  const g = await page.$eval('.fhm-frei[data-text="titel"] .fhm-griff[data-griff="se"]', (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.move(g.x + a.breite * 0.15, g.y, { steps: 5 }); await page.mouse.up();
+  // Pfeiltaste schiebt die gewählte Box
+  const vorPfeil = await lage("titel");
+  await page.keyboard.press("ArrowDown");
+  const nachPfeil = await lage("titel");
+  pruefe(Math.abs(nachPfeil.t - vorPfeil.t - 1) < 0.6, "Pfeiltaste schiebt die gewählte Box um 1 px");
+  if (FOTOS) { await page.mouse.move(a.cx, a.cy); await page.mouse.down(); await page.mouse.move(a.cx + 3, a.cy + 1); await page.screenshot({ path: join(FOTOS, "test-anordnen.png") }); await page.mouse.up(); }
+  await page.click('.fhm-layoutleiste [data-l="uebernehmen"]');
+  await page.waitForFunction(() => !document.getElementById("fantasy-hauptmenue"));
+  await page.waitForTimeout(100);
+  await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="speichern"]', (b) => b.click());
+  await page.waitForTimeout(100);
+  const k = await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration"));
+  pruefe(k.textLage.titel?.anker === "mitte" && Math.abs(k.textLage.titel.x - 50) < 0.01 && k.textLage.ober?.anker === "links" && !!k.textLage.unter, "Lagen übernommen und gespeichert");
+  pruefe(k.schriftStil.titel.groesse > 120, `Ecke ziehen vergrößert den Titel (${k.schriftStil.titel.groesse} %)`);
+  // Gespeicherte Lage auf der Startseite
+  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.oeffnen());
+  await page.waitForSelector('#fantasy-hauptmenue .fhm-frei[data-text="titel"]');
+  const st = await lage("titel");
+  pruefe(Math.abs(st.m - st.w / 2) < 2 && !(await page.evaluate(() => document.getElementById("fantasy-hauptmenue").classList.contains("fhm-layout"))), "Startseite zeigt den Titel an der gespeicherten Stelle, ohne Bearbeitungsrahmen");
+  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.schliessen());
+  await page.waitForFunction(() => !document.getElementById("fantasy-hauptmenue"));
+  // Esc bricht ab und lässt alles wie es war
+  await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await page.waitForSelector('#fantasy-hauptmenue-konfig [data-knopf="layoutAuto"]', { state: "attached" });
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="layoutAuto"]', (b) => !b.disabled), "„Automatisch anordnen“ ist bei frei platzierten Texten verfügbar");
+  await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="layout"]', (b) => b.click());
+  await page.waitForSelector("#fantasy-hauptmenue.fhm-layout");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.getElementById("fantasy-hauptmenue"));
+  await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="layoutAuto"]', (b) => b.click());
+  await page.waitForTimeout(50);
+  await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="speichern"]', (b) => b.click());
+  await page.waitForTimeout(100);
+  pruefe(await page.evaluate(() => Object.values(game.settings.get("fantasy-hauptmenue", "konfiguration").textLage).every((l) => l === null)), "Esc bricht ab; „Automatisch anordnen“ setzt alle Lagen zurück");
+  await page.close();
+}
+
 // --- Musik aus einer Playlist: nacheinander, von vorn, gemischt, nur lokal, endet beim Schließen
 {
   const spur = () => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).map((k) => k.src.slice(6, -4)).join("");

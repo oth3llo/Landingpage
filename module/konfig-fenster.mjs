@@ -6,6 +6,7 @@ import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteS
 import { kategorien } from "./bereiche.mjs";
 import { effekteWirksam, schriften as schriftFamilien, stilVon } from "./stile.mjs";
 import { PortraitEditor } from "./portrait-editor.mjs";
+import { layoutBearbeiten } from "./layout.mjs";
 import { SchriftenFenster, importierteNamen } from "./schriftimport.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -253,7 +254,11 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.TitelText"), el("input", { type: "text", name: "titel", value: k.titel, placeholder: game.world?.title ?? "" })),
         zeile(t("Konfig.TitelAusAkt"), el("input", { type: "checkbox", name: "titelAusAkt", checked: k.titelAusAkt }), t("Konfig.TitelAusAktHinweis")),
         zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
-        zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`)))),
+        zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`))),
+        zeile(t("Konfig.Lage"), el("div", { class: "fhm-knopfreihe fhm-lageknoepfe" },
+          el("button", { type: "button", "data-knopf": "layout" }, icon("fa-solid fa-up-down-left-right"), el("span", { text: t("Konfig.LageVerschieben") })),
+          el("button", { type: "button", "data-knopf": "layoutAuto", disabled: !Object.values(k.textLage).some(Boolean) }, icon("fa-solid fa-wand-magic"), el("span", { text: t("Konfig.LageAuto") }))),
+          Object.values(k.textLage).some(Boolean) ? t("Konfig.LageFrei", { n: Object.values(k.textLage).filter(Boolean).length }) : t("Konfig.LageHinweis"))),
         el("fieldset", {}, el("legend", { text: t("Effekte.Profil") }),
           el("p", { class: "hint", text: t("Effekte.ProfilHinweis", { profil: t(`Effekte.Wert.profil.${fxw.profil}`) }) }),
           effZeile("profil")),
@@ -467,6 +472,7 @@ export class KonfigFenster extends ApplicationV2 {
       position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
       musik: wert("musik").trim(), musikListe: wert("musikListe"), musikZufall: !!f.musikZufall?.checked, klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
+      textLage: this.entwurf.textLage,
       gruppe: this.entwurf.gruppe, journalAnzeige: wert("journalAnzeige"), portraits: this.entwurf.portraits,
       gruppeSpieler: Object.fromEntries(this.entwurf.gruppe.map((u, i) => [u, f[`gs.${i}`]?.value ?? this.entwurf.gruppeSpieler[u] ?? ""]).filter(([, v]) => v)),
       personenKategorien: wert("personenKategorien"), notizJournal: wert("notizJournal").trim(),
@@ -668,6 +674,29 @@ export class KonfigFenster extends ApplicationV2 {
         this.entwurf = vorlageAnwenden(this.lesen(), this.element.elements.vorlage.value, game.world?.id);
         ui.notifications?.info(t("Konfig.VorlageAngewendet"));
         return this.render();
+      case "layout": {
+        // Startseite im Anordnen-Modus öffnen; das Fenster macht so lange Platz
+        this.entwurf = this.lesen();
+        await this.minimize?.();
+        return layoutBearbeiten(this.entwurf, async (erg) => {
+          if (!this.rendered) return;
+          await this.maximize?.();
+          if (!erg) return;
+          const k = this.lesen();
+          k.textLage = erg.textLage;
+          for (const [p, g] of Object.entries(erg.groessen)) k.schriftStil[p].groesse = g;
+          this.entwurf = vervollstaendigen(k);
+          this.render();
+          ui.notifications?.info(t("Konfig.LageUebernommen"));
+        });
+      }
+      case "layoutAuto": {
+        const k = this.lesen();
+        k.textLage = {};
+        this.entwurf = vervollstaendigen(k);
+        this.render();
+        return vorschauAktualisieren(this.entwurf);
+      }
       case "zuruecksetzen":
         this.entwurf = vervollstaendigen(STANDARD);
         return this.render();

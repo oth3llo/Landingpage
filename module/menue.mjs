@@ -1,5 +1,5 @@
 // Das Hauptmenü selbst: Vollbild-Überlagerung über Foundrys Oberfläche.
-import { ARTEN, SCHRIFTPLAETZE, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
+import { ARTEN, FREITEXTE, SCHRIFTPLAETZE, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
 import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
 import { akteurOeffnen, besitzer, gruppenAkteure, spielerVon } from "./akteure.mjs";
@@ -76,14 +76,31 @@ function hintergrund(k, f) {
   return huelle;
 }
 
+/**
+ * Titelblock. Frei platzierte Texte (k.textLage) stehen als eigene Boxen in einer Ebene über der Inhaltsfläche,
+ * die übrigen wie gewohnt im Kopf. Die Zierlinie gehört zum Titel und wandert mit ihm.
+ */
 function kopf(k) {
   const w = wirksam(k);
   const titel = w.titel || game.world?.title || "Foundry VTT";
-  return el("header", { class: `fhm-kopf fhm-titelstil-${k.titelStil}` },
-    w.obertitel && !k.logo ? el("p", { class: "fhm-obertitel", text: w.obertitel }) : null,
-    k.logo ? el("img", { class: "fhm-logo", src: k.logo, alt: titel }) : el("h1", { class: "fhm-titel", text: titel }),
-    w.untertitel ? el("p", { class: "fhm-untertitel", text: w.untertitel }) : null,
-    el("div", { class: "fhm-zier", "aria-hidden": "true" }, el("span"), el("i"), el("span")));
+  const zier = () => el("div", { class: "fhm-zier", "aria-hidden": "true" }, el("span"), el("i"), el("span"));
+  const teile = {
+    ober: w.obertitel && !k.logo ? el("p", { class: "fhm-obertitel", text: w.obertitel }) : null,
+    titel: k.logo ? el("img", { class: "fhm-logo", src: k.logo, alt: titel }) : el("h1", { class: "fhm-titel", text: titel }),
+    unter: w.untertitel ? el("p", { class: "fhm-untertitel", text: w.untertitel }) : null,
+  };
+  const frei = (p) => !!(teile[p] && k.textLage?.[p]);
+  const box = (p) => {
+    const l = k.textLage[p];
+    return el("div", { class: `fhm-frei fhm-anker-${l.anker}`, "data-text": p, style: { left: `${l.x}%`, top: `${l.y}%` } },
+      teile[p], p === "titel" ? zier() : null);
+  };
+  const stil = `fhm-titelstil-${k.titelStil}`;
+  const kopfEl = el("header", { class: `fhm-kopf ${stil}` },
+    ...FREITEXTE.filter((p) => !frei(p)).map((p) => teile[p]),
+    frei("titel") ? null : zier());
+  const ebene = FREITEXTE.some(frei) ? el("div", { class: `fhm-kopf fhm-freitexte ${stil}` }, ...FREITEXTE.filter(frei).map(box)) : null;
+  return [kopfEl, ebene];
 }
 
 function gruppe(k) {
@@ -143,7 +160,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   el("canvas", { class: "fhm-partikel", "aria-hidden": "true" }),
   el("div", { class: "fhm-vignette", "aria-hidden": "true" }),
   el("div", { class: "fhm-inhalt" },
-    kopf(k),
+    ...kopf(k),
     el("nav", { class: "fhm-menue", "aria-label": t("Menue") },
       el("p", { class: "fhm-ebenentitel", hidden: true }),
       el("ul"),
@@ -234,7 +251,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
 
   if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent, fx.partikel));
   if (musik && musik.src === musikQuelle(k)) { offen.musik = musik.sound; if (musik.sound) musik.sound.volume = musikLautstaerke(k); }
-  else { if (musik?.sound) musikBeenden(musik.sound); if (musikQuelle(k)) musikStarten(k); }
+  else if (grund !== "layout") { if (musik?.sound) musikBeenden(musik.sound); if (musikQuelle(k)) musikStarten(k); } // beim Anordnen still
 
   requestAnimationFrame(() => wurzel.classList.add("fhm-sichtbar"));
   // Erster Eintrag bekommt den Fokus, sobald die Einblendung läuft (Tastatur sofort nutzbar).
@@ -249,7 +266,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
  */
 function titelEinpassen(wurzel) {
   const h = wurzel.querySelector(".fhm-titel");
-  const kopfEl = wurzel.querySelector(".fhm-kopf");
+  const kopfEl = h?.closest(".fhm-kopf");
   if (!h || !kopfEl) return;
   h.style.letterSpacing = ""; h.style.marginRight = ""; // Schriftgröße setzt groessenAnwenden() vorher zurück
   const stil = getComputedStyle(h);
@@ -408,6 +425,10 @@ function einhaengen(wurzel) {
 }
 
 /** Neu aufbauen mit der gespeicherten Konfiguration; offener Bereich, Öffnungsgrund und laufende Musik bleiben. */
+/** Für den Anordnen-Modus: die offene Seite und ein sofortiger Neuaufbau der Vorschau */
+export const offeneSeite = () => offen;
+export const vorschauNeu = (entwurf) => neuAufbauen(entwurf);
+
 async function neuAufbauen(vorschau = null) {
   if (!offen || !!offen.vorschau !== !!vorschau) return;
   const o = offen, art = o.bereich?.art ?? null, grund = o.grund, zustand = o.zustand;
@@ -443,7 +464,7 @@ export async function schliessen() {
 }
 
 function tastatur(ev) {
-  if (!offen) return;
+  if (!offen || offen.wurzel.classList.contains("fhm-layout")) return; // beim Anordnen gehört die Tastatur dem Anordnen-Modus
   const w = offen.wurzel;
   const innen = w.contains(ev.target);
   // Die Tastatur gehört Foundry, solange der Fokus nicht im Menü liegt (z. B. in einem geöffneten Bogen)

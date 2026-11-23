@@ -38,9 +38,10 @@
       "nachtblau": "Night blue and gold (Midgard)"
     },
     "Position": {
-      "links": "Left, party on the right",
-      "mitte": "Centered",
-      "leiste": "Bar at the bottom, title to the side"
+      "links": "Menu on the left, stacked",
+      "rechts": "Menu on the right, stacked",
+      "mitte": "Centred",
+      "leiste": "Bar at the bottom, title at the side"
     },
     "Effekt": {
       "glut": "Rising embers",
@@ -261,7 +262,13 @@
       "KeineListe": "none (single file below)",
       "Fehlt": "not found",
       "Zufall": "shuffled",
-      "MusikListeHinweis": "Plays the tracks of a Foundry playlist one after another, then starts over; only on the start page and only for each player locally (Foundry's shared playback is untouched). Takes precedence over the single file."
+      "MusikListeHinweis": "Plays the tracks of a Foundry playlist one after another, then starts over; only on the start page and only for each player locally (Foundry's shared playback is untouched). Takes precedence over the single file.",
+      "Lage": "Position on screen",
+      "LageVerschieben": "Arrange on screen",
+      "LageAuto": "Arrange automatically",
+      "LageHinweis": "Line above, title and subtitle sit where the layout puts them. “Arrange on screen” opens the start page where you can drag them freely.",
+      "LageFrei": "{n} text(s) placed freely. “Arrange automatically” returns them to the title block.",
+      "LageUebernommen": "Position applied. Save to keep it."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -488,6 +495,19 @@
           "rund": "round",
           "pixel": "pixel"
         }
+      }
+    },
+    "Layout": {
+      "Titel": "Arrange texts",
+      "Hinweis": "Drag to move, corners to scale. Snaps to centre and edges, hold Shift to stop it.",
+      "Zentrieren": "Screen centre",
+      "Zuruecksetzen": "Reset",
+      "Abbrechen": "Cancel",
+      "Uebernehmen": "Apply",
+      "Anker": {
+        "links": "Left aligned (left edge keeps its place)",
+        "mitte": "Centred (centre keeps its place)",
+        "rechts": "Right aligned (right edge keeps its place)"
       }
     }
   }
