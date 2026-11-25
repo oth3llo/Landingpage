@@ -86,6 +86,7 @@ export const STANDARD = {
   aktuellerAkt: -1,         // Index in akte, -1: keiner
   titelAusAkt: false,       // großer Titel = Name des laufenden Akts (statt Titel bzw. Weltname)
   logo: "",
+  logoGroesse: 100, // Prozent der Vorgabegröße (über die Eckgriffe im Anordnen-Modus oder den Regler)
   titel: "",                // leer: Name der Welt
   untertitel: "",
   position: "links",
@@ -141,6 +142,9 @@ export function vervollstaendigen(roh) {
   const lt = k.lautstaerke && typeof k.lautstaerke === "object" ? k.lautstaerke : {};
   k.lautstaerke = Object.fromEntries(["musik", "hover", "klick"].map((n) => [n, Number.isFinite(Number(lt[n])) ? Math.min(100, Math.max(0, Math.round(Number(lt[n])))) : 100]));
   k.musikListe = typeof k.musikListe === "string" ? k.musikListe.trim() : "";
+  k.logoGroesse = Number.isFinite(Number(k.logoGroesse)) ? Math.min(GRENZEN.groesse[1], Math.max(GRENZEN.groesse[0], Math.round(Number(k.logoGroesse)))) : 100;
+  // Texte dürfen von Hand umbrochen werden (Zeilenumbrüche bleiben), nur Zeilenenden säubern
+  for (const f of ["titel", "obertitel", "untertitel"]) k[f] = String(k[f] ?? "").replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   const tl = k.textLage && typeof k.textLage === "object" ? k.textLage : {};
   k.textLage = Object.fromEntries(FREITEXTE.map((p) => {
     const l = tl[p];

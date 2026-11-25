@@ -759,6 +759,61 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.close();
 }
 
+// --- Logo skalieren, Texte von Hand umbrechen (Einstellungen und direkt im Anordnen-Modus)
+{
+  const st = vervollstaendigen({ titel: "Eins\r\nZwei  \n\n\n\nDrei", logoGroesse: 999 });
+  pruefe(st.titel === "Eins\nZwei\n\nDrei" && st.logoGroesse === 300, "Umbrüche bleiben (gesäubert), Logo-Größe begrenzt");
+  const logo = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100"><rect width="400" height="100" fill="gold"/></svg>');
+  const page = await seite({ vorher: `game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2, position: "mitte", logo: ${JSON.stringify(logo)}, untertitel: "Unten", eintraege: [{ art: "fortsetzen" }] });`, breite: 1600, hoehe: 900 });
+  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.oeffnen());
+  await page.waitForFunction(() => document.querySelector(".fhm-logo")?.complete);
+  await page.waitForTimeout(300);
+  const b100 = await page.$eval(".fhm-logo", (e) => e.getBoundingClientRect().width);
+  await page.evaluate(async () => { const k = game.settings.get("fantasy-hauptmenue", "konfiguration"); k.logoGroesse = 150; await game.settings.set("fantasy-hauptmenue", "konfiguration", k); });
+  await page.waitForTimeout(400);
+  const b150 = await page.$eval(".fhm-logo", (e) => e.getBoundingClientRect().width);
+  pruefe(Math.abs(b150 / b100 - 1.5) < 0.02, `Logo-Größe 150 % macht das Logo anderthalbmal so breit (${Math.round(b100)} → ${Math.round(b150)} px)`);
+  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.schliessen());
+  await page.waitForFunction(() => !document.getElementById("fantasy-hauptmenue"));
+
+  // Anordnen: Logo über die Ecke skalieren, Untertitel per Doppelklick zweizeilig machen
+  await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await page.waitForSelector('#fantasy-hauptmenue-konfig textarea[name="untertitel"]', { state: "attached" });
+  await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="layout"]', (b) => b.click());
+  await page.waitForSelector("#fantasy-hauptmenue.fhm-layout .fhm-frei .fhm-logo");
+  await page.waitForTimeout(200);
+  await page.click('.fhm-frei[data-text="titel"]');
+  const g = await page.$eval('.fhm-frei[data-text="titel"] .fhm-griff[data-griff="se"]', (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, sichtbar: getComputedStyle(e).display !== "none" }; });
+  pruefe(g.sichtbar, "Logo hat Eckgriffe");
+  const vorLogo = await page.$eval(".fhm-logo", (e) => e.getBoundingClientRect().width);
+  await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.move(g.x + 60, g.y, { steps: 5 }); await page.mouse.up();
+  const nachLogo = await page.$eval(".fhm-logo", (e) => e.getBoundingClientRect().width);
+  pruefe(nachLogo > vorLogo + 60, "Ecke ziehen vergrößert das Logo sichtbar");
+  await page.dblclick('.fhm-frei[data-text="unter"] .fhm-untertitel');
+  await page.waitForSelector(".fhm-untertitel.fhm-bearbeitet");
+  await page.keyboard.type("Erste");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Zweite");
+  await page.keyboard.press("Control+Enter");
+  const zeilen = await page.$eval('.fhm-frei[data-text="unter"] .fhm-untertitel', (e) => ({ text: e.textContent, hoch: e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize), offen: e.isContentEditable }));
+  pruefe(zeilen.text === "Erste\nZweite" && !zeilen.offen && zeilen.hoch > 1.8, `Doppelklick bearbeitet den Text, Enter bricht um (${JSON.stringify(zeilen.text)})`);
+  await page.click('.fhm-layoutleiste [data-l="uebernehmen"]');
+  await page.waitForFunction(() => !document.getElementById("fantasy-hauptmenue"));
+  await page.waitForTimeout(100);
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig textarea[name="untertitel"]', (e) => e.value) === "Erste\nZweite", "bearbeiteter Text steht im Einstellungsfenster");
+  await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="speichern"]', (b) => b.click());
+  await page.waitForTimeout(100);
+  const k = await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration"));
+  pruefe(k.untertitel === "Erste\nZweite" && k.logoGroesse > 150, `Umbruch und Logo-Größe gespeichert (${k.logoGroesse} %)`);
+  await page.close();
+
+  const t2 = await seite({ vorher: `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "mitte", titel: "Lange Reise\\nzum Ende\\nder Welt", eintraege: [{ art: "fortsetzen" }] });`, breite: 1600, hoehe: 900 });
+  await t2.waitForTimeout(800);
+  const z = await t2.$eval(".fhm-titel", (e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+  pruefe(z === 3, `von Hand umbrochener Titel zeigt drei Zeilen (${z})`);
+  await t2.close();
+}
+
 // --- Musik aus einer Playlist: nacheinander, von vorn, gemischt, nur lokal, endet beim Schließen
 {
   const spur = () => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).map((k) => k.src.slice(6, -4)).join("");
@@ -977,11 +1032,11 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="schriftMenue"]', (e) => e.offsetParent === null), "Felder anderer Reiter sind verborgen");
   await page.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="schrift"]');
   const sichtbar = await page.$eval('#fantasy-hauptmenue-konfig select[name="schriftMenue"]', (e) => e.offsetParent !== null);
-  await page.fill('#fantasy-hauptmenue-konfig input[name="untertitel"]', "Reitertest");
+  await page.fill('#fantasy-hauptmenue-konfig textarea[name="untertitel"]', "Reitertest");
   await page.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="start"]');
-  const weg = await page.$eval('#fantasy-hauptmenue-konfig input[name="untertitel"]', (e) => e.offsetParent === null);
+  const weg = await page.$eval('#fantasy-hauptmenue-konfig textarea[name="untertitel"]', (e) => e.offsetParent === null);
   await page.click('#fantasy-hauptmenue-konfig [data-reiter-knopf="schrift"]');
-  pruefe(sichtbar && weg && (await page.$eval('#fantasy-hauptmenue-konfig input[name="untertitel"]', (e) => e.value)) === "Reitertest", "Reiterwechsel zeigt die Felder, Eingaben bleiben erhalten");
+  pruefe(sichtbar && weg && (await page.$eval('#fantasy-hauptmenue-konfig textarea[name="untertitel"]', (e) => e.value)) === "Reitertest", "Reiterwechsel zeigt die Felder, Eingaben bleiben erhalten");
   pruefe(await page.$$eval('#fantasy-hauptmenue-konfig select[name="schriftOber"] option, #fantasy-hauptmenue-konfig select[name="schriftUnter"] option', (l) => l.some((o) => o.value === "" && o.textContent === "wie der Titel")), "Überschrift, Untertitel, Menü: Vorgabe „wie der Titel“");
   // Reiter und Knopfleiste liegen fest, nur die Seite dazwischen rollt (Fenster so hoch wie in Foundry begrenzt)
   const band = await page.evaluate(async () => {
@@ -1000,7 +1055,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
     return res;
   });
   pruefe(band.gerollt && band.fest && band.imFenster, "Reiter oben und Knöpfe unten bleiben beim Rollen stehen");
-  await page.fill('#fantasy-hauptmenue-konfig input[name="untertitel"]', "");
+  await page.fill('#fantasy-hauptmenue-konfig textarea[name="untertitel"]', "");
   await page.addStyleTag({ content: "#fantasy-hauptmenue-konfig .fhm-reiterseite[hidden] { display: flex !important; }" });
   pruefe(await page.$eval("#fantasy-hauptmenue-konfig", (f) => f.tagName === "FORM" && f.querySelectorAll(".fhm-eintraege li").length === 5), "Fenster mit fünf Vorgabe-Einträgen");
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="anzeigen"]', (s) => s.value) === "spieler", "gespeicherter Wert vorbelegt");
@@ -1024,7 +1079,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="oberflaeche"]', "sichtbar");
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="anzeigen"]', "alle");
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="effekt"]', "schnee");
-  await page.fill('#fantasy-hauptmenue-konfig input[name="titel"]', "Das Erbe der Sturmwacht");
+  await page.fill('#fantasy-hauptmenue-konfig textarea[name="titel"]', "Das Erbe der Sturmwacht");
   await page.fill('#fantasy-hauptmenue-konfig input[type="color"]', "#ff8800");
   pruefe(await page.$eval('#fantasy-hauptmenue-konfig input[name="akzent"]', (i) => i.value) === "#ff8800", "Farbwähler füllt das Akzentfeld");
   await page.click('#fantasy-hauptmenue-konfig [data-datei="hintergrund"]');

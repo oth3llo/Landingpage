@@ -250,10 +250,12 @@ export class KonfigFenster extends ApplicationV2 {
       el("section", { class: "fhm-reiterseite", "data-reiter": "schrift", hidden: this.reiter !== "schrift" },
       el("fieldset", {}, el("legend", { text: t("Konfig.Texte") }),
         zeile(t("Konfig.Logo"), pfad("logo", "image"), t("Konfig.LogoHinweis")),
-        zeile(t("Konfig.Obertitel"), el("input", { type: "text", name: "obertitel", value: k.obertitel, placeholder: t("Konfig.Platzhalter.obertitel") })),
-        zeile(t("Konfig.TitelText"), el("input", { type: "text", name: "titel", value: k.titel, placeholder: game.world?.title ?? "" })),
+        regler("logoGroesse", GRENZEN.groesse, 1, k.logoGroesse, "%", t("Konfig.LogoGroesse")),
+        el("p", { class: "hint fhm-umbruch-hinweis", text: t("Konfig.UmbruchHinweis") }),
+        zeile(t("Konfig.Obertitel"), el("textarea", { name: "obertitel", rows: "1", text: k.obertitel, placeholder: t("Konfig.Platzhalter.obertitel"), class: "fhm-mehrzeilig" })),
+        zeile(t("Konfig.TitelText"), el("textarea", { name: "titel", rows: "1", text: k.titel, placeholder: game.world?.title ?? "", class: "fhm-mehrzeilig" })),
         zeile(t("Konfig.TitelAusAkt"), el("input", { type: "checkbox", name: "titelAusAkt", checked: k.titelAusAkt }), t("Konfig.TitelAusAktHinweis")),
-        zeile(t("Konfig.Untertitel"), el("input", { type: "text", name: "untertitel", value: k.untertitel })),
+        zeile(t("Konfig.Untertitel"), el("textarea", { name: "untertitel", rows: "1", text: k.untertitel, class: "fhm-mehrzeilig" })),
         zeile(t("Konfig.TitelStil"), auswahl("titelStil", TITELSTILE, k.titelStil, (w) => t(`TitelStil.${w}`))),
         zeile(t("Konfig.Lage"), el("div", { class: "fhm-knopfreihe fhm-lageknoepfe" },
           el("button", { type: "button", "data-knopf": "layout" }, icon("fa-solid fa-up-down-left-right"), el("span", { text: t("Konfig.LageVerschieben") })),
@@ -472,7 +474,7 @@ export class KonfigFenster extends ApplicationV2 {
       position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
       musik: wert("musik").trim(), musikListe: wert("musikListe"), musikZufall: !!f.musikZufall?.checked, klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
-      textLage: this.entwurf.textLage,
+      textLage: this.entwurf.textLage, logoGroesse: Number(wert("logoGroesse") || 100),
       gruppe: this.entwurf.gruppe, journalAnzeige: wert("journalAnzeige"), portraits: this.entwurf.portraits,
       gruppeSpieler: Object.fromEntries(this.entwurf.gruppe.map((u, i) => [u, f[`gs.${i}`]?.value ?? this.entwurf.gruppeSpieler[u] ?? ""]).filter(([, v]) => v)),
       personenKategorien: wert("personenKategorien"), notizJournal: wert("notizJournal").trim(),
@@ -685,6 +687,8 @@ export class KonfigFenster extends ApplicationV2 {
           const k = this.lesen();
           k.textLage = erg.textLage;
           for (const [p, g] of Object.entries(erg.groessen)) k.schriftStil[p].groesse = g;
+          k.logoGroesse = erg.logoGroesse;
+          Object.assign(k, erg.texte);
           this.entwurf = vervollstaendigen(k);
           this.render();
           ui.notifications?.info(t("Konfig.LageUebernommen"));

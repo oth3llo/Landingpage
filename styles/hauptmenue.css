@@ -1591,4 +1591,12 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue .fhm-layoutleiste .fhm-uebernehmen { background: #e08a2c; border-color: #e08a2c; color: #1a1006; font-weight: bold; }
 #fantasy-hauptmenue .fhm-layoutleiste .fhm-trenner { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.16); margin: 0 4px; }
 #fantasy-hauptmenue .fhm-layoutleiste .fhm-layouthinweis { opacity: 0.7; font-size: 12px; max-width: 220px; }
-#fantasy-hauptmenue .fhm-frei:has(.fhm-logo) .fhm-griff { display: none !important; }
+
+/* Von Hand umbrochene Texte */
+#fantasy-hauptmenue :is(.fhm-titel, .fhm-obertitel, .fhm-untertitel) { white-space: pre-line; }
+.fhm-konfig .fhm-probe { white-space: pre-line; }
+.fhm-konfig textarea.fhm-mehrzeilig { flex: 1; width: 100%; min-height: 30px; resize: vertical; field-sizing: content; max-height: 7.5em; font: inherit; line-height: 1.35; padding: 4px 8px; }
+.fhm-konfig .fhm-umbruch-hinweis { margin: 2px 0 0; font-size: 0.85em; opacity: 0.75; }
+/* Text an Ort und Stelle bearbeiten (Anordnen-Modus) */
+#fantasy-hauptmenue.fhm-layout .fhm-bearbeitet { cursor: text; user-select: text; outline: 1.5px dashed #ffd27a; outline-offset: 4px; caret-color: #fff; min-width: 1ch; }
+#fantasy-hauptmenue.fhm-layout .fhm-frei:has(.fhm-bearbeitet) { cursor: text; user-select: text; }

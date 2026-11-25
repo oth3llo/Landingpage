@@ -268,7 +268,9 @@
       "LageAuto": "Arrange automatically",
       "LageHinweis": "Line above, title and subtitle sit where the layout puts them. “Arrange on screen” opens the start page where you can drag them freely.",
       "LageFrei": "{n} text(s) placed freely. “Arrange automatically” returns them to the title block.",
-      "LageUebernommen": "Position applied. Save to keep it."
+      "LageUebernommen": "Position applied. Save to keep it.",
+      "LogoGroesse": "Logo size",
+      "UmbruchHinweis": "Line above, title and subtitle may span several lines: Enter starts a new line."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -499,7 +501,7 @@
     },
     "Layout": {
       "Titel": "Arrange texts",
-      "Hinweis": "Drag to move, corners to scale. Snaps to centre and edges, hold Shift to stop it.",
+      "Hinweis": "Drag to move, corners to scale (the logo too), double-click to edit the text (Enter = new line). Snaps to centre and edges, hold Shift to stop it.",
       "Zentrieren": "Screen centre",
       "Zuruecksetzen": "Reset",
       "Abbrechen": "Cancel",
@@ -508,7 +510,8 @@
         "links": "Left aligned (left edge keeps its place)",
         "mitte": "Centred (centre keeps its place)",
         "rechts": "Right aligned (right edge keeps its place)"
-      }
+      },
+      "TitelAusAkt": "The title currently comes from the running act. Turn off “title from act” or rename the act to edit it."
     }
   }
 }

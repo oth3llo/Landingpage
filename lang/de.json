@@ -268,7 +268,9 @@
       "LageAuto": "Automatisch anordnen",
       "LageHinweis": "Zeile darüber, Titel und Untertitel stehen dort, wo die Anordnung sie vorsieht. „Auf dem Bildschirm anordnen“ öffnet die Startseite, dort lassen sie sich frei verschieben.",
       "LageFrei": "{n} Text(e) frei platziert. „Automatisch anordnen“ setzt sie zurück in den Titelblock.",
-      "LageUebernommen": "Lage übernommen. Zum Behalten noch speichern."
+      "LageUebernommen": "Lage übernommen. Zum Behalten noch speichern.",
+      "LogoGroesse": "Logo-Größe",
+      "UmbruchHinweis": "Zeile darüber, Titel und Untertitel dürfen mehrzeilig sein: Enter beginnt eine neue Zeile."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -498,7 +500,7 @@
     },
     "Layout": {
       "Titel": "Texte anordnen",
-      "Hinweis": "Ziehen zum Verschieben, Ecken zum Skalieren. Rastet an Mitte und Kanten ein, Umschalt hält das auf.",
+      "Hinweis": "Ziehen verschiebt, Ecken skalieren (auch das Logo), Doppelklick bearbeitet den Text (Enter = neue Zeile). Rastet an Mitte und Kanten ein, Umschalt hält das auf.",
       "Zentrieren": "Bildschirmmitte",
       "Zuruecksetzen": "Zurücksetzen",
       "Abbrechen": "Abbrechen",
@@ -507,7 +509,8 @@
         "links": "Linksbündig (linke Kante hält die Lage)",
         "mitte": "Zentriert (Mitte hält die Lage)",
         "rechts": "Rechtsbündig (rechte Kante hält die Lage)"
-      }
+      },
+      "TitelAusAkt": "Der Titel kommt gerade aus dem laufenden Akt. Zum Bearbeiten „Titel aus dem Akt“ ausschalten oder den Aktnamen ändern."
     }
   }
 }

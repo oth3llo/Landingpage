@@ -273,7 +273,9 @@ function titelEinpassen(wurzel) {
   let groesse = parseFloat(stil.fontSize);
   let sperrung = (parseFloat(stil.letterSpacing) || 0) / groesse; // in em
   const zeilen = () => Math.round(h.getBoundingClientRect().height / (parseFloat(getComputedStyle(h).lineHeight) || groesse));
-  const zuGross = () => h.scrollWidth > kopfEl.clientWidth + 1 || zeilen() > 2;
+  // von Hand umbrochene Titel dürfen so viele Zeilen haben, wie sie Umbrüche haben
+  const erlaubt = Math.max(2, h.textContent.split("\n").length);
+  const zuGross = () => h.scrollWidth > kopfEl.clientWidth + 1 || zeilen() > erlaubt;
   // Erst die Sperrung zurücknehmen (bis 0,06 em), dann die Schrift verkleinern
   for (let i = 0; i < 40 && groesse > 22 && zuGross(); i++) {
     if (sperrung > 0.07) sperrung -= 0.04; else groesse *= 0.93;
@@ -325,6 +327,16 @@ const GROESSEN_ZIELE = { titel: ".fhm-titel", ober: ".fhm-obertitel", unter: ".f
 
 /** Eingestellte Schriftgröße je Element (Prozent der Vorgabe) als feste Größe setzen; vorher alles zurücksetzen. */
 function groessenAnwenden(wurzel, k) {
+  // Logo: Vorgabegröße messen (Stylesheet-Grenzen), dann im eingestellten Verhältnis als feste Breite setzen
+  for (const img of wurzel.querySelectorAll(".fhm-logo")) {
+    for (const n of ["width", "max-width", "max-height"]) img.style.removeProperty(n);
+    const f = (k.logoGroesse ?? 100) / 100;
+    if (f === 1) continue;
+    if (!img.complete || !img.naturalWidth) { img.addEventListener("load", () => offen?.passen?.(), { once: true }); continue; }
+    const b = img.getBoundingClientRect().width;
+    if (!b) continue;
+    Object.assign(img.style, { width: `${b * f}px`, maxWidth: "92vw", maxHeight: "none" });
+  }
   for (const [platz, sel] of Object.entries(GROESSEN_ZIELE)) {
     const faktor = (k.schriftStil?.[platz]?.groesse ?? 100) / 100;
     for (const e of wurzel.querySelectorAll(sel)) {
