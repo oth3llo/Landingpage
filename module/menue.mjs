@@ -249,7 +249,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   offen.stopp.push(() => Hooks.off("updateSetting", einst), () => clearTimeout(takt));
   wurzel.addEventListener("fhm-leser-zu", () => bereichNeu());
 
-  if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent, fx.partikel));
+  if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent, fx.partikel, { pausiert: () => wurzel.classList.contains("fhm-im-bereich") }));
   if (musik && musik.src === musikQuelle(k)) { offen.musik = musik.sound; if (musik.sound) musik.sound.volume = musikLautstaerke(k); }
   else if (grund !== "layout") { if (musik?.sound) musikBeenden(musik.sound); if (musikQuelle(k)) musikStarten(k); } // beim Anordnen still
 

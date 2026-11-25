@@ -13,7 +13,11 @@ export const el = (tag, attrs = {}, ...kinder) => {
 };
 
 export const icon = (klasse) => el("i", { class: klasse, "aria-hidden": "true" });
-export const wenigBewegung = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+// Bewegung reduzieren: Systemeinstellung des Geräts oder Einstellung „Effekte sparen“ dieses Browsers
+export const wenigBewegung = () => {
+  try { if (globalThis.game?.settings?.get?.("fantasy-hauptmenue", "sparsam")) return true; } catch { /* vor der Registrierung */ }
+  return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+};
 
 /** Reiner Text aus HTML, ohne es auszuführen (DOMParser lädt keine Bilder und startet keine Skripte). */
 export const textAus = (html) => new DOMParser().parseFromString(String(html ?? ""), "text/html").body.textContent.replace(/\s+/g, " ").trim();

@@ -60,7 +60,7 @@ Spieleinstellungen › Moduleinstellungen › Fantasy-Hauptmenü › **Hauptmen�
 - Journale, Szenen und Makros einfach aus der Seitenleiste auf das Zielfeld eines Eintrags ziehen.
 - Beim Betreten der Welt zeigen: allen, nur Spielern, nur der Spielleitung oder niemandem; wahlweise nur einmal pro Sitzung.
 
-Jeder Spieler kann es für seinen Browser mit „Hauptmenü beim Start überspringen“ abschalten. **Umschalt+M** öffnet und schließt es jederzeit (in den Steuerungseinstellungen änderbar).
+Jeder Spieler kann es für seinen Browser mit „Hauptmenü beim Start überspringen“ abschalten. Ruckelt die Startseite auf einem Gerät, schaltet **Effekte sparen** dort Partikel, Kamerafahrt und bewegte Titel ab (wie die Systemeinstellung „Bewegung reduzieren“). Unabhängig davon stehen Hintergrund, Partikel und Titel still, solange ein Bereich (Gruppe, Lore …) offen ist. **Umschalt+M** öffnet und schließt es jederzeit (in den Steuerungseinstellungen änderbar).
 
 Für Makros und andere Module:
 

@@ -71,7 +71,7 @@
     radial-gradient(ellipse 30% 18% at 20% 70%, color-mix(in srgb, var(--fhm-text) 18%, transparent), transparent 70%),
     radial-gradient(ellipse 35% 20% at 60% 80%, color-mix(in srgb, var(--fhm-text) 14%, transparent), transparent 70%),
     radial-gradient(ellipse 25% 15% at 85% 65%, color-mix(in srgb, var(--fhm-text) 12%, transparent), transparent 70%);
-  filter: blur(18px);
+  /* die Verläufe sind schon weich; ein zusätzlicher Weichzeichner kostete über die volle Fläche viel Rechenzeit */
   animation: fhm-nebel 60s linear infinite;
 }
 #fantasy-hauptmenue .fhm-nebel i + i { animation-duration: 90s; animation-direction: reverse; opacity: 0.7; top: 10%; }
@@ -214,10 +214,10 @@
 #fantasy-hauptmenue .fhm-seite { animation: fhm-ein-rechts 0.45s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 #fantasy-hauptmenue .fhm-seite section {
   padding: 16px 18px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--fhm-tiefe) 78%, transparent), color-mix(in srgb, var(--fhm-schatten) 86%, transparent));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--fhm-tiefe) 88%, transparent), color-mix(in srgb, var(--fhm-schatten) 93%, transparent));
   border: 1px solid var(--fhm-linie);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(6px);
+  /* kein backdrop-filter: über dem bewegten Hintergrund müsste er jedes Bild neu weichzeichnen */
   position: relative;
 }
 #fantasy-hauptmenue .fhm-seite section::before,
@@ -281,13 +281,12 @@
   background: linear-gradient(170deg, color-mix(in srgb, var(--fhm-tiefe) 92%, transparent), color-mix(in srgb, var(--fhm-schatten) 95%, transparent));
   border: 1px solid var(--fhm-linie);
   box-shadow: 0 20px 80px rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(10px);
   animation: fhm-ein-rechts 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   user-select: text;
   text-align: left;
 }
 #fantasy-hauptmenue.fhm-liest .fhm-seite { display: none; }
-#fantasy-hauptmenue.fhm-liest .fhm-menue { opacity: 0.35; filter: blur(1px); pointer-events: none; transition: opacity 0.4s, filter 0.4s; }
+#fantasy-hauptmenue.fhm-liest .fhm-menue { opacity: 0.35; pointer-events: none; transition: opacity 0.4s; }
 #fantasy-hauptmenue.fhm-pos-mitte.fhm-liest .fhm-menue,
 #fantasy-hauptmenue.fhm-pos-mitte.fhm-liest .fhm-kopf { visibility: hidden; }
 #fantasy-hauptmenue .fhm-panelkopf { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--fhm-linie); }
@@ -311,7 +310,8 @@
 #fantasy-hauptmenue .fhm-hinweis { opacity: 0.7; font-style: italic; }
 
 /* ---------------------------------------------------------------- Einblendungen */
-@keyframes fhm-auf { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+/* nur Deckkraft und Verschiebung: ein animierter Weichzeichner kostet über große Flächen jedes Bild viel Rechenzeit */
+@keyframes fhm-auf { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes fhm-ein { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
 @keyframes fhm-ein-rechts { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 @keyframes fhm-ein-unten { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
@@ -493,7 +493,10 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-im-bereich .fhm-menue { opacity: 1; filter: none; pointer-events: auto; }
 #fantasy-hauptmenue.fhm-im-bereich .fhm-seite { display: none; }
 /* Hintergrund tritt zurück, solange ein Bereich offen ist */
-#fantasy-hauptmenue .fhm-vignette::after { content: ""; position: absolute; inset: 0; opacity: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); transition: opacity 0.5s; }
+#fantasy-hauptmenue .fhm-vignette::after { content: ""; position: absolute; inset: 0; opacity: 0; background: rgba(0, 0, 0, 0.62); transition: opacity 0.5s; }
+/* Solange ein Bereich offen ist, stehen Hintergrund und Titel still (spart Rechenzeit, der Bereich liegt ohnehin davor) */
+#fantasy-hauptmenue.fhm-im-bereich :is(.fhm-kamerafahrt > *, .fhm-ebene, .fhm-nebel i, .fhm-titel),
+#fantasy-hauptmenue.fhm-im-bereich .fhm-titel::after { animation-play-state: paused; }
 #fantasy-hauptmenue.fhm-im-bereich .fhm-vignette::after { opacity: 1; }
 #fantasy-hauptmenue .fhm-eintrag.fhm-aktiv { color: var(--fhm-akzent); }
 #fantasy-hauptmenue.fhm-pos-leiste .fhm-eintrag.fhm-aktiv::after {
@@ -866,7 +869,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
   background: var(--fhm-fenster-bild, linear-gradient(#5b6f94, #c9b98f)) center / cover;
   box-shadow: 0 0 0 1px #d8b25c, 0 0 0 3px #2a2520, 0 5px 10px rgba(40, 25, 10, 0.55);
 }
-#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-fenster::before { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(2px) brightness(0.8) saturate(0.85); transform: scale(1.06); }
+#fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-fenster::before { content: ""; position: absolute; inset: 0; background: inherit; filter: brightness(0.75) saturate(0.85); transform: scale(1.06); }
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-fenster::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(216, 178, 92, 0.7), inset 0 0 26px rgba(0, 0, 0, 0.65); border-radius: inherit; }
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-karte-bild { filter: sepia(0.06) saturate(0.95); }
 
@@ -940,7 +943,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf::before, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-siegelzeile, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-stufe { display: none; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-innen > *, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-kopf > *, #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fuss > * { position: absolute; z-index: 3; margin: 0; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster { left: 14.06%; top: 20.44%; width: 71.97%; height: 39.45%; z-index: 1; flex: none; border: 0; border-radius: 3%; box-shadow: none; background: var(--fhm-fenster-bild, linear-gradient(#5b6f94, #c9b98f)) center / cover; }
-#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster::before { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(2px) brightness(0.8); transform: scale(1.06); }
+#fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster::before { content: ""; position: absolute; inset: 0; background: inherit; filter: brightness(0.75); transform: scale(1.06); }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-fenster::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 6cqw rgba(0, 0, 0, 0.55); }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte-bild { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
 #fantasy-hauptmenue.fhm-stil-midgard.fhm-kartengrafik .fhm-karte:hover .fhm-karte-bild { transform: scale(1.04); }
@@ -1014,7 +1017,7 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-kopf::before, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-siegelzeile, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-stufe { display: none; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-innen > *, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-kopf > *, #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fuss > * { position: absolute; z-index: 3; margin: 0; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fenster { left: 12.70%; top: 19.40%; width: 74.61%; height: 40.36%; z-index: 1; flex: none; border: 0; border-radius: 3%; box-shadow: none; background: var(--fhm-fenster-bild, linear-gradient(#5b6f94, #c9b98f)) center / cover; }
-#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fenster::before { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(2px) brightness(0.8); transform: scale(1.06); }
+#fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fenster::before { content: ""; position: absolute; inset: 0; background: inherit; filter: brightness(0.75); transform: scale(1.06); }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-fenster::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 6cqw rgba(0, 0, 0, 0.55); }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte-bild { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
 #fantasy-hauptmenue.fhm-stil-pathfinder.fhm-kartengrafik .fhm-karte:hover .fhm-karte-bild { transform: scale(1.04); }
