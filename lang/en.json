@@ -277,7 +277,15 @@
       "StartSzene": "Start scene",
       "StartSzeneKeine": "none",
       "StartSzeneOberflaeche": "Foundry interface there",
-      "StartSzeneHinweis": "For a start scene you build yourself (tiles, texts, FXMaster, Monk's Active Tiles). While it is shown, the module hides Foundry's interface; the scene stays clickable. Buttons open areas with the macros from the compendium “Fantasy-Hauptmenü: Makros” or by script: game.modules.get(\"fantasy-hauptmenue\").api.bereich(\"gruppe\") (also spalten, karte, personen, auftraege)."
+      "StartSzeneHinweis": "For a start scene you build yourself (tiles, texts, FXMaster, Monk's Active Tiles). While it is shown, the module hides Foundry's interface; the scene stays clickable. Buttons open areas with the macros from the compendium “Fantasy-Hauptmenü: Makros” or by script: game.modules.get(\"fantasy-hauptmenue\").api.bereich(\"gruppe\") (also spalten, karte, personen, auftraege).",
+      "SzeneHintergrund": "Start page over this scene",
+      "SzeneHintergrundHinweis": "The start scene replaces the start image as background: title, menu, party and areas stay as configured (fonts, outline, shadow, position) while the scene runs underneath with tiles, FXMaster, lighting and Monk's Active Tiles. When opened, each client views the scene and returns to the previous one on “Continue”. Players need at least observer permission on the scene. Act images do not apply then.",
+      "SzeneAnlegen": "Create scene from start image",
+      "SzeneAnlegenHinweis": "Creates a borderless scene with the background (or the current act image), without grid, vision and fog, visible to players, and selects it here.",
+      "SzeneOhneBild": "Set a background (or act) image first.",
+      "SzeneFehler": "The scene could not be created (details in the console).",
+      "SzeneAngelegt": "Scene “{name}” created and chosen as start scene. Save to keep it.",
+      "SzeneName": "Start page"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {

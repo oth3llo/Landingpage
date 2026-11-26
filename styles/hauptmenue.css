@@ -1613,3 +1613,9 @@ body.fhm-szene-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * {
 #fantasy-hauptmenue.fhm-nur-bereich .fhm-vignette { background: rgba(0, 0, 0, 0.35); }
 #fantasy-hauptmenue.fhm-nur-bereich .fhm-inhalt { inset: 0; }
 #fantasy-hauptmenue.fhm-nur-bereich .fhm-panel { grid-column: 1 / -1 !important; grid-row: 1 / -1 !important; }
+
+/* Startseite über der Startszene: eigener Hintergrund aus; wo die Seite nichts zeigt, kommt der Klick bei der Szene an */
+#fantasy-hauptmenue.fhm-ueber-szene { background: transparent !important; }
+#fantasy-hauptmenue.fhm-ueber-szene :is(.fhm-hintergrund, .fhm-nebel) { display: none !important; }
+#fantasy-hauptmenue.fhm-ueber-szene, #fantasy-hauptmenue.fhm-ueber-szene :is(.fhm-inhalt, .fhm-vignette, .fhm-partikel, .fhm-kopf, .fhm-menue) { pointer-events: none; }
+#fantasy-hauptmenue.fhm-ueber-szene :is(.fhm-menue li, .fhm-menue .fhm-unter, .fhm-ebenentitel, .fhm-seite > *, .fhm-panel, .fhm-fuss, .fhm-zu, .fhm-frei, .fhm-layoutleiste, .fhm-kopf > *) { pointer-events: auto; }

@@ -138,14 +138,22 @@ function fuss(k) {
 /** Öffnet das Menü. vorschau: Konfiguration aus dem Fenster statt aus der Einstellung. */
 /** grund: "start", "pause", "hand" … (eine durch die Pause geöffnete Startseite schließt sich mit deren Ende) */
 export async function oeffnen(vorschau = null, { grund = "hand", sofort = false, musik = null, nurBereich = null } = {}) {
-  if (offen) return;
+  if (offen || oeffnetGerade) return;
   const k = vorschau ? vervollstaendigen(vorschau) : konfigurationLesen();
+  // Szene als Hintergrund: diesen Client auf die Startszene schauen lassen (nur lokal), danach die Seite darüber legen
+  let ueberSzene = false;
+  if (k.szeneHintergrund && k.startSzene && !nurBereich) {
+    oeffnetGerade = true;
+    try { ueberSzene = await startszeneZeigen(k); } finally { oeffnetGerade = false; }
+    if (offen) return;
+  }
   const f = farben(k);
   const baum = sichtbareEintraege(k);
   const sichtbar = k.oberflaeche === "sichtbar";
   const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, ...SCHRIFTPLAETZE.flatMap((p) => [k.schriftStil[p].gewicht ? `fhm-gew-${p}` : "", k.schriftStil[p].farbe ? `fhm-farbe-${p}` : ""]), PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", PROFILE[stilVon(k)].siegelAbdecken ? "fhm-siegel-abdecken" : "", ...[["titel", k.schrift], ["ober", k.schriftOber || k.schrift], ["unter", k.schriftUnter || k.schrift], ["menue", k.schriftMenue || k.schrift]].map(([teil, s]) => (/pixel/i.test(s) ? `fhm-pixel-${teil}` : "")), wenigBewegung() ? "fhm-ruhig" : ""];
   const sch = schriften(k);
   if (sofort) klassen.push("fhm-sofort"); // Neuaufbau nach Einstellungsänderung: ohne Einblendung
+  if (ueberSzene) klassen.push("fhm-ueber-szene"); // eigener Hintergrund aus, die Szene (Kacheln, FXMaster …) scheint durch
   if (nurBereich) klassen.push("fhm-nur-bereich"); // nur ein Bereich über der Szene (etwa per Knopf auf einer Startszene)
   const fx = effekteWirksam(k);
   klassen.push(`fhm-profil-${fx.profil}`, `fhm-linie-${fx.linie}`, `fhm-zeiger-${fx.zeiger}`, `fhm-bewegung-${fx.bewegung}`,
@@ -461,10 +469,40 @@ export function vorschauAktualisieren(entwurf) {
   vorschauTakt = setTimeout(() => neuAufbauen(entwurf), 120);
 }
 
+let oeffnetGerade = false;
+let szeneVorher = null; // Szene, die dieser Client vor dem Wechsel auf die Startszene sah
+
+const startszeneVon = (k) => game.scenes?.get?.(String(k.startSzene).replace(/^Scene\./, "")) ?? null;
+
+/** Startszene lokal anzeigen; true, wenn sie danach angezeigt wird. Spieler brauchen dafür Leserechte an der Szene. */
+async function startszeneZeigen(k) {
+  const sz = startszeneVon(k);
+  if (!sz) return false;
+  const jetzt = globalThis.canvas?.scene;
+  if (jetzt?.id === sz.id) return true;
+  try {
+    await sz.view();
+    if (szeneVorher === null) szeneVorher = jetzt?.id ?? "";
+  } catch (err) { console.warn("Fantasy-Hauptmenü | Startszene", err); }
+  return globalThis.canvas?.scene?.id === sz.id;
+}
+
+/** Nach „Fortsetzen“: zurück zur vorher gesehenen Szene, sonst zur aktiven */
+async function startszeneVerlassen(k) {
+  if (szeneVorher === null) return;
+  const zurueck = szeneVorher;
+  szeneVorher = null;
+  const sz = startszeneVon(k);
+  if (!sz || globalThis.canvas?.scene?.id !== sz.id) return;
+  const ziel = game.scenes?.get?.(zurueck) ?? game.scenes?.active ?? null;
+  if (ziel && ziel.id !== sz.id) await ziel.view()?.catch?.(() => {});
+}
+
 export async function schliessen() {
   if (!offen) return;
   const o = offen;
   offen = null;
+  startszeneVerlassen(o.k);
   for (const s of o.stopp) s();
   if (o.musik) musikBeenden(o.musik);
   document.body.classList.remove("fhm-ohne-oberflaeche"); // Foundrys Oberfläche kehrt zurück, während die Startseite ausblendet

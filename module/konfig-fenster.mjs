@@ -1,5 +1,5 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, GRENZEN, EFFEKT_WAHL, farben, wirksam, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, GRENZEN, EFFEKT_WAHL, farben, wirksam, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, istVideo, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen, vorschauAktualisieren } from "./menue.mjs";
 import { konturSvg, textSchatten, titelFilter } from "./texteffekte.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
@@ -140,7 +140,9 @@ export class KonfigFenster extends ApplicationV2 {
         el("p", { class: "hint", text: t("Konfig.StartSzeneHinweis") }),
         zeile(t("Konfig.StartSzene"), auswahl("startSzene", ["", ...new Set([...(game.scenes?.contents ?? []).map((x) => x.uuid), k.startSzene].filter(Boolean))], k.startSzene,
           (u) => (!u ? t("Konfig.StartSzeneKeine") : (game.scenes?.contents ?? []).find((x) => x.uuid === u)?.name ?? `${u} (${t("Konfig.Fehlt")})`))),
-        zeile(t("Konfig.StartSzeneOberflaeche"), auswahl("startSzeneOberflaeche", ["spieler", "alle", "aus"], k.startSzeneOberflaeche, (w) => t(`SzeneOberflaeche.${w}`)))),
+        zeile(t("Konfig.StartSzeneOberflaeche"), auswahl("startSzeneOberflaeche", ["spieler", "alle", "aus"], k.startSzeneOberflaeche, (w) => t(`SzeneOberflaeche.${w}`))),
+        zeile(t("Konfig.SzeneHintergrund"), el("input", { type: "checkbox", name: "szeneHintergrund", checked: k.szeneHintergrund }), t("Konfig.SzeneHintergrundHinweis")),
+        zeile("", el("button", { type: "button", "data-knopf": "szeneAnlegen" }, icon("fa-solid fa-map"), el("span", { text: t("Konfig.SzeneAnlegen") })), t("Konfig.SzeneAnlegenHinweis"))),
       el("fieldset", {}, el("legend", { text: t("Konfig.StilFarben") }),
         zeile(t("Konfig.Stil"), auswahl("stil", STILE, k.stil, (w) => (w === "auto" ? t("StilName.auto", { stil: t(`StilName.${stilVon({ stil: "auto" })}`), system: game.system?.title ?? "–" }) : t(`StilName.${w}`))), t("Konfig.StilHinweis")),
         zeile(t("Konfig.Thema"), auswahl("thema", Object.keys(THEMEN), k.thema, (w) => t(`Thema.${w}`))),
@@ -479,7 +481,7 @@ export class KonfigFenster extends ApplicationV2 {
       position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
       musik: wert("musik").trim(), musikListe: wert("musikListe"), musikZufall: !!f.musikZufall?.checked, klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
-      startSzene: wert("startSzene"), startSzeneOberflaeche: wert("startSzeneOberflaeche"),
+      startSzene: wert("startSzene"), startSzeneOberflaeche: wert("startSzeneOberflaeche"), szeneHintergrund: !!f.szeneHintergrund?.checked,
       textLage: this.entwurf.textLage, logoGroesse: Number(wert("logoGroesse") || 100),
       gruppe: this.entwurf.gruppe, journalAnzeige: wert("journalAnzeige"), portraits: this.entwurf.portraits,
       gruppeSpieler: Object.fromEntries(this.entwurf.gruppe.map((u, i) => [u, f[`gs.${i}`]?.value ?? this.entwurf.gruppeSpieler[u] ?? ""]).filter(([, v]) => v)),
@@ -699,6 +701,42 @@ export class KonfigFenster extends ApplicationV2 {
           this.render();
           ui.notifications?.info(t("Konfig.LageUebernommen"));
         });
+      }
+      case "szeneAnlegen": {
+        // Szene aus dem Startbild (bzw. dem Bild des laufenden Akts): randlos, ohne Raster, Sicht und Nebel, für alle sichtbar
+        const k = this.lesen(), src = wirksam(k).hintergrund || k.hintergrund;
+        if (!src) return ui.notifications?.warn(t("Konfig.SzeneOhneBild"));
+        const masse = await new Promise((fertig) => {
+          if (istVideo(src)) {
+            const v = document.createElement("video");
+            v.onloadedmetadata = () => fertig([v.videoWidth || 1920, v.videoHeight || 1080]);
+            v.onerror = () => fertig([1920, 1080]);
+            v.src = src;
+          } else {
+            const i = new Image();
+            i.onload = () => fertig([i.naturalWidth || 1920, i.naturalHeight || 1080]);
+            i.onerror = () => fertig([1920, 1080]);
+            i.src = src;
+          }
+          setTimeout(() => fertig([1920, 1080]), 8000);
+        });
+        const SzeneKlasse = foundry.documents?.Scene ?? globalThis.Scene;
+        const beobachter = globalThis.CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OBSERVER ?? 2;
+        let sz = null;
+        try {
+          sz = await SzeneKlasse.create({
+            name: k.titel || game.world?.title || t("Konfig.SzeneName"), background: { src }, width: masse[0], height: masse[1], padding: 0,
+            grid: { type: 0 }, tokenVision: false, fog: { exploration: false }, environment: { globalLight: { enabled: true } },
+            navigation: false, ownership: { default: beobachter },
+          });
+        } catch (err) { console.error(err); }
+        if (!sz) return ui.notifications?.error(t("Konfig.SzeneFehler"));
+        const neu = this.lesen();
+        neu.startSzene = sz.uuid; neu.szeneHintergrund = true;
+        this.entwurf = vervollstaendigen(neu);
+        await this.render();
+        ui.notifications?.info(t("Konfig.SzeneAngelegt", { name: sz.name }));
+        return;
       }
       case "layoutAuto": {
         const k = this.lesen();

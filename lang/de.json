@@ -277,7 +277,15 @@
       "StartSzene": "Startszene",
       "StartSzeneKeine": "keine",
       "StartSzeneOberflaeche": "Foundrys Oberfläche dort",
-      "StartSzeneHinweis": "Für eine selbst gebaute Startszene (Kacheln, Texte, FXMaster, Monk's Active Tiles). Solange sie angezeigt wird, blendet das Modul Foundrys Oberfläche aus; die Szene bleibt klickbar. Knöpfe öffnen Bereiche mit den Makros aus dem Kompendium „Fantasy-Hauptmenü: Makros“ oder per Skript: game.modules.get(\"fantasy-hauptmenue\").api.bereich(\"gruppe\") (auch spalten, karte, personen, auftraege)."
+      "StartSzeneHinweis": "Für eine selbst gebaute Startszene (Kacheln, Texte, FXMaster, Monk's Active Tiles). Solange sie angezeigt wird, blendet das Modul Foundrys Oberfläche aus; die Szene bleibt klickbar. Knöpfe öffnen Bereiche mit den Makros aus dem Kompendium „Fantasy-Hauptmenü: Makros“ oder per Skript: game.modules.get(\"fantasy-hauptmenue\").api.bereich(\"gruppe\") (auch spalten, karte, personen, auftraege).",
+      "SzeneHintergrund": "Startseite über dieser Szene",
+      "SzeneHintergrundHinweis": "Statt des Startbilds dient die Startszene als Hintergrund: Titel, Menü, Gruppe und Bereiche bleiben wie eingestellt (Schriften, Kontur, Schatten, Lage), darunter läuft die Szene mit Kacheln, FXMaster, Licht und Monk's Active Tiles. Beim Öffnen schaut jeder Client auf die Szene, bei „Fortsetzen“ zurück auf die vorherige. Spieler brauchen mindestens Beobachter-Rechte an der Szene. Aktbilder gelten dann nicht.",
+      "SzeneAnlegen": "Szene aus dem Startbild anlegen",
+      "SzeneAnlegenHinweis": "Legt eine randlose Szene mit dem Hintergrund (bzw. dem Bild des laufenden Akts) an, ohne Raster, Sicht und Nebel, für Spieler sichtbar, und wählt sie hier aus.",
+      "SzeneOhneBild": "Erst ein Hintergrundbild (oder Aktbild) eintragen.",
+      "SzeneFehler": "Die Szene ließ sich nicht anlegen (Details in der Konsole).",
+      "SzeneAngelegt": "Szene „{name}“ angelegt und als Startszene gewählt. Zum Behalten noch speichern.",
+      "SzeneName": "Startseite"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {

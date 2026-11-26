@@ -849,6 +849,39 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await page.close();
 }
 
+// --- Szene als Hintergrund: Startseite über der Startszene, Klicks auf freie Stellen gehen an die Szene
+{
+  const szenen = `window.__angesehen = []; const sz = (id, name) => ({ id, uuid: "Scene." + id, name, async view() { window.canvas = { scene: this }; window.__angesehen.push(id); Hooks.callAll("canvasReady", window.canvas); } });
+    game.scenes = { contents: [sz("start", "Startszene"), sz("kampf", "Kampf")], get(id) { return this.contents.find((x) => x.id === id); } };
+    game.scenes.active = game.scenes.get("kampf"); window.canvas = { scene: game.scenes.get("kampf") };
+    window.Scene = { create: async (d) => { window.__szeneAngelegt = d; const s = sz("neu", d.name); game.scenes.contents.push(s); return s; } };`;
+  const page = await seite({ vorher: `${szenen} await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "links", titel: "Über der Szene", szeneHintergrund: true, startSzene: "Scene.start", eintraege: [{ art: "fortsetzen" }, { art: "einstellungen" }] });`, breite: 1600, hoehe: 900 });
+  await page.waitForSelector("#fantasy-hauptmenue.fhm-ueber-szene");
+  const u = await page.evaluate(() => {
+    const w = document.getElementById("fantasy-hauptmenue"), hg = w.querySelector(".fhm-hintergrund");
+    const frei = document.elementFromPoint(innerWidth * 0.62, innerHeight * 0.55);
+    const knopf = document.querySelector(".fhm-eintrag").getBoundingClientRect();
+    const aufKnopf = document.elementFromPoint(knopf.left + knopf.width / 2, knopf.top + knopf.height / 2);
+    return { szene: canvas.scene.id, hg: !hg || getComputedStyle(hg).display === "none", frei: !w.contains(frei), knopf: !!aufKnopf?.closest(".fhm-eintrag") };
+  });
+  pruefe(u.szene === "start" && u.hg, "Startseite schaltet diesen Client auf die Startszene, eigener Hintergrund aus");
+  pruefe(u.frei && u.knopf, "Klicks auf freie Stellen gehen an die Szene, Menüeinträge bleiben klickbar");
+  await page.click('.fhm-eintrag[data-art="fortsetzen"]');
+  await page.waitForFunction(() => !document.getElementById("fantasy-hauptmenue"));
+  await page.waitForFunction(() => canvas.scene.id === "kampf", null, { timeout: 2000 }).catch(() => {});
+  pruefe(await page.evaluate(() => canvas.scene.id === "kampf" && window.__angesehen.join() === "start,kampf"), "„Fortsetzen“ kehrt zur vorher gesehenen Szene zurück");
+  await page.close();
+
+  const sl = await seite({ vorher: `${szenen} game.user = game.users[0]; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2, titel: "Sturmwacht", hintergrund: "data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"/>')}" });` });
+  await sl.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await sl.waitForSelector('#fantasy-hauptmenue-konfig [data-knopf="szeneAnlegen"]', { state: "attached" });
+  await sl.$eval('#fantasy-hauptmenue-konfig [data-knopf="szeneAnlegen"]', (b) => b.click());
+  await sl.waitForFunction(() => document.querySelector('#fantasy-hauptmenue-konfig select[name="startSzene"]')?.value === "Scene.neu");
+  const d = await sl.evaluate(() => ({ ...window.__szeneAngelegt, haken: document.querySelector('#fantasy-hauptmenue-konfig input[name="szeneHintergrund"]').checked }));
+  pruefe(d.width === 1600 && d.height === 900 && d.background.src.startsWith("data:image/svg") && d.grid.type === 0 && d.padding === 0 && d.tokenVision === false && d.name === "Sturmwacht" && d.haken, "„Szene aus dem Startbild anlegen“: randlose Szene in Bildgröße, ohne Raster und Sicht, gleich gewählt");
+  await sl.close();
+}
+
 // --- Musik aus einer Playlist: nacheinander, von vorn, gemischt, nur lokal, endet beim Schließen
 {
   const spur = () => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).map((k) => k.src.slice(6, -4)).join("");
