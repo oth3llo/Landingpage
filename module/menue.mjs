@@ -26,7 +26,9 @@ function darfSehen(e, nutzer) {
 export function sichtbareEintraege(k, nutzer = game.user) {
   const oben = [];
   let menue = null;
+  const ohneFortsetzen = fortsetzenGesperrt(k, nutzer);
   for (const e of k.eintraege) {
+    if (ohneFortsetzen && e.art === "fortsetzen") continue;
     if (e.ebene === 1) { if (menue && darfSehen(e, nutzer)) menue.kinder.push(e); continue; }
     menue = null;
     if (!darfSehen(e, nutzer)) continue;
@@ -34,6 +36,16 @@ export function sichtbareEintraege(k, nutzer = game.user) {
     else oben.push(e);
   }
   return oben.filter((e) => e.art !== "untermenue" || e.kinder.length);
+}
+
+/**
+ * „Fortsetzen“ an die Szene gekoppelt: Solange die Startszene die aktive Szene ist, gibt es für Spieler nichts,
+ * wozu sie fortsetzen könnten. Die Spielleitung behält den Knopf, sonst käme sie nicht mehr an Foundrys Oberfläche.
+ */
+export function fortsetzenGesperrt(k, nutzer = game.user) {
+  if (!k.fortsetzenAnSzene || !k.startSzene || nutzer?.isGM) return false;
+  const aktiv = game.scenes?.active;
+  return !aktiv || aktiv.uuid === k.startSzene || `Scene.${aktiv.id}` === k.startSzene;
 }
 
 // Standardbeschriftung je Stil (Midgard sagt z. B. „Weltwissen“ statt „Lore“)
@@ -249,6 +261,13 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
     const id = Hooks.on(name, spaeter);
     offen.stopp.push(() => Hooks.off(name, id));
   }
+  // Andere Szene aktiviert: „Fortsetzen“ erscheint bzw. verschwindet sofort
+  const szeneHaken = Hooks.on("updateScene", (_s, aenderung) => {
+    if (!offen || offen.vorschau || !("active" in (aenderung ?? {}))) return;
+    clearTimeout(takt);
+    takt = setTimeout(() => neuAufbauen(), 60);
+  });
+  offen.stopp.push(() => Hooks.off("updateScene", szeneHaken));
   // Einstellungen geändert (Foundry verteilt sie an alle Clients): Startseite ohne Neuladen neu aufbauen
   const einst = Hooks.on("updateSetting", (s) => {
     if (s?.key !== `${MODUL_ID}.konfiguration` || !offen || offen.vorschau) return;
@@ -494,7 +513,9 @@ async function startszeneVerlassen(k) {
   szeneVorher = null;
   const sz = startszeneVon(k);
   if (!sz || globalThis.canvas?.scene?.id !== sz.id) return;
-  const ziel = game.scenes?.get?.(zurueck) ?? game.scenes?.active ?? null;
+  // lieber zur aktiven Szene (dorthin hat die Spielleitung gerade geschaltet), sonst zur vorher gesehenen
+  const aktiv = game.scenes?.active;
+  const ziel = (aktiv && aktiv.id !== sz.id ? aktiv : null) ?? game.scenes?.get?.(zurueck) ?? null;
   if (ziel && ziel.id !== sz.id) await ziel.view()?.catch?.(() => {});
 }
 

@@ -89,7 +89,8 @@ export const STANDARD = {
   logoGroesse: 100,
   startSzene: "",                // UUID einer eigenen Startszene (Kacheln, FXMaster, Monk's Active Tiles …)
   startSzeneOberflaeche: "spieler", // Foundrys Oberfläche auf dieser Szene ausblenden: spieler, alle, aus
-  szeneHintergrund: false,       // Startseite über der Startszene zeigen (Szene statt Bild als Hintergrund) // Prozent der Vorgabegröße (über die Eckgriffe im Anordnen-Modus oder den Regler)
+  szeneHintergrund: false,
+  fortsetzenAnSzene: true,       // „Fortsetzen“ für Spieler nur, wenn eine andere als die Startszene aktiv ist       // Startseite über der Startszene zeigen (Szene statt Bild als Hintergrund) // Prozent der Vorgabegröße (über die Eckgriffe im Anordnen-Modus oder den Regler)
   titel: "",                // leer: Name der Welt
   untertitel: "",
   position: "links",
@@ -148,6 +149,7 @@ export function vervollstaendigen(roh) {
   k.startSzene = typeof k.startSzene === "string" ? k.startSzene.trim() : "";
   if (!["spieler", "alle", "aus"].includes(k.startSzeneOberflaeche)) k.startSzeneOberflaeche = "spieler";
   k.szeneHintergrund = k.szeneHintergrund === true;
+  k.fortsetzenAnSzene = k.fortsetzenAnSzene !== false;
   k.logoGroesse = Number.isFinite(Number(k.logoGroesse)) ? Math.min(GRENZEN.groesse[1], Math.max(GRENZEN.groesse[0], Math.round(Number(k.logoGroesse)))) : 100;
   // Texte dürfen von Hand umbrochen werden (Zeilenumbrüche bleiben), nur Zeilenenden säubern
   for (const f of ["titel", "obertitel", "untertitel"]) k[f] = String(k[f] ?? "").replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();

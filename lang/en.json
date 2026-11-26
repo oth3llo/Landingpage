@@ -285,7 +285,9 @@
       "SzeneOhneBild": "Set a background (or act) image first.",
       "SzeneFehler": "The scene could not be created (details in the console).",
       "SzeneAngelegt": "Scene “{name}” created and chosen as start scene. Save to keep it.",
-      "SzeneName": "Start page"
+      "SzeneName": "Start page",
+      "FortsetzenAnSzene": "Tie “Continue” to the scene",
+      "FortsetzenAnSzeneHinweis": "Players only see “Continue” while a scene other than the start scene is active. Activating the game scene shows it to everyone at once. The GM always sees it to reach Foundry's interface."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {

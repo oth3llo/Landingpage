@@ -285,7 +285,9 @@
       "SzeneOhneBild": "Erst ein Hintergrundbild (oder Aktbild) eintragen.",
       "SzeneFehler": "Die Szene ließ sich nicht anlegen (Details in der Konsole).",
       "SzeneAngelegt": "Szene „{name}“ angelegt und als Startszene gewählt. Zum Behalten noch speichern.",
-      "SzeneName": "Startseite"
+      "SzeneName": "Startseite",
+      "FortsetzenAnSzene": "„Fortsetzen“ an die Szene koppeln",
+      "FortsetzenAnSzeneHinweis": "Spieler sehen „Fortsetzen“ nur, wenn eine andere Szene als die Startszene aktiv ist. Aktivierst du die Spielszene, erscheint der Knopf sofort bei allen. Die Spielleitung sieht ihn immer, damit sie an Foundrys Oberfläche kommt."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {

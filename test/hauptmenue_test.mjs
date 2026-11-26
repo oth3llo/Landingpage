@@ -882,6 +882,29 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await sl.close();
 }
 
+// --- „Fortsetzen“ an die Szene gekoppelt
+{
+  const vorher = (extra = "") => `const sz = (id) => ({ id, uuid: "Scene." + id, name: id, async view() { window.canvas = { scene: this }; } });
+    game.scenes = { contents: [sz("start"), sz("kampf")], get(id) { return this.contents.find((x) => x.id === id); } }; game.scenes.active = game.scenes.get("start");
+    await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", startSzene: "Scene.start"${extra}, eintraege: [{ art: "fortsetzen" }, { art: "einstellungen" }] });`;
+  const page = await seite({ vorher: vorher() });
+  const hat = () => page.evaluate(() => !!document.querySelector('#fantasy-hauptmenue .fhm-eintrag[data-art="fortsetzen"]'));
+  pruefe(!(await hat()), "Startszene aktiv: Spieler sehen kein „Fortsetzen“");
+  await page.evaluate(() => { game.scenes.active = game.scenes.get("kampf"); Hooks.callAll("updateScene", game.scenes.active, { active: true }); });
+  await page.waitForFunction(() => !!document.querySelector('#fantasy-hauptmenue .fhm-eintrag[data-art="fortsetzen"]'), null, { timeout: 2000 }).catch(() => {});
+  pruefe(await hat(), "Spielszene aktiviert: „Fortsetzen“ erscheint sofort");
+  await page.evaluate(() => { game.scenes.active = game.scenes.get("start"); Hooks.callAll("updateScene", game.scenes.active, { active: true }); });
+  await page.waitForFunction(() => !document.querySelector('#fantasy-hauptmenue .fhm-eintrag[data-art="fortsetzen"]'), null, { timeout: 2000 }).catch(() => {});
+  pruefe(!(await hat()), "Startszene wieder aktiv: „Fortsetzen“ verschwindet");
+  await page.close();
+  const sl = await seite({ vorher: `game.user = game.users[0]; ${vorher(', anzeigen: "alle"')}` });
+  pruefe(await sl.evaluate(() => !!document.querySelector('#fantasy-hauptmenue .fhm-eintrag[data-art="fortsetzen"]')), "Spielleitung behält „Fortsetzen“ auch auf der Startszene");
+  await sl.close();
+  const aus = await seite({ vorher: vorher(", fortsetzenAnSzene: false") });
+  pruefe(await aus.evaluate(() => !!document.querySelector('#fantasy-hauptmenue .fhm-eintrag[data-art="fortsetzen"]')), "abgeschaltet: „Fortsetzen“ immer sichtbar");
+  await aus.close();
+}
+
 // --- Musik aus einer Playlist: nacheinander, von vorn, gemischt, nur lokal, endet beim Schließen
 {
   const spur = () => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).map((k) => k.src.slice(6, -4)).join("");
