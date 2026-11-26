@@ -1,0 +1,15 @@
+{
+  "_id": "fhmBgruppe000000",
+  "_key": "!macros!fhmBgruppe000000",
+  "name": "Bereich öffnen: Gruppe",
+  "type": "script",
+  "scope": "global",
+  "command": "// Fantasy-Hauptmenü: öffnet den Bereich „Gruppe“ über der aktuellen Szene (für Knöpfe auf einer eigenen Startszene, etwa mit Monk's Active Tiles „Run Macro“).\nconst api = game.modules.get(\"fantasy-hauptmenue\")?.api;\nif (!api) return ui.notifications.warn(\"Das Modul „Fantasy-Hauptmenü“ ist nicht aktiv.\");\napi.bereich(\"gruppe\");",
+  "img": "icons/svg/mystery-man.svg",
+  "folder": null,
+  "sort": 400000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {}
+}

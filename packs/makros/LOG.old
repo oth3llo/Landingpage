@@ -1,5 +1,0 @@
-2026/11/20-10:44:01.287553 7f98fa3fe6c0 Delete type=3 #1
-2026/11/20-10:44:01.290925 7f98f8bfb6c0 Level-0 table #5: started
-2026/11/20-10:44:01.291982 7f98f8bfb6c0 Level-0 table #5: 1166 bytes OK
-2026/11/20-10:44:01.292485 7f98f8bfb6c0 Delete type=0 #3
-2026/11/20-10:44:01.292707 7f98f8bfb6c0 Manual compaction at level-0 from '!macros!fhmAllenZeigen01' @ 72057594037927935 : 1 .. '!macros!fhmStartseite001' @ 0 : 0; will stop at (end)

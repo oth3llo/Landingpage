@@ -270,7 +270,12 @@
       "LageFrei": "{n} Text(e) frei platziert. „Automatisch anordnen“ setzt sie zurück in den Titelblock.",
       "LageUebernommen": "Lage übernommen. Zum Behalten noch speichern.",
       "LogoGroesse": "Logo-Größe",
-      "UmbruchHinweis": "Zeile darüber, Titel und Untertitel dürfen mehrzeilig sein: Enter beginnt eine neue Zeile."
+      "UmbruchHinweis": "Zeile darüber, Titel und Untertitel dürfen mehrzeilig sein: Enter beginnt eine neue Zeile.",
+      "StartSzeneTitel": "Eigene Startszene",
+      "StartSzene": "Startszene",
+      "StartSzeneKeine": "keine",
+      "StartSzeneOberflaeche": "Foundrys Oberfläche dort",
+      "StartSzeneHinweis": "Für eine selbst gebaute Startszene (Kacheln, Texte, FXMaster, Monk's Active Tiles). Solange sie angezeigt wird, blendet das Modul Foundrys Oberfläche aus; die Szene bleibt klickbar. Knöpfe öffnen Bereiche mit den Makros aus dem Kompendium „Fantasy-Hauptmenü: Makros“ oder per Skript: game.modules.get(\"fantasy-hauptmenue\").api.bereich(\"gruppe\") (auch spalten, karte, personen, auftraege)."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -368,7 +373,9 @@
       "LPKurz": "LP",
       "APKurz": "AP",
       "TPKurz": "TP",
-      "NochKeinWert": "noch kein Wert eingetragen"
+      "NochKeinWert": "noch kein Wert eingetragen",
+      "Unbekannt": "„{art}“ ist kein Bereich. Möglich: gruppe, spalten, karte, personen, auftraege.",
+      "NichtEingerichtet": "Dieser Bereich ist im Menü der Startseite nicht eingerichtet (Lore, Weltkarte und Aufträge brauchen dort ihre Journale bzw. ihr Bild)."
     },
     "Schliessen": "Startseite schließen",
     "BereichSchliessen": "Bereich schließen",
@@ -511,6 +518,11 @@
         "rechts": "Rechtsbündig (rechte Kante hält die Lage)"
       },
       "TitelAusAkt": "Der Titel kommt gerade aus dem laufenden Akt. Zum Bearbeiten „Titel aus dem Akt“ ausschalten oder den Aktnamen ändern."
+    },
+    "SzeneOberflaeche": {
+      "spieler": "für Spieler ausblenden",
+      "alle": "für alle ausblenden (auch Spielleitung)",
+      "aus": "nicht ausblenden"
     }
   }
 }

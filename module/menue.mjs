@@ -137,7 +137,7 @@ function fuss(k) {
 
 /** Öffnet das Menü. vorschau: Konfiguration aus dem Fenster statt aus der Einstellung. */
 /** grund: "start", "pause", "hand" … (eine durch die Pause geöffnete Startseite schließt sich mit deren Ende) */
-export async function oeffnen(vorschau = null, { grund = "hand", sofort = false, musik = null } = {}) {
+export async function oeffnen(vorschau = null, { grund = "hand", sofort = false, musik = null, nurBereich = null } = {}) {
   if (offen) return;
   const k = vorschau ? vervollstaendigen(vorschau) : konfigurationLesen();
   const f = farben(k);
@@ -146,6 +146,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   const klassen = ["fhm", `fhm-thema-${k.thema}`, `fhm-pos-${k.position}`, `fhm-titel-${k.titelAusrichtung}`, `fhm-hoehe-${k.titelHoehe}`, `fhm-oberflaeche-${k.oberflaeche}`, `fhm-stil-${stilVon(k)}`, ...SCHRIFTPLAETZE.flatMap((p) => [k.schriftStil[p].gewicht ? `fhm-gew-${p}` : "", k.schriftStil[p].farbe ? `fhm-farbe-${p}` : ""]), PROFILE[stilVon(k)].kartengrafik ? "fhm-kartengrafik" : "", PROFILE[stilVon(k)].siegelAbdecken ? "fhm-siegel-abdecken" : "", ...[["titel", k.schrift], ["ober", k.schriftOber || k.schrift], ["unter", k.schriftUnter || k.schrift], ["menue", k.schriftMenue || k.schrift]].map(([teil, s]) => (/pixel/i.test(s) ? `fhm-pixel-${teil}` : "")), wenigBewegung() ? "fhm-ruhig" : ""];
   const sch = schriften(k);
   if (sofort) klassen.push("fhm-sofort"); // Neuaufbau nach Einstellungsänderung: ohne Einblendung
+  if (nurBereich) klassen.push("fhm-nur-bereich"); // nur ein Bereich über der Szene (etwa per Knopf auf einer Startszene)
   const fx = effekteWirksam(k);
   klassen.push(`fhm-profil-${fx.profil}`, `fhm-linie-${fx.linie}`, `fhm-zeiger-${fx.zeiger}`, `fhm-bewegung-${fx.bewegung}`,
     fx.band ? "fhm-band" : "", fx.titelLinie ? "" : "fhm-ohne-titellinie", fx.stufen ? "fhm-titelfuellung-stufen" : "",
@@ -177,10 +178,10 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   fuss(k));
   if (fx.text.titel.kontur.an && fx.text.titel.kontur.breite > 0) wurzel.prepend(konturSvg(fx.text.titel, "fhm-kontur-titel"));
 
-  offen = { wurzel, k, baum, liste: baum, ebene: null, bereich: null, zustand: {}, vorschau: !!vorschau, grund, stopp: [], musik: null, zuletzt: -1 };
+  offen = { wurzel, k, baum, liste: baum, ebene: null, bereich: null, zustand: {}, vorschau: !!vorschau, grund, stopp: [], musik: null, zuletzt: -1, nurBereich };
   menueZeichnen();
   einhaengen(wurzel);
-  document.body.classList.add("fhm-ohne-oberflaeche");
+  if (!nurBereich) document.body.classList.add("fhm-ohne-oberflaeche"); // über einer Szene bestimmt die Szene, ob Foundrys Oberfläche sichtbar ist
   // Reihenfolge: eingestellte Größen, dann Titel und Leiste einpassen, dann Pixelschriften runden
   const passen = () => { if (!wurzel.isConnected) return; groessenAnwenden(wurzel, k); titelEinpassen(wurzel); leisteEinpassen(wurzel); pixelRunden(wurzel); if (offen?.bereich?.art === "gruppe") kartenRaster(wurzel.querySelector(".fhm-panel")); };
   offen.passen = passen;
@@ -249,9 +250,9 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   offen.stopp.push(() => Hooks.off("updateSetting", einst), () => clearTimeout(takt));
   wurzel.addEventListener("fhm-leser-zu", () => bereichNeu());
 
-  if (!wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent, fx.partikel));
+  if (!nurBereich && !wenigBewegung() && k.effekt !== "keine" && k.effekt !== "nebel") offen.stopp.push(partikelStarten(wurzel.querySelector(".fhm-partikel"), k.effekt, f.akzent, fx.partikel));
   if (musik && musik.src === musikQuelle(k)) { offen.musik = musik.sound; if (musik.sound) musik.sound.volume = musikLautstaerke(k); }
-  else if (grund !== "layout") { if (musik?.sound) musikBeenden(musik.sound); if (musikQuelle(k)) musikStarten(k); } // beim Anordnen still
+  else if (grund !== "layout" && !nurBereich) { if (musik?.sound) musikBeenden(musik.sound); if (musikQuelle(k)) musikStarten(k); } // beim Anordnen still
 
   requestAnimationFrame(() => wurzel.classList.add("fhm-sichtbar"));
   // Erster Eintrag bekommt den Fokus, sobald die Einblendung läuft (Tastatur sofort nutzbar).
@@ -447,8 +448,8 @@ async function neuAufbauen(vorschau = null) {
   offen = null;
   for (const s of o.stopp) s();
   o.wurzel.remove();
-  await oeffnen(vorschau, { grund, sofort: true, musik: { src: musikQuelle(o.k) || null, sound: o.musik } });
-  const e = art && offen?.liste.find((x) => x.art === art);
+  await oeffnen(vorschau, { grund, sofort: true, musik: { src: musikQuelle(o.k) || null, sound: o.musik }, nurBereich: o.nurBereich });
+  const e = art && (eintragFinden(offen?.liste ?? [], art) ?? (o.nurBereich ? o.bereich : null));
   if (e) { offen.bereich = e; offen.zustand = zustand; await bereichNeu(true); }
 }
 
@@ -587,8 +588,34 @@ async function journalZeigen(e) {
   panel.querySelector(".fhm-zurueck")?.focus({ preventScroll: true });
 }
 
+/** Eintrag einer Art im Menübaum suchen (auch in Untermenüs) */
+function eintragFinden(liste, art) {
+  for (const e of liste) {
+    if (e.art === art) return e;
+    const k = e.kinder && eintragFinden(e.kinder, art);
+    if (k) return k;
+  }
+  return null;
+}
+
+/**
+ * Öffnet einen Bereich (Gruppe, Lore, Weltkarte, Personen, Aufträge) allein, ohne Titel, Menü und Hintergrund:
+ * für Knöpfe auf einer eigenen Startszene (Makro, Monk's Active Tiles). Schließen beendet die Ansicht ganz.
+ * Lore, Karte und Aufträge brauchen ihren Eintrag im Menü (dort stehen Journale bzw. Bild).
+ */
+export async function bereichZeigen(art) {
+  if (!BEREICHE.includes(art)) return ui.notifications?.warn(t("Bereich.Unbekannt", { art: String(art) }));
+  const k = konfigurationLesen();
+  const e = eintragFinden(sichtbareEintraege(k), art) ?? (["gruppe", "personen"].includes(art) ? { art, name: "" } : null);
+  if (!e) return ui.notifications?.warn(t("Bereich.NichtEingerichtet"));
+  if (offen && !offen.nurBereich) return bereichOeffnen(e); // Startseite ist schon offen: dort öffnen
+  if (!offen) await oeffnen(null, { grund: "bereich", nurBereich: art });
+  if (offen) await bereichOeffnen(e);
+}
+
 function panelSchliessen() {
   if (!offen) return;
+  if (offen.nurBereich) return schliessen();
   const panel = offen.wurzel.querySelector(".fhm-panel");
   leserSchliessen(offen.wurzel);
   panel.hidden = true;

@@ -1,0 +1,15 @@
+{
+  "_id": "fhmBspalten00000",
+  "_key": "!macros!fhmBspalten00000",
+  "name": "Bereich öffnen: Lore",
+  "type": "script",
+  "scope": "global",
+  "command": "// Fantasy-Hauptmenü: öffnet den Bereich „Lore“ über der aktuellen Szene (für Knöpfe auf einer eigenen Startszene, etwa mit Monk's Active Tiles „Run Macro“).\nconst api = game.modules.get(\"fantasy-hauptmenue\")?.api;\nif (!api) return ui.notifications.warn(\"Das Modul „Fantasy-Hauptmenü“ ist nicht aktiv.\");\napi.bereich(\"spalten\");",
+  "img": "icons/svg/book.svg",
+  "folder": null,
+  "sort": 401000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {}
+}

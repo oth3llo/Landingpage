@@ -52,7 +52,7 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
   const pack = m.packs?.find((p) => p.name === "makros");
   pruefe(pack?.type === "Macro" && existsSync(join(MODUL, pack.path, "CURRENT")), "Makro-Kompendium im Manifest und gebaut");
   const quellen = readdirSync(join(MODUL, "packs-quelle", "makros")).map((f) => JSON.parse(readFileSync(join(MODUL, "packs-quelle", "makros", f), "utf8")));
-  pruefe(quellen.length === 3 && quellen.every((q) => q._id.length === 16 && q._key === `!macros!${q._id}` && q.type === "script"), "Makroquellen gültig (IDs, Schlüssel, Skript)");
+  pruefe(quellen.length === 8 && quellen.every((q) => q._id.length === 16 && q._key === `!macros!${q._id}` && q.type === "script"), "Makroquellen gültig (IDs, Schlüssel, Skript)");
   pruefe(quellen.every((q) => { try { new Function(`return (async () => { ${q.command} })`); return true; } catch { return false; } }), "Makrocode ist gültiges JavaScript");
 }
 
@@ -812,6 +812,41 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const z = await t2.$eval(".fhm-titel", (e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
   pruefe(z === 3, `von Hand umbrochener Titel zeigt drei Zeilen (${z})`);
   await t2.close();
+}
+
+// --- Eigene Startszene: Bereiche einzeln über der Szene, Foundrys Oberfläche dort ausblenden
+{
+  const page = await seite({ vorher: `game.scenes = { contents: [{ id: "start", uuid: "Scene.start", name: "Startszene" }, { id: "kampf", uuid: "Scene.kampf", name: "Kampf" }] }; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2, startSzene: "Scene.start", gruppe: ["Actor.ailinn"], eintraege: [{ art: "fortsetzen" }, { art: "gruppe" }] });` });
+  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.bereich("gruppe"));
+  await page.waitForSelector("#fantasy-hauptmenue.fhm-nur-bereich .fhm-karte");
+  const nb = await page.evaluate(() => {
+    const w = document.getElementById("fantasy-hauptmenue"), sicht = (s) => { const e = w.querySelector(s); return !!e && getComputedStyle(e).display !== "none"; };
+    return { menue: sicht(".fhm-menue"), kopf: sicht(".fhm-kopf"), hg: sicht(".fhm-hintergrund"), x: sicht(".fhm-zu"), ui: document.body.classList.contains("fhm-ohne-oberflaeche"), toene: window.__toene.length };
+  });
+  pruefe(!nb.menue && !nb.kopf && !nb.hg && nb.x && !nb.ui && nb.toene === 0, "api.bereich: nur die Gruppe über der Szene, ohne Menü, Titel, Hintergrund und Musik");
+  await page.click("#fantasy-hauptmenue .fhm-zu");
+  await page.waitForFunction(() => !document.getElementById("fantasy-hauptmenue"));
+  pruefe(true, "Schließen-X beendet die Bereichsansicht ganz");
+  await page.evaluate(() => game.modules.get("fantasy-hauptmenue").api.bereich("spalten"));
+  pruefe(await page.evaluate(() => !document.getElementById("fantasy-hauptmenue") && (window.__meldungen ?? []).some((m) => /nicht eingerichtet/.test(m))), "nicht eingerichteter Bereich öffnet nichts");
+  // Spieler auf der Startszene: Oberfläche weg; andere Szene: wieder da
+  await page.evaluate(() => { if (!document.querySelector("#sidebar")) document.body.insertAdjacentHTML("beforeend", '<div id="interface"><aside id="sidebar">S</aside></div>'); });
+  await page.evaluate(() => { game.user = game.users[1]; Hooks.callAll("canvasReady", { scene: { id: "start", uuid: "Scene.start" } }); });
+  const weg = await page.evaluate(() => document.body.classList.contains("fhm-szene-ohne-oberflaeche") && getComputedStyle(document.querySelector("#sidebar")).visibility === "hidden");
+  await page.evaluate(() => Hooks.callAll("canvasReady", { scene: { id: "kampf", uuid: "Scene.kampf" } }));
+  const da = await page.evaluate(() => !document.body.classList.contains("fhm-szene-ohne-oberflaeche"));
+  await page.evaluate(() => { game.user = game.users[0]; Hooks.callAll("canvasReady", { scene: { id: "start", uuid: "Scene.start" } }); });
+  const sl = await page.evaluate(() => !document.body.classList.contains("fhm-szene-ohne-oberflaeche"));
+  pruefe(weg && da && sl, "Startszene blendet Foundrys Oberfläche für Spieler aus, nicht für die Spielleitung, andere Szenen unberührt");
+  await page.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await page.waitForSelector('#fantasy-hauptmenue-konfig select[name="startSzene"]', { state: "attached" });
+  pruefe(await page.$eval('#fantasy-hauptmenue-konfig select[name="startSzene"]', (s) => s.value === "Scene.start" && [...s.options].some((o) => o.textContent === "Kampf")), "Einstellungen: Startszene aus den Szenen der Welt");
+  await page.selectOption('#fantasy-hauptmenue-konfig select[name="startSzeneOberflaeche"]', "alle");
+  await page.evaluate(() => { window.canvas = { scene: { id: "start", uuid: "Scene.start" } }; });
+  await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="speichern"]', (b) => b.click());
+  await page.waitForTimeout(100);
+  pruefe(await page.evaluate(() => document.body.classList.contains("fhm-szene-ohne-oberflaeche")), "„für alle“ blendet auch für die Spielleitung aus, sofort nach dem Speichern");
+  await page.close();
 }
 
 // --- Musik aus einer Playlist: nacheinander, von vorn, gemischt, nur lokal, endet beim Schließen

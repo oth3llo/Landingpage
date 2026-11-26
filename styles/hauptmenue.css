@@ -440,6 +440,9 @@
    Fenster wie Bögen und Journale sowie Meldungen bleiben sichtbar. */
 body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views),
 body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visibility: hidden !important; }
+/* Eigene Startszene: Oberfläche weg, die Zeichenfläche (Kacheln, Knöpfe von Monk's Active Tiles) bleibt bedienbar */
+body.fhm-szene-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views),
+body.fhm-szene-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visibility: hidden !important; }
 
 /* ---------------------------------------------------------------- Tastatur bei Foundry (Option „sichtbar“) */
 #fantasy-hauptmenue.fhm-oberflaeche-sichtbar .fhm-inhalt {
@@ -1600,3 +1603,10 @@ body.fhm-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * { visib
 /* Text an Ort und Stelle bearbeiten (Anordnen-Modus) */
 #fantasy-hauptmenue.fhm-layout .fhm-bearbeitet { cursor: text; user-select: text; outline: 1.5px dashed #ffd27a; outline-offset: 4px; caret-color: #fff; min-width: 1ch; }
 #fantasy-hauptmenue.fhm-layout .fhm-frei:has(.fhm-bearbeitet) { cursor: text; user-select: text; }
+
+/* Nur ein Bereich über einer Szene: kein eigener Hintergrund, kein Titel, kein Menü; die Szene scheint gedämpft durch */
+#fantasy-hauptmenue.fhm-nur-bereich { background: transparent !important; }
+#fantasy-hauptmenue.fhm-nur-bereich :is(.fhm-hintergrund, .fhm-nebel, .fhm-partikel, .fhm-kopf, .fhm-menue, .fhm-seite, .fhm-fuss, .fhm-svgfilter) { display: none !important; }
+#fantasy-hauptmenue.fhm-nur-bereich .fhm-vignette { background: rgba(0, 0, 0, 0.35); }
+#fantasy-hauptmenue.fhm-nur-bereich .fhm-inhalt { inset: 0; }
+#fantasy-hauptmenue.fhm-nur-bereich .fhm-panel { grid-column: 1 / -1 !important; grid-row: 1 / -1 !important; }

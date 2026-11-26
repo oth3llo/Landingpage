@@ -270,7 +270,12 @@
       "LageFrei": "{n} text(s) placed freely. “Arrange automatically” returns them to the title block.",
       "LageUebernommen": "Position applied. Save to keep it.",
       "LogoGroesse": "Logo size",
-      "UmbruchHinweis": "Line above, title and subtitle may span several lines: Enter starts a new line."
+      "UmbruchHinweis": "Line above, title and subtitle may span several lines: Enter starts a new line.",
+      "StartSzeneTitel": "Own start scene",
+      "StartSzene": "Start scene",
+      "StartSzeneKeine": "none",
+      "StartSzeneOberflaeche": "Foundry interface there",
+      "StartSzeneHinweis": "For a start scene you build yourself (tiles, texts, FXMaster, Monk's Active Tiles). While it is shown, the module hides Foundry's interface; the scene stays clickable. Buttons open areas with the macros from the compendium “Fantasy-Hauptmenü: Makros” or by script: game.modules.get(\"fantasy-hauptmenue\").api.bereich(\"gruppe\") (also spalten, karte, personen, auftraege)."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -368,7 +373,9 @@
       "LPKurz": "LP",
       "APKurz": "AP",
       "TPKurz": "HP",
-      "NochKeinWert": "no value yet"
+      "NochKeinWert": "no value yet",
+      "Unbekannt": "“{art}” is not an area. Possible: gruppe, spalten, karte, personen, auftraege.",
+      "NichtEingerichtet": "This area is not set up in the start page menu (lore, world map and quests need their journals or image there)."
     },
     "Schliessen": "Close landing page",
     "BereichSchliessen": "Close area",
@@ -512,6 +519,11 @@
         "rechts": "Right aligned (right edge keeps its place)"
       },
       "TitelAusAkt": "The title currently comes from the running act. Turn off “title from act” or rename the act to edit it."
+    },
+    "SzeneOberflaeche": {
+      "spieler": "hide for players",
+      "alle": "hide for everyone (GM too)",
+      "aus": "do not hide"
     }
   }
 }

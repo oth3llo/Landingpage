@@ -1,6 +1,6 @@
 // Fantasy-Hauptmenü: Startbildschirm im Stil moderner Fantasy-Rollenspiele für Foundry VTT.
 import { MODUL_ID, STANDARD, bereicheErgaenzen, istVideo, konfigurationLesen, t, wirksam } from "./module/konfiguration.mjs";
-import { istOffen, oeffnen, oeffnungsgrund, schliessen } from "./module/menue.mjs";
+import { bereichZeigen, istOffen, oeffnen, oeffnungsgrund, schliessen } from "./module/menue.mjs";
 import { KonfigFenster } from "./module/konfig-fenster.mjs";
 import { SchriftenFenster, schriftenEinbinden } from "./module/schriftimport.mjs";
 
@@ -55,6 +55,20 @@ function vorhangWeg() {
   setTimeout(() => v.remove(), 400);
 }
 
+/**
+ * Eigene Startszene: solange sie angezeigt wird, Foundrys Oberfläche ausblenden (für Spieler oder alle).
+ * Knöpfe auf der Szene (Monk's Active Tiles, Makros) öffnen Bereiche mit api.bereich("gruppe") usw.
+ */
+function szeneAnwenden(szene = globalThis.canvas?.scene) {
+  let k;
+  try { k = konfigurationLesen(); } catch { return; }
+  const treffer = !!k.startSzene && !!szene && (szene.uuid === k.startSzene || `Scene.${szene.id}` === k.startSzene);
+  const aus = treffer && (k.startSzeneOberflaeche === "alle" || (k.startSzeneOberflaeche === "spieler" && !game.user?.isGM));
+  document.body.classList.toggle("fhm-szene-ohne-oberflaeche", aus);
+}
+Hooks.on("canvasReady", (c) => szeneAnwenden(c?.scene));
+Hooks.on("updateSetting", (s) => { if (s?.key === `${MODUL_ID}.konfiguration`) szeneAnwenden(); });
+
 Hooks.once("ready", async () => {
   schriftenEinbinden();
   // Einmalig: Einstellungen aus Fassungen vor den Bereichen um Gruppe, Lore, Karte, Personen, Quests ergänzen
@@ -65,7 +79,8 @@ Hooks.once("ready", async () => {
     }
   }
   const modul = game.modules.get(MODUL_ID);
-  if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle, aktSetzen };
+  if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle, aktSetzen, bereich: bereichZeigen };
+  szeneAnwenden();
   game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen" && !ausgenommen()) oeffnen(); });
   if (sollBeimStartZeigen()) {
     try { sessionStorage.setItem(SITZUNG, "1"); } catch { /* privates Fenster */ }
