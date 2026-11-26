@@ -68,6 +68,8 @@
       "GestaltenHinweis": "Hintergrund, Titel, Farben, Effekte, Musik, Menüeinträge und wem das Menü beim Start erscheint.",
       "Ueberspringen": "Hauptmenü beim Start überspringen",
       "UeberspringenHinweis": "Nur für diesen Browser. Mit Umschalt+M lässt es sich weiterhin öffnen.",
+      "Sparsam": "Effekte sparen",
+      "SparsamHinweis": "Nur für diesen Browser: keine Partikel, keine Kamerafahrt und keine bewegten Titel. Hilft auf schwächeren Rechnern und Handys, wenn die Startseite ruckelt.",
       "Taste": "Hauptmenü öffnen oder schließen",
       "TasteHinweis": "Öffnet die Startseite jederzeit. Schließen kann damit nur die Spielleitung; Spieler verlassen sie über „Fortsetzen“."
     },

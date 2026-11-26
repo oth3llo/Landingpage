@@ -22,6 +22,10 @@ Hooks.once("init", () => {
     name: "HAUPTMENUE.Einstellung.Ueberspringen", hint: "HAUPTMENUE.Einstellung.UeberspringenHinweis",
     scope: "client", config: true, type: Boolean, default: false,
   });
+  game.settings.register(MODUL_ID, "sparsam", {
+    name: "HAUPTMENUE.Einstellung.Sparsam", hint: "HAUPTMENUE.Einstellung.SparsamHinweis",
+    scope: "client", config: true, type: Boolean, default: false,
+  });
   game.keybindings.register(MODUL_ID, "umschalten", {
     name: "HAUPTMENUE.Einstellung.Taste", hint: "HAUPTMENUE.Einstellung.TasteHinweis",
     editable: [{ key: "KeyM", modifiers: ["Shift"] }],

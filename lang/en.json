@@ -68,6 +68,8 @@
       "GestaltenHinweis": "Background, title, colours, effects, music, menu entries and who sees the menu on login.",
       "Ueberspringen": "Skip main menu on startup",
       "UeberspringenHinweis": "This browser only. Shift+M still opens it.",
+      "Sparsam": "Save effects",
+      "SparsamHinweis": "This browser only: no particles, no camera pan and no animated titles. Helps on weaker computers and phones when the start page stutters.",
       "Taste": "Open or close main menu",
       "TasteHinweis": "Opens the landing page at any time. Only the GM can close it this way; players leave via “Continue”."
     },
