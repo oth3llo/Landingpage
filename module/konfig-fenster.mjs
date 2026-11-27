@@ -192,7 +192,12 @@ export class KonfigFenster extends ApplicationV2 {
           el("input", { type: "checkbox", name: `e.${i}.aktiv`, checked: e.aktiv, title: t("Konfig.Aktiv"), "aria-label": t("Konfig.Aktiv") }),
           auswahl(`e.${i}.art`, Object.keys(ARTEN), e.art, (w) => t(`Art.${w}`)),
           el("input", { type: "text", name: `e.${i}.name`, value: e.name, placeholder: t(`Art.${e.art}`), "aria-label": t("Konfig.Name") }),
-          ARTEN[e.art].ziel === "datei"
+          ARTEN[e.art].ziel === "karte"
+            ? el("span", { class: "fhm-pfad fhm-ziel-pfad" },
+              el("input", { type: "text", name: `e.${i}.ziel`, value: e.ziel, class: "fhm-ziel", placeholder: t("Konfig.Platzhalter.karte"), "aria-label": t("Konfig.Ziel") }),
+              el("button", { type: "button", "data-datei": `e.${i}.ziel`, "data-typ": "image", title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import")),
+              typeof game.midgard?.weltkarte === "function" ? el("button", { type: "button", "data-systemkarte": `e.${i}.ziel`, title: t("Konfig.SystemKarte"), "aria-label": t("Konfig.SystemKarte") }, icon("fa-solid fa-earth-europe")) : null)
+          : ARTEN[e.art].ziel === "datei"
             ? el("span", { class: "fhm-pfad fhm-ziel-pfad" },
               el("input", { type: "text", name: `e.${i}.ziel`, value: e.ziel, placeholder: t("Konfig.Platzhalter.datei"), "aria-label": t("Konfig.Ziel") }),
               el("button", { type: "button", "data-datei": `e.${i}.ziel`, "data-typ": "image", title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import")))
@@ -587,6 +592,7 @@ export class KonfigFenster extends ApplicationV2 {
       for (const sec of this.element.querySelectorAll(".fhm-reiterseite")) sec.hidden = sec.dataset.reiter !== this.reiter;
       return;
     }
+    if (b.dataset.systemkarte) { this.element.elements[b.dataset.systemkarte].value = "system:weltkarte"; return; }
     if (b.dataset.datei) {
       const feld = this.element.elements[b.dataset.datei];
       const FP = foundry.applications.apps?.FilePicker?.implementation ?? globalThis.FilePicker;

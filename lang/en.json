@@ -135,7 +135,8 @@
         "aktname": "Name of the act",
         "aktbild": "worlds/…/akt1.webp",
         "datei": "Image file, e.g. worlds/…/golarion.webp",
-        "uuids": "Drop journals here (several in turn)"
+        "uuids": "Drop journals here (several in turn)",
+        "karte": "Image, journal (drag here) or the system's world map"
       },
       "SchriftHinweis": "Add your own fonts in Foundry's settings under “Fonts”; they then appear here. The Midgard style automatically uses a font named “Belwe” if one is set up there.",
       "Gewicht": "Weight",
@@ -287,7 +288,8 @@
       "SzeneAngelegt": "Scene “{name}” created and chosen as start scene. Save to keep it.",
       "SzeneName": "Start page",
       "FortsetzenAnSzene": "Tie “Continue” to the scene",
-      "FortsetzenAnSzeneHinweis": "Players only see “Continue” while a scene other than the start scene is active. Activating the game scene shows it to everyone at once. The GM always sees it to reach Foundry's interface."
+      "FortsetzenAnSzeneHinweis": "Players only see “Continue” while a scene other than the start scene is active. Activating the game scene shows it to everyone at once. The GM always sees it to reach Foundry's interface.",
+      "SystemKarte": "Use the game system's world map (Midgard)"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -387,7 +389,10 @@
       "TPKurz": "HP",
       "NochKeinWert": "no value yet",
       "Unbekannt": "“{art}” is not an area. Possible: gruppe, spalten, karte, personen, auftraege.",
-      "NichtEingerichtet": "This area is not set up in the start page menu (lore, world map and quests need their journals or image there)."
+      "NichtEingerichtet": "This area is not set up in the start page menu (lore, world map and quests need their journals or image there).",
+      "KarteKeinBild": "This journal has no image page you may see. Maps are pages of type “image” in the journal.",
+      "SystemKarteFehlt": "The game system's world map is not available (needs Midgard 5 CMT 0.10 or later).",
+      "SystemKarteFenster": "The game system's world map opens in its own window."
     },
     "Schliessen": "Close landing page",
     "BereichSchliessen": "Close area",

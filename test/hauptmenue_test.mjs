@@ -856,6 +856,50 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   await aus.close();
 }
 
+// --- Weltkarte aus Bild, Journal (Bildseiten) oder der Weltkarte des Systems
+{
+  const svg = (farbe) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="${farbe}"/></svg>`);
+  const journal = `const kj = { uuid: "JournalEntry.karten", documentName: "JournalEntry", name: "Karten", sheet: { render: () => window.__geoeffnet.push("kartenjournal") }, pages: [
+      { uuid: "JournalEntry.karten.JournalEntryPage.r", name: "Region", type: "image", src: ${JSON.stringify(svg("#226"))}, sort: 2 },
+      { uuid: "JournalEntry.karten.JournalEntryPage.w", name: "Welt", type: "image", src: ${JSON.stringify(svg("#262"))}, sort: 1, image: { caption: "Die bekannte Welt" } },
+      { uuid: "JournalEntry.karten.JournalEntryPage.g", name: "Geheim", type: "image", src: ${JSON.stringify(svg("#622"))}, sort: 3, testUserPermission: () => false },
+      { uuid: "JournalEntry.karten.JournalEntryPage.t", name: "Text", type: "text", sort: 4 }] };
+    const nurText = { uuid: "JournalEntry.text", documentName: "JournalEntry", name: "Nur Text", sheet: { render: () => window.__geoeffnet.push("textjournal") }, pages: [{ uuid: "x", name: "T", type: "text" }] };
+    const alt = window.fromUuid; window.fromUuid = async (u) => (u === kj.uuid ? kj : u === nurText.uuid ? nurText : alt(u));`;
+  const page = await seite({ vorher: `${journal} await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "leiste", eintraege: [{ art: "karte", ziel: "JournalEntry.karten" }, { art: "karte", name: "Leer", ziel: "JournalEntry.text" }, { art: "karte", name: "System", ziel: "system:weltkarte" }] });` });
+  await page.click('.fhm-eintrag[data-index="0"]');
+  await page.waitForSelector(".fhm-kartenreiter");
+  const k1 = await page.evaluate(() => ({ reiter: [...document.querySelectorAll(".fhm-kartenreiter button")].map((b) => b.textContent).join(), bild: document.querySelector(".fhm-landkarte-bild").getAttribute("src").includes("%23262"), alt: document.querySelector(".fhm-landkarte-bild").alt }));
+  pruefe(k1.reiter === "Welt,Region" && k1.bild && k1.alt === "Die bekannte Welt", "Journal als Weltkarte: sichtbare Bildseiten in Reihenfolge als Auswahl, Geheimes und Text fehlen");
+  await page.click('.fhm-kartenreiter button[data-karte="1"]');
+  await page.waitForFunction(() => document.querySelector(".fhm-landkarte-bild")?.getAttribute("src").includes("%23226"));
+  pruefe(true, "Auswahl wechselt die Karte");
+  await page.click(".fhm-zu");
+  await page.click('.fhm-eintrag[data-index="1"]');
+  await page.waitForSelector(".fhm-bereich-leer-mit-knopf");
+  await page.click('.fhm-bereich-leer-mit-knopf [data-bereich-aktion="journal-ganz"]');
+  pruefe(await page.evaluate(() => window.__geoeffnet.includes("textjournal")), "Journal ohne Bildseite: Hinweis und Knopf zum Journal");
+  await page.click(".fhm-zu");
+  await page.click('.fhm-eintrag[data-index="2"]');
+  await page.waitForTimeout(200);
+  pruefe(await page.evaluate(() => (window.__meldungen ?? []).some((m) => /nicht verfügbar/.test(m)) && document.querySelector(".fhm-panel").hidden), "System-Weltkarte ohne Midgard: Hinweis, kein leerer Bereich");
+  await page.evaluate(() => { window.__weltkarte = 0; game.midgard = { weltkarte: () => window.__weltkarte++ }; });
+  await page.click('.fhm-eintrag[data-index="2"]');
+  pruefe(await page.evaluate(() => window.__weltkarte === 1 && document.querySelector(".fhm-panel").hidden), "System-Weltkarte (Midgard 5 CMT): öffnet game.midgard.weltkarte() als eigenes Fenster");
+  await page.close();
+  const api = await seite({ vorher: `window.__weltkarte = 0; game.midgard = { weltkarte: () => window.__weltkarte++ }; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2, eintraege: [{ art: "karte", ziel: "system:weltkarte" }] });` });
+  await api.evaluate(() => game.modules.get("fantasy-hauptmenue").api.bereich("karte"));
+  pruefe(await api.evaluate(() => window.__weltkarte === 1 && !document.getElementById("fantasy-hauptmenue")), "auch über api.bereich(\"karte\") für Szenenknöpfe, ohne leere Startseite");
+  await api.close();
+
+  const sl = await seite({ vorher: `game.user = game.users[0]; game.midgard = { weltkarte() {} }; await game.settings.set("fantasy-hauptmenue", "konfiguration", { anzeigen: "aus", stand: 2, eintraege: [{ art: "karte", ziel: "" }] });` });
+  await sl.evaluate(() => new window.__menues["fantasy-hauptmenue.gestalten"].type().render(true));
+  await sl.waitForSelector('#fantasy-hauptmenue-konfig [data-systemkarte="e.0.ziel"]', { state: "attached" });
+  await sl.$eval('#fantasy-hauptmenue-konfig [data-systemkarte="e.0.ziel"]', (b) => b.click());
+  pruefe(await sl.$eval('#fantasy-hauptmenue-konfig input[name="e.0.ziel"]', (e) => e.value === "system:weltkarte" && e.classList.contains("fhm-ziel")), "Einstellungen: Knopf „Weltkarte des Spielsystems“, Zielfeld nimmt auch Journale an");
+  await sl.close();
+}
+
 // --- Musik aus einer Playlist: nacheinander, von vorn, gemischt, nur lokal, endet beim Schließen
 {
   const spur = () => window.__klaenge.filter((k) => k.src?.startsWith("musik/")).map((k) => k.src.slice(6, -4)).join("");

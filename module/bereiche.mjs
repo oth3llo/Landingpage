@@ -25,7 +25,7 @@ export async function bereichZeichnen(kontext) {
   switch (e.art) {
     case "gruppe": return gruppeBereich(kontext);
     case "spalten": return spaltenBereich(kontext);
-    case "karte": return karteBereich(kontext);
+    case "karte": return await karteBereich(kontext);
     case "personen": return personenBereich(kontext);
     case "auftraege": return auftraegeBereich(kontext);
   }
@@ -95,8 +95,32 @@ async function spaltenBereich({ eintrag }) {
 }
 
 // ------------------------------------------------------------ Weltkarte: Bild mit Ziehen und Zoomen
-function karteBereich({ eintrag }) {
-  const bild = el("img", { class: "fhm-landkarte-bild", src: eintrag.ziel, alt: t("Art.karte"), draggable: "false" });
+/** Ziel der Weltkarte: "system:weltkarte" (eigenes Fenster des Systems), Journal bzw. Journalseite (Bildseiten) oder Bildpfad */
+export const SYSTEMKARTE = "system:weltkarte";
+export const systemkarteDa = () => typeof game.midgard?.weltkarte === "function";
+
+async function karteBereich({ eintrag, zustand }) {
+  if (eintrag.ziel === SYSTEMKARTE) return leer(t(systemkarteDa() ? "Bereich.SystemKarteFenster" : "Bereich.SystemKarteFehlt"));
+  if (!/^(Compendium\.[^ ]+\.)?JournalEntry\./.test(eintrag.ziel)) return karteAnzeige(eintrag.ziel);
+  // Journal: jede sichtbare Bildseite ist eine Karte (Welt, Regionen, Städte …), mehrere mit Auswahl
+  const doc = await fromUuid(eintrag.ziel);
+  const seiten = doc?.documentName === "JournalEntryPage" ? [doc] : sortiert(doc?.pages ?? []).filter(sichtbar);
+  const bilder = seiten.filter((p) => p.type === "image" && p.src && sichtbar(p));
+  if (!doc) return leer(t("ZielFehlt", { name: t("Art.karte") }));
+  if (!bilder.length) {
+    return el("div", { class: "fhm-bereich-leer-mit-knopf" }, leer(t("Bereich.KarteKeinBild")),
+      el("button", { type: "button", class: "fhm-neu", "data-bereich-aktion": "journal-ganz", "data-uuid": doc.uuid }, icon("fa-solid fa-book-open"), el("span", { text: t("ImJournalOeffnen") })));
+  }
+  zustand.karte = Math.min(Math.max(0, zustand.karte ?? 0), bilder.length - 1);
+  const seite = bilder[zustand.karte];
+  return el("div", { class: "fhm-karten-wahl" },
+    bilder.length > 1 ? el("nav", { class: "fhm-kartenreiter" }, bilder.map((p, i) => el("button", {
+      type: "button", "data-bereich-aktion": "karte-wahl", "data-karte": String(i), "aria-pressed": String(i === zustand.karte), text: p.name }))) : null,
+    karteAnzeige(seite.src, seite.image?.caption || seite.name));
+}
+
+function karteAnzeige(src, titel = t("Art.karte")) {
+  const bild = el("img", { class: "fhm-landkarte-bild", src, alt: titel, draggable: "false" });
   const rahmen = el("div", { class: "fhm-landkarte-rahmen" }, bild);
   const z = { x: 0, y: 0, s: 1, min: 0.1, max: 8 };
   const setzen = () => { bild.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.s})`; };
@@ -327,6 +351,8 @@ export async function bereichKlick(ev, { wurzel, k, zustand, neu }) {
     case "journal": { const p = await fromUuid(uuid); p?.parent?.sheet?.render(true, { pageId: p.id }); break; }
     case "bearbeiten": { const p = await fromUuid(uuid); p?.sheet?.render(true); break; }
     case "kategorie": zustand.kategorie = Number(b.dataset.kategorie); await neu(); break;
+    case "karte-wahl": zustand.karte = Number(b.dataset.karte); await neu(); break;
+    case "journal-ganz": { const j = await fromUuid(uuid); j?.sheet?.render(true); break; }
     case "filter": zustand.filter = b.dataset.filter; await neu(); break;
     case "person": await personZeigen(wurzel, k, uuid); break;
     case "person-status": case "person-beziehung": case "person-sichtbar": {

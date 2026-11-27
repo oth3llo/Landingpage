@@ -3,7 +3,7 @@ import { ARTEN, FREITEXTE, SCHRIFTPLAETZE, MODUL_ID, farben, istVideo, konfigura
 import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
 import { akteurOeffnen, besitzer, gruppenAkteure, spielerVon } from "./akteure.mjs";
-import { BEREICHE, bereichKlick, bereichZeichnen, kartenRaster, leserSchliessen } from "./bereiche.mjs";
+import { BEREICHE, SYSTEMKARTE, systemkarteDa, bereichKlick, bereichZeichnen, kartenRaster, leserSchliessen } from "./bereiche.mjs";
 import { effektAktiv, konturSvg, textSchatten, titelFilter } from "./texteffekte.mjs";
 import { PROFILE, begriff, effekteWirksam, istPixelschrift, schriften, stilVon } from "./stile.mjs";
 
@@ -606,7 +606,8 @@ async function ausfuehren(e) {
   switch (e.art) {
     case "fortsetzen": return schliessen();
     case "untermenue": return ebeneWechseln(e);
-    case "gruppe": case "spalten": case "karte": case "personen": case "auftraege": return bereichOeffnen(e);
+    case "karte": if (e.ziel === SYSTEMKARTE) return systemkarteOeffnen(); return bereichOeffnen(e);
+    case "gruppe": case "spalten": case "personen": case "auftraege": return bereichOeffnen(e);
     case "charakter": return akteurOeffnen(game.user.character);
     case "akteur": { const a = await fromUuid(e.ziel); return a ? akteurOeffnen(a) : fehlt(e); }
     case "journal": return offen?.k.journalAnzeige === "menue" ? journalZeigen(e) : journalFenster(e);
@@ -670,6 +671,12 @@ async function journalZeigen(e) {
   panel.querySelector(".fhm-zurueck")?.focus({ preventScroll: true });
 }
 
+/** Weltkarte des Spielsystems (Midgard 5 CMT ab 0.10) als eigenes Fenster über der Startseite */
+function systemkarteOeffnen() {
+  if (!systemkarteDa()) return ui.notifications?.warn(t("Bereich.SystemKarteFehlt"));
+  try { game.midgard.weltkarte(); } catch (err) { console.error("Fantasy-Hauptmenü | Weltkarte des Systems", err); }
+}
+
 /** Eintrag einer Art im Menübaum suchen (auch in Untermenüs) */
 function eintragFinden(liste, art) {
   for (const e of liste) {
@@ -690,6 +697,7 @@ export async function bereichZeigen(art) {
   const k = konfigurationLesen();
   const e = eintragFinden(sichtbareEintraege(k), art) ?? (["gruppe", "personen"].includes(art) ? { art, name: "" } : null);
   if (!e) return ui.notifications?.warn(t("Bereich.NichtEingerichtet"));
+  if (e.art === "karte" && e.ziel === SYSTEMKARTE) return systemkarteOeffnen();
   if (offen && !offen.nurBereich) return bereichOeffnen(e); // Startseite ist schon offen: dort öffnen
   if (!offen) await oeffnen(null, { grund: "bereich", nurBereich: art });
   if (offen) await bereichOeffnen(e);

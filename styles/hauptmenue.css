@@ -1692,3 +1692,12 @@ body.fhm-szene-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * {
 @media (max-height: 520px) and (orientation: landscape) {
   #fantasy-hauptmenue.fhm-im-bereich .fhm-panel :is(.fhm-karten, .fhm-personen-liste, .fhm-personen, .fhm-panelkoerper) { flex: none !important; overflow: visible !important; max-height: none !important; height: auto !important; mask-image: none !important; }
 }
+
+/* Weltkarte aus einem Journal: mehrere Bildseiten mit Auswahl */
+#fantasy-hauptmenue .fhm-karten-wahl { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+#fantasy-hauptmenue .fhm-karten-wahl > .fhm-landkarte { flex: 1; min-height: 0; }
+#fantasy-hauptmenue .fhm-kartenreiter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+#fantasy-hauptmenue .fhm-kartenreiter button { flex: none; width: auto; padding: 6px 14px; font-family: var(--fhm-schrift); letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--fhm-text) 70%, transparent); border: 1px solid var(--fhm-linie); background: rgba(0, 0, 0, 0.35); }
+#fantasy-hauptmenue .fhm-kartenreiter button[aria-pressed="true"] { color: var(--fhm-akzent); border-color: var(--fhm-akzent); }
+#fantasy-hauptmenue .fhm-bereich-leer-mit-knopf { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+@media (pointer: coarse) { #fantasy-hauptmenue .fhm-kartenreiter button { min-height: 44px; } }

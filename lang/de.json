@@ -135,7 +135,8 @@
         "aktname": "Name des Akts",
         "aktbild": "worlds/…/akt1.webp",
         "datei": "Bilddatei, z. B. worlds/…/golarion.webp",
-        "uuids": "Journale hierher ziehen (mehrere nacheinander)"
+        "uuids": "Journale hierher ziehen (mehrere nacheinander)",
+        "karte": "Bild, Journal (hierher ziehen) oder Weltkarte des Systems"
       },
       "SchriftHinweis": "Eigene Schriften fügst du in Foundrys Einstellungen unter „Schriften“ hinzu, sie erscheinen dann hier. Der Midgard-Stil nimmt automatisch eine Schrift namens „Belwe“, wenn sie dort angelegt ist.",
       "Gewicht": "Dicke",
@@ -287,7 +288,8 @@
       "SzeneAngelegt": "Szene „{name}“ angelegt und als Startszene gewählt. Zum Behalten noch speichern.",
       "SzeneName": "Startseite",
       "FortsetzenAnSzene": "„Fortsetzen“ an die Szene koppeln",
-      "FortsetzenAnSzeneHinweis": "Spieler sehen „Fortsetzen“ nur, wenn eine andere Szene als die Startszene aktiv ist. Aktivierst du die Spielszene, erscheint der Knopf sofort bei allen. Die Spielleitung sieht ihn immer, damit sie an Foundrys Oberfläche kommt."
+      "FortsetzenAnSzeneHinweis": "Spieler sehen „Fortsetzen“ nur, wenn eine andere Szene als die Startszene aktiv ist. Aktivierst du die Spielszene, erscheint der Knopf sofort bei allen. Die Spielleitung sieht ihn immer, damit sie an Foundrys Oberfläche kommt.",
+      "SystemKarte": "Weltkarte des Spielsystems verwenden (Midgard)"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -387,7 +389,10 @@
       "TPKurz": "TP",
       "NochKeinWert": "noch kein Wert eingetragen",
       "Unbekannt": "„{art}“ ist kein Bereich. Möglich: gruppe, spalten, karte, personen, auftraege.",
-      "NichtEingerichtet": "Dieser Bereich ist im Menü der Startseite nicht eingerichtet (Lore, Weltkarte und Aufträge brauchen dort ihre Journale bzw. ihr Bild)."
+      "NichtEingerichtet": "Dieser Bereich ist im Menü der Startseite nicht eingerichtet (Lore, Weltkarte und Aufträge brauchen dort ihre Journale bzw. ihr Bild).",
+      "KarteKeinBild": "Dieses Journal hat keine Bildseite, die du sehen darfst. Karten liegen als Seiten vom Typ „Bild“ im Journal.",
+      "SystemKarteFehlt": "Die Weltkarte des Spielsystems ist nicht verfügbar (braucht Midgard 5 CMT ab Version 0.10).",
+      "SystemKarteFenster": "Die Weltkarte des Spielsystems öffnet sich als eigenes Fenster."
     },
     "Schliessen": "Startseite schließen",
     "BereichSchliessen": "Bereich schließen",

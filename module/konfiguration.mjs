@@ -52,7 +52,7 @@ export const ARTEN = {
   untermenue: { icon: "fa-solid fa-folder-open", ziel: null },
   gruppe: { icon: "fa-solid fa-users", ziel: null },            // Bereich: Charakterkarten der Gruppe
   spalten: { icon: "fa-solid fa-book-open-reader", ziel: "uuids" }, // Bereich: Journale als Spalten (Lore)
-  karte: { icon: "fa-solid fa-map-location-dot", ziel: "datei" },  // Bereich: Weltkarte zum Ziehen und Zoomen
+  karte: { icon: "fa-solid fa-map-location-dot", ziel: "karte" },  // Bereich: Weltkarte aus Bild, Journal (Bildseiten) oder System-Weltkarte
   personen: { icon: "fa-solid fa-masks-theater", ziel: null },     // Bereich: wichtige Personen
   auftraege: { icon: "fa-solid fa-scroll", ziel: "uuid" },         // Bereich: Quests aus einem Journal der Gruppe
   akteur: { icon: "fa-solid fa-user", ziel: "uuid" },
