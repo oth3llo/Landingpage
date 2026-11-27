@@ -1,5 +1,5 @@
 // Prüft das Fantasy-Hauptmenü auf Smartphones (Touch, hohe Pixeldichte, Hoch- und Querformat).
-// Aufruf:  node hauptmenue/test/mobil_test.mjs [Ordner für Bildschirmfotos]
+// Aufruf:  node test/mobil_test.mjs [Ordner für Bildschirmfotos]
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { browser, fehler, seite } from "./umgebung.mjs";

@@ -1,6 +1,6 @@
 // Baut das Makro-Kompendium packs/makros (LevelDB) aus packs-quelle/makros/*.json.
 // Braucht Foundrys Kommandozeilenwerkzeug:  npm install @foundryvtt/foundryvtt-cli
-// Aufruf:  node hauptmenue/werkzeuge/makros_bauen.mjs [Pfad zu node_modules/@foundryvtt/foundryvtt-cli]
+// Aufruf:  node werkzeuge/makros_bauen.mjs [Pfad zu node_modules/@foundryvtt/foundryvtt-cli]
 import { rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

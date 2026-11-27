@@ -1,0 +1,25 @@
+# Hinweise für Claude
+
+Foundry-VTT-Modul „Fantasy-Hauptmenü“ (Modul-ID `fantasy-hauptmenue`): Startbildschirm über der Welt. Systemunabhängig gedacht; heute mit Stilen für Midgard und Pathfinder, langfristig auch für Sci-Fi und andere Rollenspiel-Themen. Projektsprache ist Deutsch, auch in Commits und Kommentaren.
+
+Das Spielsystem Midgard 5 liegt getrennt in `oth3llo/Midgard`; hier keine systemspezifischen Abhängigkeiten einbauen, die ohne dieses System brechen (Erkennung über die Systemkennung, Rückfall auf einen neutralen Stil).
+
+## Wo Änderungen hingehören
+
+- Wird direkt aus diesen Dateien geladen, kein Bauschritt: `hauptmenue.mjs`, `module/`, `styles/`, `lang/`, `grafiken/`, `schriften/`, `beispiele/`, `module.json`.
+- `python3 packen.py` erzeugt `fantasy-hauptmenue.zip` (Paket zum Installieren, ohne Tests).
+- Das Makro-Kompendium `packs/makros` wird aus `packs-quelle/makros/*.json` mit `werkzeuge/makros_bauen.mjs` gebaut (braucht `@foundryvtt/foundryvtt-cli`), nie von Hand bearbeiten.
+- Das Repo ist öffentlich: keine fremden Bilder, Klänge oder kommerziellen Schriften (z. B. Belwe) und keine Regeltexte einchecken.
+
+## Testen
+
+```bash
+node test/hauptmenue_test.mjs
+node test/mobil_test.mjs        # Smartphones (Hoch-/Querformat, Touch)
+```
+
+Playwright gegen eine Foundry-Attrappe (`test/attrappe.js`), direkt auf den Quelldateien.
+
+## Veröffentlichen
+
+Version in `module.json` erhöhen, `python3 packen.py`. Manifest- und Download-Adresse fehlen in `module.json` noch.

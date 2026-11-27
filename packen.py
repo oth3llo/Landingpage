@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Packt das Modul als hauptmenue/fantasy-hauptmenue.zip (ohne Tests) zum Installieren.
+"""Packt das Modul als fantasy-hauptmenue.zip (ohne Tests) zum Installieren.
 
 Aufruf (aus dem Repo-Wurzelverzeichnis):
-    python3 hauptmenue/packen.py
+    python3 packen.py
 """
 import os
 import zipfile
