@@ -200,6 +200,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
 
   offen = { wurzel, k, baum, liste: baum, ebene: null, bereich: null, zustand: {}, vorschau: !!vorschau, grund, stopp: [], musik: null, zuletzt: -1, nurBereich };
   menueZeichnen();
+  viewportSetzen();
   einhaengen(wurzel);
   if (!nurBereich) document.body.classList.add("fhm-ohne-oberflaeche"); // über einer Szene bestimmt die Szene, ob Foundrys Oberfläche sichtbar ist
   // Reihenfolge: eingestellte Größen, dann Titel und Leiste einpassen, dann Pixelschriften runden
@@ -489,6 +490,27 @@ export function vorschauAktualisieren(entwurf) {
 }
 
 let oeffnetGerade = false;
+
+/**
+ * Touch-Geräte: Solange die Startseite offen ist, in Gerätebreite darstellen (ohne die Angabe legt der Browser die
+ * Seite 980 px breit an und verkleinert alles auf ein Drittel). Beim Schließen bekommt Foundry seine Angabe zurück.
+ */
+let viewportVorher;
+function viewportSetzen() {
+  const touch = matchMedia?.("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+  if (!touch || viewportVorher !== undefined) return;
+  let meta = document.querySelector('meta[name="viewport"]');
+  viewportVorher = meta ? meta.getAttribute("content") : null;
+  if (!meta) { meta = document.createElement("meta"); meta.name = "viewport"; meta.dataset.fhm = "1"; document.head.append(meta); }
+  meta.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
+}
+function viewportZurueck() {
+  if (viewportVorher === undefined) return;
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (meta?.dataset.fhm) meta.remove();
+  else if (meta && viewportVorher !== null) meta.setAttribute("content", viewportVorher);
+  viewportVorher = undefined;
+}
 let szeneVorher = null; // Szene, die dieser Client vor dem Wechsel auf die Startszene sah
 
 const startszeneVon = (k) => game.scenes?.get?.(String(k.startSzene).replace(/^Scene\./, "")) ?? null;
@@ -531,6 +553,7 @@ export async function schliessen() {
   o.wurzel.classList.add("fhm-schliesst");
   await new Promise((r) => setTimeout(r, wenigBewegung() ? 0 : 350));
   o.wurzel.remove();
+  if (!offen) viewportZurueck();
   document.body.classList.remove("fhm-aktiv");
   Hooks.callAll("fantasyHauptmenueGeschlossen");
 }

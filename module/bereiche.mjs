@@ -111,10 +111,35 @@ function karteBereich({ eintrag }) {
   };
   bild.addEventListener("load", einpassen);
   rahmen.addEventListener("wheel", (ev) => { ev.preventDefault(); const r = rahmen.getBoundingClientRect(); zoomen(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+  // Ziehen mit einem Finger bzw. der Maus, Zoomen mit zwei Fingern (Pinch) um ihre Mitte
   let zug = null;
-  rahmen.addEventListener("pointerdown", (ev) => { zug = { x: ev.clientX - z.x, y: ev.clientY - z.y }; rahmen.setPointerCapture?.(ev.pointerId); rahmen.classList.add("fhm-zieht"); });
-  rahmen.addEventListener("pointermove", (ev) => { if (!zug) return; z.x = ev.clientX - zug.x; z.y = ev.clientY - zug.y; setzen(); });
-  const los = () => { zug = null; rahmen.classList.remove("fhm-zieht"); };
+  const finger = new Map();
+  let pinch = null;
+  const abstand = () => { const [a, b] = [...finger.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  rahmen.addEventListener("pointerdown", (ev) => {
+    finger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    try { rahmen.setPointerCapture?.(ev.pointerId); } catch { /* Zeiger schon weg */ }
+    if (finger.size === 2) { zug = null; pinch = abstand(); return; }
+    zug = { x: ev.clientX - z.x, y: ev.clientY - z.y }; rahmen.classList.add("fhm-zieht");
+  });
+  rahmen.addEventListener("pointermove", (ev) => {
+    if (finger.has(ev.pointerId)) finger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (pinch && finger.size === 2) {
+      const jetzt = abstand(), r = rahmen.getBoundingClientRect();
+      z.x += jetzt.x - pinch.x; z.y += jetzt.y - pinch.y; // mitwandern
+      zoomen(jetzt.d / (pinch.d || 1), jetzt.x - r.left, jetzt.y - r.top);
+      pinch = jetzt;
+      return;
+    }
+    if (!zug) return; z.x = ev.clientX - zug.x; z.y = ev.clientY - zug.y; setzen();
+  });
+  const los = (ev) => {
+    finger.delete(ev.pointerId);
+    if (finger.size < 2) pinch = null;
+    // nach dem Pinch mit dem verbliebenen Finger ohne Sprung weiterziehen
+    if (finger.size === 1) { const [p] = finger.values(); zug = { x: p.x - z.x, y: p.y - z.y }; return; }
+    zug = null; rahmen.classList.remove("fhm-zieht");
+  };
   rahmen.addEventListener("pointerup", los); rahmen.addEventListener("pointercancel", los);
   rahmen.addEventListener("dblclick", (ev) => { const r = rahmen.getBoundingClientRect(); zoomen(1.6, ev.clientX - r.left, ev.clientY - r.top); });
   const knopf = (ic, titel, f) => el("button", { type: "button", title: titel, "aria-label": titel, onclick: f }, icon(ic));

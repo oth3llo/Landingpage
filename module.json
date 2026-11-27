@@ -2,7 +2,7 @@
   "id": "fantasy-hauptmenue",
   "title": "Fantasy-Hauptmenü",
   "description": "Startbildschirm im Stil moderner Fantasy-Rollenspiele, passend zum Spielsystem (Pathfinder 2e, Midgard 5, andere): Hintergrund je Akt, Leiste mit Bereichen für Gruppe, Lore, Weltkarte, wichtige Personen und Aufträge, Notizen, Pause-Bildschirm. Alles über die Einstellungen anpassbar.",
-  "version": "1.24.0",
+  "version": "1.25.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"

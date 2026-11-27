@@ -1619,3 +1619,76 @@ body.fhm-szene-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * {
 #fantasy-hauptmenue.fhm-ueber-szene :is(.fhm-hintergrund, .fhm-nebel) { display: none !important; }
 #fantasy-hauptmenue.fhm-ueber-szene, #fantasy-hauptmenue.fhm-ueber-szene :is(.fhm-inhalt, .fhm-vignette, .fhm-partikel, .fhm-kopf, .fhm-menue) { pointer-events: none; }
 #fantasy-hauptmenue.fhm-ueber-szene :is(.fhm-menue li, .fhm-menue .fhm-unter, .fhm-ebenentitel, .fhm-seite > *, .fhm-panel, .fhm-fuss, .fhm-zu, .fhm-frei, .fhm-layoutleiste, .fhm-kopf > *) { pointer-events: auto; }
+
+/* ---------------------------------------------------------------- Smartphone */
+/* Fingergerechte Ziele (mindestens 44 px) auf Touch-Geräten */
+@media (pointer: coarse) {
+  #fantasy-hauptmenue :is(.fhm-eintrag, .fhm-spalte li button) { min-height: 44px; }
+  #fantasy-hauptmenue :is(.fhm-heim, .fhm-zurueck, .fhm-zu, .fhm-ton, .fhm-neu, .fhm-landkarte-knoepfe button, .fhm-auftraege-kopf nav button, .fhm-personen-kategorien button) { min-height: 44px; min-width: 44px; }
+  #fantasy-hauptmenue .fhm-eintrag:is(:hover, :focus) { transform: none; } /* kein Wegrutschen unter dem Finger */
+}
+@media (max-width: 900px) {
+  /* Ränder für Notch und Home-Leiste */
+  #fantasy-hauptmenue .fhm-inhalt { padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  #fantasy-hauptmenue .fhm-fuss { height: calc(48px + env(safe-area-inset-bottom)); padding: 0 16px env(safe-area-inset-bottom); }
+  #fantasy-hauptmenue .fhm-inhalt { bottom: calc(48px + env(safe-area-inset-bottom)); }
+  #fantasy-hauptmenue .fhm-tipp { font-size: 0.9rem; }
+  #fantasy-hauptmenue .fhm-tipp::before, #fantasy-hauptmenue .fhm-tipp::after { margin: 0 6px; }
+  /* Offener Bereich füllt den Schirm: Titel und Menü weg, der Bereich rollt in sich */
+  #fantasy-hauptmenue.fhm-im-bereich :is(.fhm-kopf, .fhm-menue, .fhm-freitexte) { display: none !important; }
+  #fantasy-hauptmenue.fhm-im-bereich .fhm-inhalt { overflow: hidden; }
+  #fantasy-hauptmenue.fhm-im-bereich .fhm-panel { grid-row: 1 / -1 !important; grid-column: 1 / -1 !important; margin: 0 !important; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 44px; }
+  #fantasy-hauptmenue .fhm-zu { top: max(8px, env(safe-area-inset-top)) !important; right: max(8px, env(safe-area-inset-right)) !important; }
+  /* Quest-Reiter: nebeneinander wischen statt über den Rand laufen */
+  #fantasy-hauptmenue .fhm-auftraege-kopf { flex-wrap: wrap; gap: 8px; }
+  #fantasy-hauptmenue .fhm-auftraege-kopf nav { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  #fantasy-hauptmenue .fhm-auftraege-kopf nav::-webkit-scrollbar { display: none; }
+  #fantasy-hauptmenue .fhm-auftraege-kopf nav button { flex: none; }
+  /* Lesefenster: Seitenliste oben statt daneben */
+  #fantasy-hauptmenue .fhm-panelkoerper { flex-direction: column; }
+  #fantasy-hauptmenue .fhm-panelkopf { padding: 10px 12px; gap: 8px; }
+  #fantasy-hauptmenue .fhm-panelkopf h2 { font-size: 1.2rem; letter-spacing: 0.08em; }
+}
+/* Querformat auf dem Handy: wenig Höhe, also kleinerer Titel und engere Einträge, alles rollt */
+@media (max-height: 520px) and (orientation: landscape) {
+  #fantasy-hauptmenue .fhm-titel { font-size: clamp(1.6rem, 9vh, 2.6rem) !important; }
+  #fantasy-hauptmenue .fhm-obertitel, #fantasy-hauptmenue .fhm-untertitel { font-size: 0.85rem !important; margin-top: 4px; }
+  #fantasy-hauptmenue .fhm-zier { margin-top: 6px; }
+  #fantasy-hauptmenue .fhm-eintrag { font-size: 1.05rem !important; padding-block: 4px; }
+  #fantasy-hauptmenue .fhm-inhalt { overflow-y: auto; }
+  #fantasy-hauptmenue .fhm-fuss { height: 40px; }
+  #fantasy-hauptmenue .fhm-inhalt { bottom: 40px; }
+}
+@media (max-width: 900px) {
+  /* Lesefenster auf dem Handy: ganzer Schirm, Bild oben statt daneben */
+  #fantasy-hauptmenue .fhm-leser { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  #fantasy-hauptmenue .fhm-leser-rahmen { height: 100%; }
+  #fantasy-hauptmenue .fhm-leser-kopf { padding: 10px 12px 10px 16px; }
+  #fantasy-hauptmenue .fhm-leser-koerper { flex: 1; flex-direction: column; overflow-y: auto; }
+  #fantasy-hauptmenue .fhm-leser-bild { width: 100%; max-height: 32vh; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--fhm-akzent) 40%, transparent); }
+  #fantasy-hauptmenue .fhm-leser-text { overflow: visible; padding: 16px 18px 20px; font-size: 1.05rem; }
+  #fantasy-hauptmenue .fhm-leser-zu { flex: none; width: 40px; height: 40px; }
+  #fantasy-hauptmenue .fhm-person-daten { flex-wrap: wrap; gap: 10px 18px; }
+}
+@media (pointer: coarse) {
+  #fantasy-hauptmenue .fhm-leser-zu { width: 44px; height: 44px; }
+  #fantasy-hauptmenue .fhm-leser-fuss button { min-height: 44px; }
+}
+@media (max-width: 900px) {
+  /* Lesefenster hat sein eigenes Schließen, das X des Bereichs würde darüber liegen */
+  #fantasy-hauptmenue:has(.fhm-leser) .fhm-zu { display: none !important; }
+  /* Quest-Reiter: rechts ausblenden, damit klar ist, dass man wischen kann */
+  #fantasy-hauptmenue .fhm-auftraege-kopf nav { mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 24px; }
+}
+@media (pointer: coarse) {
+  /* Kleine Knöpfe auf den gemalten Kartenplatten und an Personen: Trefferfläche größer als das Bild */
+  #fantasy-hauptmenue :is(.fhm-karte-knoepfe button, .fhm-zeichen) { position: relative; }
+  #fantasy-hauptmenue .fhm-zeichen::before { content: ""; position: absolute; inset: -10px; }
+  #fantasy-hauptmenue .fhm-karte-knoepfe { --fhm-tipp: 12px; }
+  #fantasy-hauptmenue .fhm-karte-knoepfe button { outline-offset: 2px; }
+  #fantasy-hauptmenue .fhm-karte-knoepfe button::before { content: ""; position: absolute; inset: calc(var(--fhm-tipp) * -1) -2px; }
+}
+/* Querformat: statt kleiner Rollfenster in der Liste rollt der ganze Bereich */
+@media (max-height: 520px) and (orientation: landscape) {
+  #fantasy-hauptmenue.fhm-im-bereich .fhm-panel :is(.fhm-karten, .fhm-personen-liste, .fhm-personen, .fhm-panelkoerper) { flex: none !important; overflow: visible !important; max-height: none !important; height: auto !important; mask-image: none !important; }
+}
