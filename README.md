@@ -73,7 +73,7 @@ Hooks: `fantasyHauptmenueGeoeffnet` (mit dem Wurzelelement) und `fantasyHauptmen
 
 ## Installieren
 
-`python3 foundry/hauptmenue/packen.py` erzeugt `foundry/fantasy-hauptmenue.zip`. Das ZIP so entpacken, dass `Data/modules/fantasy-hauptmenue/module.json` existiert, dann in der Welt unter „Module verwalten“ aktivieren. Für Installation und Updates über eine Manifest-URL fehlen in `module.json` noch `manifest` und `download`, sobald das Modul in einem öffentlichen Repo liegt.
+`python3 hauptmenue/packen.py` erzeugt `hauptmenue/fantasy-hauptmenue.zip`. Das ZIP so entpacken, dass `Data/modules/fantasy-hauptmenue/module.json` existiert, dann in der Welt unter „Module verwalten“ aktivieren. Für Installation und Updates über eine Manifest-URL fehlen in `module.json` noch `manifest` und `download`, sobald das Modul in einem öffentlichen Repo liegt.
 
 ## Ohne Neuladen
 
@@ -94,13 +94,13 @@ Die Makros liegen als JSON in `packs-quelle/makros/`; daraus entsteht `packs/mak
 
 ```bash
 npm install @foundryvtt/foundryvtt-cli
-node foundry/hauptmenue/werkzeuge/makros_bauen.mjs node_modules/@foundryvtt/foundryvtt-cli
+node hauptmenue/werkzeuge/makros_bauen.mjs node_modules/@foundryvtt/foundryvtt-cli
 ```
 
 ## Testen
 
 ```bash
-node foundry/hauptmenue/test/hauptmenue_test.mjs
+node hauptmenue/test/hauptmenue_test.mjs
 ```
 
 Läuft mit Playwright gegen eine kleine Foundry-Attrappe (`test/attrappe.js`) direkt auf den Quelldateien. Ein Ordner als Argument speichert Bildschirmfotos.

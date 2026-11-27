@@ -1,5 +1,5 @@
 // Prüft das Fantasy-Hauptmenü gegen eine Foundry-Attrappe (Playwright).
-// Aufruf:  node foundry/hauptmenue/test/hauptmenue_test.mjs [Ordner für Bildschirmfotos]
+// Aufruf:  node hauptmenue/test/hauptmenue_test.mjs [Ordner für Bildschirmfotos]
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
