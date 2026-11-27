@@ -20,6 +20,6 @@ node test/mobil_test.mjs        # Smartphones (Hoch-/Querformat, Touch)
 
 Playwright gegen eine Foundry-Attrappe (`test/attrappe.js`), direkt auf den Quelldateien.
 
-## Veröffentlichen
+## Einspielen
 
-Version in `module.json` erhöhen, `python3 packen.py`. Manifest- und Download-Adresse fehlen in `module.json` noch.
+`python3 einspielen.py` kopiert das Modul in den Foundry-Datenordner des eigenen Servers (Standard `%LOCALAPPDATA%\FoundryVTT\Data\modules\fantasy-hauptmenue`, Sicherung in `.einspielen-sicherung/`). Nur auf ausdrücklichen Wunsch, nie während einer laufenden Spielsitzung. Neue Version: `version` in `module.json` erhöhen. Kein `manifest`/`download` eintragen, solange nur eingespielt wird. Keine persönlichen Pfade oder Namen ins Repo schreiben, es ist öffentlich.

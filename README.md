@@ -73,7 +73,7 @@ Hooks: `fantasyHauptmenueGeoeffnet` (mit dem Wurzelelement) und `fantasyHauptmen
 
 ## Installieren
 
-`python3 packen.py` erzeugt `fantasy-hauptmenue.zip`. Das ZIP so entpacken, dass `Data/modules/fantasy-hauptmenue/module.json` existiert, dann in der Welt unter „Module verwalten“ aktivieren. Für Installation und Updates über eine Manifest-URL fehlen in `module.json` noch `manifest` und `download`, sobald das Modul in einem öffentlichen Repo liegt.
+Auf dem eigenen Foundry-Server: `python3 einspielen.py` kopiert das Modul nach `%LOCALAPPDATA%\FoundryVTT\Data\modules\fantasy-hauptmenue` (anderer Ort als Argument oder in `HAUPTMENUE_ZIEL`) und sichert den vorherigen Stand. Danach in der Welt unter „Module verwalten“ aktivieren bzw. die Welt neu laden. Alternativ erzeugt `python3 packen.py` das Paket `fantasy-hauptmenue.zip`; so entpacken, dass `Data/modules/fantasy-hauptmenue/module.json` existiert.
 
 ## Ohne Neuladen
 
