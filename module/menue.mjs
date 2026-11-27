@@ -2,7 +2,7 @@
 import { ARTEN, FREITEXTE, SCHRIFTPLAETZE, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
 import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
-import { akteurOeffnen, besitzer, gruppenAkteure, spielerVon } from "./akteure.mjs";
+import { akteurOeffnen, besitzer, charakterOeffnen, eigenerCharakter, gruppenAkteure, istHandy, spielerVon } from "./akteure.mjs";
 import { BEREICHE, SYSTEMKARTE, systemkarteDa, bereichKlick, bereichZeichnen, kartenRaster, leserSchliessen } from "./bereiche.mjs";
 import { effektAktiv, konturSvg, textSchatten, titelFilter } from "./texteffekte.mjs";
 import { PROFILE, begriff, effekteWirksam, istPixelschrift, schriften, stilVon } from "./stile.mjs";
@@ -17,7 +17,7 @@ function darfSehen(e, nutzer) {
   if (!e.aktiv) return false;
   if (e.sichtbar === "sl" && !nutzer.isGM) return false;
   if (e.sichtbar === "spieler" && nutzer.isGM) return false;
-  if (e.art === "charakter" && !nutzer.character) return false;
+  if (e.art === "charakter" && !eigenerCharakter(nutzer)) return false;
   if (ARTEN[e.art].ziel && !e.ziel) return false;
   return true;
 }
@@ -27,7 +27,14 @@ export function sichtbareEintraege(k, nutzer = game.user) {
   const oben = [];
   let menue = null;
   const ohneFortsetzen = fortsetzenGesperrt(k, nutzer);
-  for (const e of k.eintraege) {
+  // Handy: „Mein Charakter“ gehört ins Menü (statt eines schwebenden Knopfs), auch wenn er nicht eingetragen ist
+  let eintraege = k.eintraege;
+  if (istHandy() && !eintraege.some((e) => e.art === "charakter" && e.aktiv)) {
+    const nach = eintraege.findIndex((e) => e.art === "fortsetzen" && !e.ebene);
+    const neu = { art: "charakter", name: "", ziel: "", sichtbar: "alle", aktiv: true, ebene: 0 };
+    eintraege = nach >= 0 ? [...eintraege.slice(0, nach + 1), neu, ...eintraege.slice(nach + 1)] : [neu, ...eintraege];
+  }
+  for (const e of eintraege) {
     if (ohneFortsetzen && e.art === "fortsetzen") continue;
     if (e.ebene === 1) { if (menue && darfSehen(e, nutzer)) menue.kinder.push(e); continue; }
     menue = null;
@@ -608,7 +615,7 @@ async function ausfuehren(e) {
     case "untermenue": return ebeneWechseln(e);
     case "karte": if (e.ziel === SYSTEMKARTE) return systemkarteOeffnen(); return bereichOeffnen(e);
     case "gruppe": case "spalten": case "personen": case "auftraege": return bereichOeffnen(e);
-    case "charakter": return akteurOeffnen(game.user.character);
+    case "charakter": return charakterOeffnen();
     case "akteur": { const a = await fromUuid(e.ziel); return a ? akteurOeffnen(a) : fehlt(e); }
     case "journal": return offen?.k.journalAnzeige === "menue" ? journalZeigen(e) : journalFenster(e);
     case "szene": { const s = await fromUuid(e.ziel); if (!s) return fehlt(e); await schliessen(); return s.view(); }

@@ -43,6 +43,24 @@ export const darfSehen = (a) => a?.testUserPermission?.(game.user, "LIMITED") ??
 export const darfBearbeiten = (a) => a?.testUserPermission?.(game.user, "OWNER") ?? false;
 
 /** Bogen öffnen (erscheint über der Startseite); ohne Leserecht nur das Bild. */
+/** Eigener Charakter: zugewiesener, sonst der einzige eigene Spielercharakter (Spielleitung: nur zugewiesen) */
+export function eigenerCharakter(nutzer = game.user) {
+  if (nutzer?.character) return nutzer.character;
+  if (nutzer?.isGM) return null;
+  const typen = ["character", "abenteurer"];
+  const eigene = (game.actors?.contents ?? [...(game.actors ?? [])]).filter((a) => typen.includes(a?.type) && (a.testUserPermission?.(nutzer, "OWNER") ?? a.isOwner));
+  return eigene.length === 1 ? eigene[0] : null;
+}
+
+/** Auf dem Handy (Touch, schmal)? */
+export const istHandy = () => (globalThis.matchMedia?.("(pointer: coarse)").matches ?? false) && Math.min(innerWidth, screen?.width || innerWidth) < 820;
+
+/** „Mein Charakter“: auf dem Handy der Handy-Bogen des Systems (Midgard 5 CMT), sonst der normale Bogen */
+export function charakterOeffnen() {
+  if (istHandy() && typeof game.midgard?.handyBogen === "function") return game.midgard.handyBogen();
+  return akteurOeffnen(eigenerCharakter());
+}
+
 export function akteurOeffnen(a) {
   if (!a) return;
   if (darfSehen(a)) return a.sheet?.render(true);

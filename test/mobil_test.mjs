@@ -57,6 +57,41 @@ for (const [name, geraet] of Object.entries(GERAETE)) {
   await page.close();
 }
 
+// Frei platzierte Texte (Desktop-Lage): auf dem Handy über dem Menü im Fluss, nichts überlappt
+for (const [name, geraet] of [["hoch", GERAETE.hoch], ["quer", GERAETE.quer]]) {
+  const page = await seite({ geraet, vorher: konf(', titel: "Wie Helden\\ngemacht werden", obertitel: "Midgard", textLage: { ober: { x: 50, y: 12, anker: "mitte" }, titel: { x: 55, y: 22, anker: "mitte" }, unter: { x: 50, y: 40, anker: "mitte" } }') + 'document.body.insertAdjacentHTML("beforeend", \'<button class="midgard-handy-knopf" style="position:fixed;right:10px;bottom:10px;z-index:200">Mein Charakter</button>\');' });
+  await page.waitForTimeout(900);
+  const r = await page.evaluate(() => {
+    const rect = (e) => e.getBoundingClientRect();
+    const texte = [...document.querySelectorAll(".fhm-frei")].map(rect), menue = [...document.querySelectorAll(".fhm-eintrag")].map(rect);
+    const schneidet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    return { texte: texte.length, ueberlapp: texte.some((t) => menue.some((m) => schneidet(t, m))), ueber: Math.max(...texte.map((t) => t.bottom)) <= Math.min(...menue.map((m) => m.top)) + 1, breit: texte.every((t) => t.right <= innerWidth + 1 && t.left >= -1), knopf: getComputedStyle(document.querySelector(".midgard-handy-knopf")).display === "none" };
+  });
+  pruefe(r.texte === 3 && !r.ueberlapp && r.ueber && r.breit, `${name}: frei platzierte Texte stehen über dem Menü, ohne Überlappung ${JSON.stringify(r)}`);
+  pruefe(r.knopf, `${name}: Midgard-Knopf „Mein Charakter“ ist ausgeblendet, solange die Startseite offen ist`);
+  if (FOTOS) await page.screenshot({ path: join(FOTOS, `mobil-${name}-frei.png`) });
+  await page.close();
+}
+
+// „Mein Charakter“ als Menüpunkt (Handy-Bogen des Systems), Menü zentriert unter dem Titel
+{
+  const page = await seite({ geraet: GERAETE.hoch, vorher: `window.__handyBogen = 0; game.midgard = { handyBogen: () => window.__handyBogen++ }; ${konf()}` });
+  await page.waitForTimeout(900);
+  const m = await page.evaluate(() => {
+    const arten = [...document.querySelectorAll(".fhm-eintrag")].map((b) => b.dataset.art);
+    const mitte = innerWidth / 2;
+    const versatz = [...document.querySelectorAll(".fhm-eintrag, .fhm-titel")].map((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mitte); });
+    const titelUnten = document.querySelector(".fhm-titel").getBoundingClientRect().bottom, menueOben = document.querySelector(".fhm-eintrag").getBoundingClientRect().top;
+    return { arten: arten.slice(0, 3).join(), versatz: Math.max(...versatz), unter: menueOben > titelUnten };
+  });
+  pruefe(m.arten === "fortsetzen,charakter,gruppe", `Handy: „Mein Charakter“ steht als Menüpunkt nach „Fortsetzen“ (${m.arten})`);
+  pruefe(m.versatz < 3 && m.unter, `Handy: Titel und Menü zentriert, Menü unter dem Titel (größter Versatz ${m.versatz.toFixed(1)} px)`);
+  await page.tap('.fhm-eintrag[data-art="charakter"]');
+  pruefe(await page.evaluate(() => window.__handyBogen === 1), "„Mein Charakter“ öffnet den Handy-Bogen des Systems");
+  if (FOTOS) await page.screenshot({ path: join(FOTOS, "mobil-hoch-zentriert.png") });
+  await page.close();
+}
+
 // Weltkarte: zwei Finger zoomen (Pinch), ein Finger verschiebt
 {
   const page = await seite({ geraet: GERAETE.hoch, vorher: konf() });

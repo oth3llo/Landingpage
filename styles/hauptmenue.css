@@ -1701,3 +1701,32 @@ body.fhm-szene-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * {
 #fantasy-hauptmenue .fhm-kartenreiter button[aria-pressed="true"] { color: var(--fhm-akzent); border-color: var(--fhm-akzent); }
 #fantasy-hauptmenue .fhm-bereich-leer-mit-knopf { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 @media (pointer: coarse) { #fantasy-hauptmenue .fhm-kartenreiter button { min-height: 44px; } }
+
+/* Schmale Fenster: frei platzierte Texte verlieren ihre Prozent-Lage (die gilt für den Desktop) und stehen über dem Menü im Fluss */
+@media (max-width: 900px) {
+  #fantasy-hauptmenue .fhm-inhalt:has(> .fhm-freitexte) { grid-template-rows: auto auto auto 1fr !important; }
+  #fantasy-hauptmenue .fhm-inhalt:has(> .fhm-freitexte) > .fhm-kopf:not(.fhm-freitexte) { grid-row: 1 !important; }
+  #fantasy-hauptmenue .fhm-inhalt > .fhm-freitexte { position: static !important; inset: auto !important; grid-row: 2 !important; grid-column: 1 / -1 !important; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  #fantasy-hauptmenue .fhm-inhalt:has(> .fhm-freitexte) > .fhm-menue { grid-row: 3 !important; }
+  #fantasy-hauptmenue .fhm-inhalt:has(> .fhm-freitexte) > .fhm-seite { grid-row: 4 !important; }
+  #fantasy-hauptmenue .fhm-frei { position: static !important; transform: none !important; max-width: 100%; width: auto; text-align: center !important; }
+  #fantasy-hauptmenue .fhm-frei :is(.fhm-zier, .fhm-logo) { margin-inline: auto !important; }
+  #fantasy-hauptmenue .fhm-frei .fhm-logo { width: auto !important; max-width: 100% !important; max-height: 26vh !important; }
+}
+/* Knopf „Mein Charakter“ des Midgard-Systems auf dem Handy: solange die Startseite offen ist, hat sie das Menü */
+body.fhm-ohne-oberflaeche .midgard-handy-knopf { display: none !important; }
+
+/* Handy: Titel und Menü zentriert untereinander */
+@media (max-width: 900px) {
+  #fantasy-hauptmenue .fhm-kopf { text-align: center !important; justify-self: stretch; }
+  #fantasy-hauptmenue :is(.fhm-zier, .fhm-logo) { margin-inline: auto !important; }
+  #fantasy-hauptmenue .fhm-menue { justify-self: center !important; align-self: start !important; width: 100%; text-align: center; }
+  #fantasy-hauptmenue .fhm-menue ul { align-items: center; }
+  #fantasy-hauptmenue .fhm-menue li { width: 100%; display: flex; justify-content: center; }
+  #fantasy-hauptmenue .fhm-eintrag { width: auto !important; max-width: 100%; justify-content: center !important; flex-direction: row !important; padding: 8px 20px !important; text-align: center; }
+  #fantasy-hauptmenue .fhm-eintrag > i, #fantasy-hauptmenue .fhm-marke { display: none !important; }
+  #fantasy-hauptmenue .fhm-eintrag::before { background: radial-gradient(ellipse at center, var(--fhm-akzent-zart), transparent 70%) !important; border: 0 !important; transform-origin: center !important; }
+  #fantasy-hauptmenue :is(.fhm-ebenentitel, .fhm-unter) { text-align: center; align-items: center !important; padding-left: 0 !important; }
+  #fantasy-hauptmenue .fhm-linie { margin-inline: auto; }
+}
+#fantasy-hauptmenue, #fantasy-hauptmenue * { -webkit-tap-highlight-color: transparent; }
