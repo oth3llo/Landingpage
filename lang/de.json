@@ -540,6 +540,17 @@
       "spieler": "für Spieler ausblenden",
       "alle": "für alle ausblenden (auch Spielleitung)",
       "aus": "nicht ausblenden"
+    },
+    "Tisch": {
+      "Knopf": "Tischmodus: Spieler bleiben im Hauptmenü und sehen nur nach",
+      "KnopfAn": "Tischmodus an",
+      "KnopfAus": "Tischmodus aus",
+      "AnSL": "Tischmodus an: Spieler bleiben im Hauptmenü und können nichts eintragen.",
+      "AusSL": "Tischmodus aus: Spieler haben wieder den gewohnten Zugriff auf Foundry.",
+      "An": "Am Tisch: Hier siehst du alles nach, gewürfelt und notiert wird am Tisch.",
+      "Aus": "Die Spielleitung hat den Tischmodus beendet. Mit „Fortsetzen“ geht es zu Foundry.",
+      "Marke": "Am Tisch",
+      "MarkeHinweis": "Tischmodus der Spielleitung: nur nachsehen, nichts eintragen"
     }
   }
 }

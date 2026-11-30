@@ -273,6 +273,18 @@
 }
 #fantasy-hauptmenue .fhm-ton { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--fhm-linie); margin-right: 8px; transition: color 0.2s, border-color 0.2s; }
 #fantasy-hauptmenue .fhm-ton:hover { color: var(--fhm-akzent); border-color: var(--fhm-akzent); }
+/* Tischmodus: Umschalter der Spielleitung und Marke für Spieler im Fuß */
+#fantasy-hauptmenue .fhm-tischknopf, #fantasy-hauptmenue .fhm-tischmarke {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: 16px;
+  border: 1px solid var(--fhm-linie); font: 0.8rem var(--fhm-tag-schrift); letter-spacing: 0.06em; color: var(--fhm-text);
+  background: rgba(0, 0, 0, 0.35); transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+#fantasy-hauptmenue .fhm-tischknopf { cursor: pointer; }
+#fantasy-hauptmenue .fhm-tischknopf:hover, #fantasy-hauptmenue .fhm-tischknopf:focus-visible { color: var(--fhm-akzent); border-color: var(--fhm-akzent); }
+#fantasy-hauptmenue .fhm-tischknopf.fhm-an, #fantasy-hauptmenue .fhm-tischmarke { border-color: var(--fhm-akzent); color: var(--fhm-akzent); background: color-mix(in srgb, var(--fhm-akzent) 16%, rgba(0, 0, 0, 0.45)); }
+#fantasy-hauptmenue .fhm-notizblock.fhm-nur-lesen .fhm-notiz-text { white-space: pre-wrap; margin: 0; line-height: 1.5; }
+/* Foundrys eigenes Menü (Esc) gibt es im Tischmodus für Spieler nicht */
+body.fhm-tisch #menu { display: none !important; }
 
 /* ---------------------------------------------------------------- Lesefeld (Journal im Menü) */
 #fantasy-hauptmenue .fhm-panel[hidden] { display: none; }
@@ -1624,7 +1636,7 @@ body.fhm-szene-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * {
 /* Fingergerechte Ziele (mindestens 44 px) auf Touch-Geräten */
 @media (pointer: coarse) {
   #fantasy-hauptmenue :is(.fhm-eintrag, .fhm-spalte li button) { min-height: 44px; }
-  #fantasy-hauptmenue :is(.fhm-heim, .fhm-zurueck, .fhm-zu, .fhm-ton, .fhm-neu, .fhm-landkarte-knoepfe button, .fhm-auftraege-kopf nav button, .fhm-personen-kategorien button) { min-height: 44px; min-width: 44px; }
+  #fantasy-hauptmenue :is(.fhm-heim, .fhm-zurueck, .fhm-zu, .fhm-ton, .fhm-tischknopf, .fhm-neu, .fhm-landkarte-knoepfe button, .fhm-auftraege-kopf nav button, .fhm-personen-kategorien button) { min-height: 44px; min-width: 44px; }
   #fantasy-hauptmenue .fhm-eintrag:is(:hover, :focus) { transform: none; } /* kein Wegrutschen unter dem Finger */
 }
 @media (max-width: 900px) {

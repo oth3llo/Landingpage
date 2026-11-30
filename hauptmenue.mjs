@@ -3,6 +3,7 @@ import { MODUL_ID, STANDARD, bereicheErgaenzen, istVideo, konfigurationLesen, t,
 import { bereichZeigen, istOffen, oeffnen, oeffnungsgrund, schliessen } from "./module/menue.mjs";
 import { KonfigFenster } from "./module/konfig-fenster.mjs";
 import { SchriftenFenster, schriftenEinbinden } from "./module/schriftimport.mjs";
+import { EINSTELLUNG as TISCH, gesperrt, steuerungEinbauen, tischAn, tischSetzen } from "./module/tisch.mjs";
 
 const SITZUNG = `${MODUL_ID}.gezeigt`;
 
@@ -26,6 +27,8 @@ Hooks.once("init", () => {
     name: "HAUPTMENUE.Einstellung.Sparsam", hint: "HAUPTMENUE.Einstellung.SparsamHinweis",
     scope: "client", config: true, type: Boolean, default: false,
   });
+  // Tischmodus: Spieler bleiben im Hauptmenü und sehen nur nach (Knopf für die Spielleitung in der Werkzeugleiste)
+  game.settings.register(MODUL_ID, TISCH, { scope: "world", config: false, type: Boolean, default: false, onChange: (an) => tischGeaendert(an) });
   game.keybindings.register(MODUL_ID, "umschalten", {
     name: "HAUPTMENUE.Einstellung.Taste", hint: "HAUPTMENUE.Einstellung.TasteHinweis",
     editable: [{ key: "KeyM", modifiers: ["Shift"] }],
@@ -33,6 +36,24 @@ Hooks.once("init", () => {
     onDown: () => { if (!istOffen()) oeffnen(); else if (game.user.isGM) schliessen(); return true; },
   });
 });
+
+Hooks.on("getSceneControlButtons", (controls) => steuerungEinbauen(controls, t("Tisch.Knopf")));
+// Foundrys eigenes Menü (Esc ohne offenes Fenster: Einstellungen, Abmelden …) gibt es im Tischmodus nicht
+Hooks.on("renderMainMenu", (app) => { if (gesperrt()) app.close?.(); });
+
+/** Tischmodus geändert (Foundry meldet das allen Clients): Startseite öffnen bzw. neu aufbauen, Knopf nachziehen. */
+function tischGeaendert(an) {
+  document.body.classList.toggle("fhm-tisch", gesperrt());
+  Hooks.callAll("fantasyHauptmenueTischmodus", !!an);
+  if (game.user.isGM) {
+    try { ui.controls?.render?.(); } catch { /* ältere Foundry */ }
+    ui.notifications?.info(t(an ? "Tisch.AnSL" : "Tisch.AusSL"));
+    return;
+  }
+  if (ausgenommen()) return;
+  ui.notifications?.info(t(an ? "Tisch.An" : "Tisch.Aus"));
+  if (an && !istOffen()) oeffnen(null, { grund: "tisch" }); // offene Startseite baut sich über updateSetting selbst neu auf
+}
 
 // Früh (vor dem Aufbau der Spielfläche): Vorhang mit dem Hintergrund zeigen und das Bild vorladen,
 // damit beim Betreten der Welt nicht erst die Szene aufblitzt und die Startseite ohne Wartezeit erscheint.
@@ -83,8 +104,9 @@ Hooks.once("ready", async () => {
     }
   }
   const modul = game.modules.get(MODUL_ID);
-  if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle, aktSetzen, bereich: bereichZeigen };
+  if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle, aktSetzen, bereich: bereichZeigen, tischModus: tischAn, tischSetzen, gesperrt: () => gesperrt() };
   szeneAnwenden();
+  document.body.classList.toggle("fhm-tisch", gesperrt());
   game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen" && !ausgenommen()) oeffnen(); });
   if (sollBeimStartZeigen()) {
     try { sessionStorage.setItem(SITZUNG, "1"); } catch { /* privates Fenster */ }
@@ -103,6 +125,7 @@ Hooks.once("ready", async () => {
 });
 
 function sollBeimStartZeigen() {
+  if (gesperrt()) return true; // Tischmodus: Spieler landen immer im Hauptmenü
   if (game.settings.get(MODUL_ID, "ueberspringen") || ausgenommen()) return false;
   const k = konfigurationLesen();
   if (k.anzeigen === "aus") return false;

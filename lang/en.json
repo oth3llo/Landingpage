@@ -541,6 +541,17 @@
       "spieler": "hide for players",
       "alle": "hide for everyone (GM too)",
       "aus": "do not hide"
+    },
+    "Tisch": {
+      "Knopf": "Table mode: players stay in the main menu and can only look things up",
+      "KnopfAn": "Table mode on",
+      "KnopfAus": "Table mode off",
+      "AnSL": "Table mode on: players stay in the main menu and cannot change anything.",
+      "AusSL": "Table mode off: players have their usual access to Foundry again.",
+      "An": "At the table: look everything up here; dice and notes stay at the table.",
+      "Aus": "The GM ended table mode. Use “Continue” to get to Foundry.",
+      "Marke": "At the table",
+      "MarkeHinweis": "Table mode set by the GM: look up only, no changes"
     }
   }
 }

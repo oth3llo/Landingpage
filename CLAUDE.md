@@ -16,6 +16,7 @@ Das Spielsystem Midgard 5 liegt getrennt in `oth3llo/Midgard`; hier keine system
 ```bash
 node test/hauptmenue_test.mjs
 node test/mobil_test.mjs        # Smartphones (Hoch-/Querformat, Touch)
+node test/tisch_test.mjs        # Tischmodus (Spieler bleiben im Menü, nur lesen)
 ```
 
 Playwright gegen eine Foundry-Attrappe (`test/attrappe.js`), direkt auf den Quelldateien.

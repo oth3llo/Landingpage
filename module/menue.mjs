@@ -6,6 +6,7 @@ import { akteurOeffnen, besitzer, charakterOeffnen, eigenerCharakter, gruppenAkt
 import { BEREICHE, SYSTEMKARTE, systemkarteDa, bereichKlick, bereichZeichnen, kartenRaster, leserSchliessen } from "./bereiche.mjs";
 import { effektAktiv, konturSvg, textSchatten, titelFilter } from "./texteffekte.mjs";
 import { PROFILE, begriff, effekteWirksam, istPixelschrift, schriften, stilVon } from "./stile.mjs";
+import { AUSGEBLENDET, gesperrt, tischAn, tischSetzen } from "./tisch.mjs";
 
 export { el };
 let offen = null; // { wurzel, k, stopp: [], musik, ... }
@@ -27,22 +28,29 @@ export function sichtbareEintraege(k, nutzer = game.user) {
   const oben = [];
   let menue = null;
   const ohneFortsetzen = fortsetzenGesperrt(k, nutzer);
-  // Handy: „Mein Charakter“ gehört ins Menü (statt eines schwebenden Knopfs), auch wenn er nicht eingetragen ist
+  const tisch = gesperrt(nutzer);
+  // Handy und Tischmodus: „Mein Charakter“ gehört ins Menü (statt eines schwebenden Knopfs), auch wenn er nicht eingetragen ist
   let eintraege = k.eintraege;
-  if (istHandy() && !eintraege.some((e) => e.art === "charakter" && e.aktiv)) {
+  if ((istHandy() || tisch) && !eintraege.some((e) => e.art === "charakter" && e.aktiv)) {
     const nach = eintraege.findIndex((e) => e.art === "fortsetzen" && !e.ebene);
     const neu = { art: "charakter", name: "", ziel: "", sichtbar: "alle", aktiv: true, ebene: 0 };
     eintraege = nach >= 0 ? [...eintraege.slice(0, nach + 1), neu, ...eintraege.slice(nach + 1)] : [neu, ...eintraege];
   }
   for (const e of eintraege) {
     if (ohneFortsetzen && e.art === "fortsetzen") continue;
+    if (tisch && AUSGEBLENDET.has(e.art)) continue; // Tischmodus: nichts, was zu Foundrys Oberfläche führt
     if (e.ebene === 1) { if (menue && darfSehen(e, nutzer)) menue.kinder.push(e); continue; }
     menue = null;
     if (!darfSehen(e, nutzer)) continue;
     if (e.art === "untermenue") { menue = { ...e, kinder: [] }; oben.push(menue); }
     else oben.push(e);
   }
-  return oben.filter((e) => e.art !== "untermenue" || e.kinder.length);
+  const baum = oben.filter((e) => e.art !== "untermenue" || e.kinder.length);
+  // Tischmodus: „Spiel verlassen“ immer erreichbar, auch wenn die Spielleitung den Eintrag nicht angelegt hat
+  if (tisch && !baum.some((e) => e.art === "abmelden" || e.kinder?.some((x) => x.art === "abmelden"))) {
+    baum.push({ art: "abmelden", name: "", ziel: "", sichtbar: "alle", aktiv: true, ebene: 0 });
+  }
+  return baum;
 }
 
 /**
@@ -151,6 +159,9 @@ function fuss(k) {
     el("span", { class: "fhm-info", text: [game.world?.title, sys].filter(Boolean).join(" · ") }),
     tippEl,
     el("span", { class: "fhm-tasten" },
+      game.user?.isGM ? el("button", { type: "button", class: `fhm-tischknopf${tischAn() ? " fhm-an" : ""}`, "data-aktion": "tisch", "aria-pressed": String(tischAn()), title: t("Tisch.Knopf") },
+        icon("fa-solid fa-chess-board"), el("span", { text: t(tischAn() ? "Tisch.KnopfAn" : "Tisch.KnopfAus") })) : null,
+      gesperrt() ? el("span", { class: "fhm-tischmarke", title: t("Tisch.MarkeHinweis") }, icon("fa-solid fa-chess-board"), el("span", { text: t("Tisch.Marke") })) : null,
       musikQuelle(k) && k.position !== "leiste" ? el("button", { type: "button", class: "fhm-ton", "data-aktion": "ton", title: t("Stumm"), "aria-label": t("Stumm") }, icon("fa-solid fa-volume-high")) : null));
 }
 
@@ -278,7 +289,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   offen.stopp.push(() => Hooks.off("updateScene", szeneHaken));
   // Einstellungen geändert (Foundry verteilt sie an alle Clients): Startseite ohne Neuladen neu aufbauen
   const einst = Hooks.on("updateSetting", (s) => {
-    if (s?.key !== `${MODUL_ID}.konfiguration` || !offen || offen.vorschau) return;
+    if (![`${MODUL_ID}.konfiguration`, `${MODUL_ID}.tischModus`].includes(s?.key) || !offen || offen.vorschau) return;
     clearTimeout(takt);
     takt = setTimeout(() => neuAufbauen(), 60);
   });
@@ -550,6 +561,7 @@ async function startszeneVerlassen(k) {
 
 export async function schliessen() {
   if (!offen) return;
+  if (gesperrt() && !offen.vorschau && !offen.nurBereich) return; // Tischmodus: Spieler bleiben auf der Startseite
   const o = offen;
   offen = null;
   startszeneVerlassen(o.k);
@@ -604,7 +616,8 @@ function aktion(name, knopf) {
   if (name === "heim") { if (offen?.ebene) ebeneWechseln(null); else panelSchliessen(); }
   // X oben rechts: nur sichtbar, solange ein Bereich offen ist; schließt ihn
   if (name === "zu") panelSchliessen();
-  if (name === "journalOeffnen") offen?.journal?.sheet.render(true);
+  if (name === "journalOeffnen" && !gesperrt()) offen?.journal?.sheet.render(true);
+  if (name === "tisch" && game.user.isGM) tischSetzen();
 }
 
 async function ausfuehren(e) {
@@ -617,7 +630,7 @@ async function ausfuehren(e) {
     case "gruppe": case "spalten": case "personen": case "auftraege": return bereichOeffnen(e);
     case "charakter": return charakterOeffnen();
     case "akteur": { const a = await fromUuid(e.ziel); return a ? akteurOeffnen(a) : fehlt(e); }
-    case "journal": return offen?.k.journalAnzeige === "menue" ? journalZeigen(e) : journalFenster(e);
+    case "journal": return offen?.k.journalAnzeige === "menue" || gesperrt() ? journalZeigen(e) : journalFenster(e); // Tischmodus: nur das Lesefeld
     case "szene": { const s = await fromUuid(e.ziel); if (!s) return fehlt(e); await schliessen(); return s.view(); }
     case "makro": { const m = await fromUuid(e.ziel); return m ? m.execute() : fehlt(e); }
     case "url": return window.open(e.ziel, "_blank", "noopener");
@@ -670,7 +683,7 @@ async function journalZeigen(e) {
     el("div", { class: "fhm-panelkopf" },
       el("button", { type: "button", class: "fhm-zurueck", "data-aktion": "zurueck" }, icon("fa-solid fa-chevron-left"), el("span", { text: t("Zurueck") })),
       el("h2", { text: beschriftung(e) === t("Art.journal") ? doc.name : beschriftung(e) }),
-      el("button", { type: "button", class: "fhm-zurueck", "data-aktion": "journalOeffnen" }, el("span", { text: t("ImJournalOeffnen") }), icon("fa-solid fa-up-right-from-square"))),
+      gesperrt() ? el("span") : el("button", { type: "button", class: "fhm-zurueck", "data-aktion": "journalOeffnen" }, el("span", { text: t("ImJournalOeffnen") }), icon("fa-solid fa-up-right-from-square"))),
     el("div", { class: "fhm-panelkoerper" }, seiten.length > 1 ? liste : null, inhalt));
   panel.hidden = false;
   offen.wurzel.classList.add("fhm-liest");

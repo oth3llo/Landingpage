@@ -4,6 +4,7 @@
 import { BEZIEHUNGEN, MODUL_ID, QUESTSTATUS, STATUS, konfigurationLesen, t, wirksam } from "./konfiguration.mjs";
 import { anreichern, el, icon, textAus, uuidListe } from "./dom.mjs";
 import { begriff } from "./stile.mjs";
+import { gesperrt } from "./tisch.mjs";
 import { spielerVon, akteurHolen, akteurOeffnen, besitzer, darfBearbeiten, darfSehen, gruppenAkteure, gruppenNotiz, gruppenNotizSchreiben, notizLesen, notizSchreiben, persoenlicheNotiz, steckbrief } from "./akteure.mjs";
 
 export const BEREICHE = ["gruppe", "spalten", "karte", "personen", "auftraege"];
@@ -46,7 +47,7 @@ function gruppeBereich({ k }) {
     const spieler = spielerVon(a, k);
     const p = k.portraits[a.uuid];
     const da = spieler.some((u) => u.active);
-    const eigen = darfBearbeiten(a);
+    const eigen = darfBearbeiten(a) && !gesperrt(); // Tischmodus: der eigene Bogen ist nur zum Ansehen
     return el("article", { class: `fhm-karte${eigen ? " fhm-eigen" : ""}`, style: { "--fhm-i": String(i) } },
       el("div", { class: "fhm-karte-innen" },
         el("div", { class: "fhm-karte-fenster", style: fensterStil }, el("img", { class: "fhm-karte-bild", src: p?.bild || a.img || "icons/svg/mystery-man.svg", alt: "",
@@ -74,7 +75,7 @@ function gruppeBereich({ k }) {
           el("div", { class: "fhm-karte-knoepfe" },
             el("button", { type: "button", "data-bereich-aktion": "bogen", "data-uuid": a.uuid },
               icon(eigen ? "fa-solid fa-pen-to-square" : "fa-solid fa-scroll"), el("span", { text: eigen ? t("Bereich.BogenBearbeiten") : t("Bereich.BogenAnsehen") })),
-            el("button", { type: "button", "data-bereich-aktion": "notizen", "data-uuid": a.uuid, class: notizLesen(a.uuid) ? "fhm-hat-notiz" : null },
+            gesperrt() && !notizLesen(a.uuid) ? null : el("button", { type: "button", "data-bereich-aktion": "notizen", "data-uuid": a.uuid, class: notizLesen(a.uuid) ? "fhm-hat-notiz" : null },
               icon("fa-solid fa-feather-pointed"), el("span", { text: t("Bereich.Notizen") }))))));
   }));
 }
@@ -109,7 +110,7 @@ async function karteBereich({ eintrag, zustand }) {
   if (!doc) return leer(t("ZielFehlt", { name: t("Art.karte") }));
   if (!bilder.length) {
     return el("div", { class: "fhm-bereich-leer-mit-knopf" }, leer(t("Bereich.KarteKeinBild")),
-      el("button", { type: "button", class: "fhm-neu", "data-bereich-aktion": "journal-ganz", "data-uuid": doc.uuid }, icon("fa-solid fa-book-open"), el("span", { text: t("ImJournalOeffnen") })));
+      gesperrt() ? null : el("button", { type: "button", class: "fhm-neu", "data-bereich-aktion": "journal-ganz", "data-uuid": doc.uuid }, icon("fa-solid fa-book-open"), el("span", { text: t("ImJournalOeffnen") })));
   }
   zustand.karte = Math.min(Math.max(0, zustand.karte ?? 0), bilder.length - 1);
   const seite = bilder[zustand.karte];
@@ -220,7 +221,7 @@ async function auftraegeBereich({ eintrag, zustand }) {
       el("nav", {}, QUESTSTATUS.map((s) => el("button", {
         type: "button", "data-bereich-aktion": "filter", "data-filter": s, "aria-pressed": String(s === zustand.filter),
       }, el("span", { text: t(`Bereich.Quest.${s}`) }), el("b", { text: String(seiten.filter((p) => status(p) === s).length) })))),
-      darfAnlegen ? el("button", { type: "button", class: "fhm-neu", "data-bereich-aktion": "quest-neu", "data-uuid": j.uuid }, icon("fa-solid fa-plus"), el("span", { text: t("Bereich.QuestNeu") })) : null),
+      darfAnlegen && !gesperrt() ? el("button", { type: "button", class: "fhm-neu", "data-bereich-aktion": "quest-neu", "data-uuid": j.uuid }, icon("fa-solid fa-plus"), el("span", { text: t("Bereich.QuestNeu") })) : null),
     liste.length
       ? el("ul", { class: "fhm-auftraege-liste" }, liste.map((p, i) => el("li", { style: { "--fhm-i": String(i) } },
         el("button", { type: "button", class: `fhm-auftrag fhm-quest-${status(p)}`, "data-bereich-aktion": "seite", "data-uuid": p.uuid },
@@ -262,17 +263,25 @@ async function seiteLesen(wurzel, p) {
   else if (p.type === "image" && p.src) inhalt.append(el("img", { src: p.src, alt: p.name }));
   else inhalt.append(el("p", { class: "fhm-hinweis", text: t("SeiteNurImJournal") }));
   const knoepfe = [];
-  if (p.isOwner && p.type === "text") {
+  const schreiben = p.isOwner && !gesperrt(); // Tischmodus: nur lesen
+  if (schreiben && p.type === "text") {
     knoepfe.push(el("button", { type: "button", "data-bereich-aktion": "bearbeiten", "data-uuid": p.uuid }, icon("fa-solid fa-pen"), el("span", { text: t("Bereich.Bearbeiten") })));
   }
-  if (p.isOwner && p.getFlag && p.parent && wurzel.querySelector(".fhm-auftraege")) {
+  if (schreiben && p.getFlag && p.parent && wurzel.querySelector(".fhm-auftraege")) {
     for (const s of QUESTSTATUS) knoepfe.push(el("button", { type: "button", class: `fhm-quest-${s}`, "data-bereich-aktion": "quest-status", "data-status": s, "data-uuid": p.uuid, "aria-pressed": String((p.getFlag(MODUL_ID, "status") ?? "offen") === s) }, el("span", { text: t(`Bereich.Quest.${s}`) })));
   }
-  knoepfe.push(el("button", { type: "button", "data-bereich-aktion": "journal", "data-uuid": p.uuid }, icon("fa-solid fa-up-right-from-square"), el("span", { text: t("ImJournalOeffnen") })));
+  if (!gesperrt()) knoepfe.push(el("button", { type: "button", "data-bereich-aktion": "journal", "data-uuid": p.uuid }, icon("fa-solid fa-up-right-from-square"), el("span", { text: t("ImJournalOeffnen") })));
   leserZeigen(wurzel, { titel: p.name, untertitel: p.parent?.name, inhalt, knoepfe });
 }
 
+/** Tischmodus: vorhandene Notiz nur zum Lesen, ohne Notiz gar kein Feld */
+function notizNurLesen(titel, text) {
+  if (!text) return null;
+  return el("div", { class: "fhm-notizblock fhm-nur-lesen" }, el("h3", { text: titel }), el("p", { class: "fhm-notiz-text", text }));
+}
+
 function notizfeld(uuid) {
+  if (gesperrt()) return notizNurLesen(t("Bereich.MeineNotizen"), notizLesen(uuid));
   const anzeige = el("small", { class: "fhm-notiz-stand", text: t("Bereich.NotizHinweis") });
   const feld = el("textarea", { class: "fhm-notiz", rows: "10", placeholder: t("Bereich.NotizPlatzhalter"), "data-uuid": uuid });
   feld.value = notizLesen(uuid);
@@ -293,13 +302,14 @@ function notizenZeigen(wurzel, a, k) {
   leserZeigen(wurzel, {
     titel: a.name, untertitel: [s.stufe !== null ? `${begriff(k, "Bereich.Stufe")} ${s.stufe}` : "", s.abstammung, s.klasse].filter(Boolean).join(" · "),
     bild: a.img, inhalt: notizfeld(a.uuid),
-    knoepfe: [el("button", { type: "button", "data-bereich-aktion": "bogen", "data-uuid": a.uuid }, icon("fa-solid fa-scroll"), el("span", { text: darfBearbeiten(a) ? t("Bereich.BogenBearbeiten") : t("Bereich.BogenAnsehen") }))],
+    knoepfe: [el("button", { type: "button", "data-bereich-aktion": "bogen", "data-uuid": a.uuid }, icon("fa-solid fa-scroll"), el("span", { text: darfBearbeiten(a) && !gesperrt() ? t("Bereich.BogenBearbeiten") : t("Bereich.BogenAnsehen") }))],
   });
 }
 
 /** Gemeinsame Notiz der Gruppe zu einem NSC: alle Spieler lesen und schreiben. */
 async function gruppenNotizfeld(k, a) {
   const stand = await gruppenNotiz(k, a);
+  if (gesperrt()) return notizNurLesen(t("Bereich.GruppenNotizen"), stand.text);
   const anzeige = el("small", { class: "fhm-notiz-stand", text: !stand.journal ? t("Bereich.GruppenNotizKeinJournal") : stand.schreibbar ? t("Bereich.GruppenNotizHinweis") : t("Bereich.GruppenNotizNurLesen") });
   const feld = el("textarea", { class: "fhm-notiz fhm-gruppennotiz", rows: "10", placeholder: t("Bereich.GruppenNotizPlatzhalter"), "data-uuid": a.uuid, readonly: !stand.schreibbar });
   feld.value = stand.text;
@@ -343,6 +353,8 @@ export async function bereichKlick(ev, { wurzel, k, zustand, neu }) {
   const b = ev.target.closest?.("[data-bereich-aktion]");
   if (!b || !wurzel.contains(b)) return false;
   const uuid = b.dataset.uuid ?? b.closest("[data-uuid]")?.dataset.uuid;
+  // Tischmodus: nichts anlegen, bearbeiten oder in Foundrys Journal öffnen
+  if (gesperrt() && ["journal", "bearbeiten", "journal-ganz", "quest-neu", "quest-status"].includes(b.dataset.bereichAktion)) return true;
   switch (b.dataset.bereichAktion) {
     case "leser-zu": leserSchliessen(wurzel); break;
     case "bogen": akteurOeffnen(akteurHolen(uuid) ?? await fromUuid(uuid)); break;
