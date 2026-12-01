@@ -1160,6 +1160,285 @@ body.fhm-szene-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * {
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-zu i { transform: none; }
 #fantasy-hauptmenue.fhm-stil-midgard .fhm-zu:hover { background: var(--fhm-pf-rot-hell); }
 
+/* ================================================================ Basis-Designs (Fantasy, Sci-Fi, Cyberpunk, Modern)
+   Für Spielsysteme ohne Sonder-Design (und fest wählbar). Sie liegen auf dem Grundstil und ändern nur
+   Farbe der Flächen, Formen (Ecken, Rauten), Schriftlage und Zierrat; Akzent und Grundfarben kommen weiter
+   aus dem Farbthema. Nur mitgelieferte Schriften (SIL OFL), keine Grafiken. */
+@font-face { font-family: "Cinzel"; src: url("../schriften/Cinzel-400.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("../schriften/Cinzel-700.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Exo 2"; src: url("../schriften/Exo2-400.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Exo 2"; src: url("../schriften/Exo2-700.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("../schriften/ChakraPetch-400.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("../schriften/ChakraPetch-700.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("../schriften/InterTight-400.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("../schriften/InterTight-700.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+
+/* ---------------------------------------------------------------- Fantasy: neutrales Abenteuerbuch
+   Wie der Grundstil abgeschrägte Goldrahmen, aber ohne Pathfinder-Karmesin: Flächen in Leder und
+   Bronze aus Thema und Akzent, Inschriften in Cinzel, doppelte Zierlinie. */
+#fantasy-hauptmenue.fhm-stil-fantasy {
+  --fhm-pf-rot: color-mix(in srgb, var(--fhm-akzent) 22%, #1b120a);
+  --fhm-pf-rot-hell: color-mix(in srgb, var(--fhm-akzent) 38%, #2a1a0d);
+  --fhm-pergament: #efe3c8;
+}
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-titel { letter-spacing: 0.06em; line-height: 1.02; }
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-eintrag { letter-spacing: 0.1em; }
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-zier span { height: 3px; background: linear-gradient(90deg, transparent, var(--fhm-akzent), transparent) top / 100% 1px no-repeat, linear-gradient(90deg, transparent, color-mix(in srgb, var(--fhm-akzent) 55%, transparent), transparent) bottom / 100% 1px no-repeat; }
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-rahmen::before {
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--fhm-akzent) 14%, transparent), transparent 60%),
+    linear-gradient(170deg, color-mix(in srgb, var(--fhm-tiefe) 92%, #000), color-mix(in srgb, var(--fhm-schatten) 96%, #000));
+}
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-rahmen::after {
+  content: ""; position: absolute; inset: 6px; z-index: -1; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--fhm-akzent) 28%, transparent);
+  clip-path: polygon(calc(var(--f) - 4px) 0, calc(100% - var(--f) + 4px) 0, 100% calc(var(--f) - 4px), 100% calc(100% - var(--f) + 4px), calc(100% - var(--f) + 4px) 100%, calc(var(--f) - 4px) 100%, 0 calc(100% - var(--f) + 4px), 0 calc(var(--f) - 4px));
+}
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-karte-fuss { background: linear-gradient(to top, color-mix(in srgb, var(--fhm-schatten) 92%, #000) 0%, color-mix(in srgb, var(--fhm-schatten) 60%, transparent) 55%, transparent); }
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-stufe { border-radius: 50%; transform: translateY(-6px); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--fhm-akzent) 45%, #2a1a0d), #160d06 75%); }
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-stufe span { transform: none; }
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-tp i { background: linear-gradient(180deg, #b8402f, #6a1810); }
+#fantasy-hauptmenue.fhm-stil-fantasy .fhm-leser-kopf { background: linear-gradient(90deg, var(--fhm-pf-rot-hell), color-mix(in srgb, var(--fhm-schatten) 80%, #000)); }
+
+/* ---------------------------------------------------------------- Sci-Fi: Schiffskonsole
+   Dünne Linien, gekappte Ecken nur oben links und unten rechts, Messraster auf den Flächen,
+   sechseckige Stufe, segmentierte Leisten, Versalien mit weiter Sperrung. */
+#fantasy-hauptmenue.fhm-stil-scifi {
+  --fhm-pf-rot: color-mix(in srgb, var(--fhm-akzent) 18%, #04101b);
+  --fhm-pf-rot-hell: color-mix(in srgb, var(--fhm-akzent) 34%, #06182a);
+  --fhm-pergament: #e8f4fb;
+  --fhm-schnitt: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-titel { font-weight: var(--fhm-gewicht, 400); letter-spacing: 0.14em; line-height: 1; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-obertitel, #fantasy-hauptmenue.fhm-stil-scifi .fhm-untertitel { letter-spacing: 0.38em; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-eintrag { letter-spacing: 0.22em; font-size: clamp(1.1rem, 1.9vw, 1.7rem); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-eintrag::before { background: linear-gradient(90deg, var(--fhm-akzent-zart), transparent 70%); border-left-width: 3px; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-marke { transform: scale(0); width: 6px; height: 14px; margin-top: -7px; border-radius: 0; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-eintrag:is(:hover, :focus) .fhm-marke { transform: scale(1); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-zier { gap: 6px; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-zier span { background: linear-gradient(90deg, var(--fhm-akzent), color-mix(in srgb, var(--fhm-akzent) 20%, transparent)); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-zier span + i + span { background: linear-gradient(90deg, color-mix(in srgb, var(--fhm-akzent) 20%, transparent), var(--fhm-akzent)); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-zier i { width: 22px; height: 4px; transform: none; background: var(--fhm-akzent); border: 0; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-tipp { font-style: normal; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-tipp::before, #fantasy-hauptmenue.fhm-stil-scifi .fhm-tipp::after { content: "//"; font-size: 0.8em; letter-spacing: -0.1em; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-seite section { clip-path: var(--fhm-schnitt); border-color: color-mix(in srgb, var(--fhm-akzent) 40%, transparent); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-seite section::before { inset: 0 auto auto 0; top: 0; left: 0; width: 20px; height: 20px; border: 0; background: linear-gradient(135deg, var(--fhm-akzent) 0 10px, transparent 10px); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-seite section::after { bottom: 0; right: 0; width: 20px; height: 20px; border: 0; background: linear-gradient(-45deg, var(--fhm-akzent) 0 10px, transparent 10px); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-seite h2 { letter-spacing: 0.32em; font-size: 0.95rem; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-gruppe img { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); border: 0; box-shadow: none; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-rahmen { clip-path: var(--fhm-schnitt); background: color-mix(in srgb, var(--fhm-akzent) 55%, transparent); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-rahmen::before {
+  inset: 1px; clip-path: var(--fhm-schnitt);
+  background:
+    linear-gradient(color-mix(in srgb, var(--fhm-akzent) 6%, transparent) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, color-mix(in srgb, var(--fhm-akzent) 6%, transparent) 1px, transparent 1px) 0 0 / 28px 100%,
+    linear-gradient(170deg, color-mix(in srgb, var(--fhm-tiefe) 94%, #000), color-mix(in srgb, var(--fhm-schatten) 97%, #000));
+}
+#fantasy-hauptmenue.fhm-stil-scifi :is(.fhm-karte-knoepfe button, .fhm-leser-fuss button, .fhm-auftraege .fhm-neu) {
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: color-mix(in srgb, var(--fhm-akzent) 16%, #04101b); color: var(--fhm-pergament); letter-spacing: 0.16em;
+}
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-karte-innen { --f: 16px; clip-path: polygon(var(--f) 0, 100% 0, 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, 0 100%, 0 var(--f)); background: color-mix(in srgb, var(--fhm-akzent) 70%, transparent); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-karte-innen::before { inset: 1px; background: #050c14; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-karte-innen::after { inset: 6px; clip-path: inherit; border-color: color-mix(in srgb, var(--fhm-akzent) 25%, transparent); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-karte-fenster { inset: 1px; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-karte-kopf { background: linear-gradient(to bottom, rgba(3, 8, 14, 0.94) 0%, rgba(3, 8, 14, 0.55) 60%, transparent); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-karte-kopf h3 { letter-spacing: 0.14em; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-karte-fuss { background: linear-gradient(to top, rgba(3, 8, 14, 0.96) 0%, rgba(3, 8, 14, 0.6) 55%, transparent); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-stufe {
+  transform: translateY(-6px); border: 0; outline: 0; box-shadow: none;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); width: 52px;
+  background: linear-gradient(var(--fhm-akzent), var(--fhm-akzent)) center / calc(100% - 4px) calc(100% - 4px) no-repeat, color-mix(in srgb, var(--fhm-akzent) 60%, #000);
+}
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-stufe span { transform: none; color: #03070d; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-tp { height: 15px; background: rgba(0, 0, 0, 0.6); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-tp i { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--fhm-akzent) 55%, transparent) 0 7px, transparent 7px 9px); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-tp span { font-size: 0.68rem; line-height: 13px; letter-spacing: 0.12em; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-landkarte-knoepfe button, #fantasy-hauptmenue.fhm-stil-scifi .fhm-zu, #fantasy-hauptmenue.fhm-stil-scifi .fhm-leser-zu { transform: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+#fantasy-hauptmenue.fhm-stil-scifi :is(.fhm-landkarte-knoepfe button, .fhm-zu, .fhm-leser-zu) i { transform: none; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-spalte-zier i, #fantasy-hauptmenue.fhm-stil-scifi .fhm-spalte li button::before { transform: none; border-radius: 0; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-spalte-zier i { width: 18px; height: 3px; border: 0; background: var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-spalte h3, #fantasy-hauptmenue.fhm-stil-scifi .fhm-leser-kopf h2 { letter-spacing: 0.2em; }
+#fantasy-hauptmenue.fhm-stil-scifi .fhm-leser-kopf { background: linear-gradient(90deg, color-mix(in srgb, var(--fhm-akzent) 22%, #04101b), transparent); }
+#fantasy-hauptmenue.fhm-stil-scifi.fhm-pos-leiste .fhm-linie { height: 1px; box-shadow: 0 0 8px var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-scifi.fhm-pos-leiste .fhm-eintrag.fhm-aktiv::after { width: 24px; height: 3px; top: -6px; transform: translateX(-50%); border: 0; background: var(--fhm-akzent); }
+
+/* ---------------------------------------------------------------- Cyberpunk: Neon und Hartschnitt
+   Große Kappung oben rechts, schräge Knöpfe, Menü-Auswahl als invertierter Block, Titel mit
+   versetztem Farbsaum, Rasterzeilen auf den Flächen, Warngelb als zweite Farbe. */
+#fantasy-hauptmenue.fhm-stil-cyberpunk {
+  --fhm-pf-rot: color-mix(in srgb, var(--fhm-akzent) 24%, #0a0410);
+  --fhm-pf-rot-hell: color-mix(in srgb, var(--fhm-akzent) 45%, #12061c);
+  --fhm-pergament: #f6eeff;
+  --fhm-gelb: #f3e600;
+  --fhm-cyan: #00e5ff;
+  --fhm-schnitt: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+}
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-titel { font-weight: var(--fhm-gewicht, 700); letter-spacing: 0.02em; line-height: 0.92; font-style: normal; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-kopf:not(.fhm-titelstil-glanz) .fhm-titel {
+  text-shadow: -2px 0 0 color-mix(in srgb, var(--fhm-cyan) 80%, transparent), 2px 0 0 color-mix(in srgb, var(--fhm-akzent) 85%, transparent), 0 0 30px color-mix(in srgb, var(--fhm-akzent) 45%, transparent);
+}
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-titelstil-glanz .fhm-titel { filter: drop-shadow(-2px 0 0 color-mix(in srgb, var(--fhm-cyan) 75%, transparent)) drop-shadow(2px 0 0 color-mix(in srgb, var(--fhm-akzent) 80%, transparent)) drop-shadow(0 0 24px var(--fhm-akzent-zart)); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-obertitel { color: var(--fhm-gelb); letter-spacing: 0.2em; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-untertitel { letter-spacing: 0.28em; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-eintrag { letter-spacing: 0.08em; transition: color 0.12s, transform 0.2s, background 0.12s; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-eintrag::before { background: var(--fhm-akzent); border-left: 4px solid var(--fhm-gelb); transform: none; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); transition: opacity 0.1s; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-eintrag:is(:hover, :focus) { color: #0a0410; text-shadow: none; transform: translateX(6px); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-eintrag:is(:hover, :focus) > i { color: #0a0410; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-marke { display: none; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk.fhm-pos-mitte .fhm-eintrag::before { clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); mask-image: none; border: 0; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk.fhm-pos-leiste .fhm-eintrag:is(:hover, :focus) { color: var(--fhm-gelb); text-shadow: -2px 0 0 color-mix(in srgb, var(--fhm-cyan) 70%, transparent), 2px 0 0 color-mix(in srgb, var(--fhm-akzent) 80%, transparent); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-zier { width: min(260px, 70%); gap: 0; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-zier span { height: 4px; background: repeating-linear-gradient(-45deg, var(--fhm-gelb) 0 6px, transparent 6px 12px); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-zier span + i + span { background: var(--fhm-akzent); height: 2px; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-zier i { width: 10px; height: 10px; transform: none; border: 0; background: var(--fhm-akzent); box-shadow: 0 0 12px var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-tipp::before { content: ">_"; font-size: 0.85em; color: var(--fhm-gelb); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-tipp::after { content: none; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-tipp { font-style: normal; font-family: var(--fhm-tag-schrift); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-seite section { clip-path: var(--fhm-schnitt); border: 0; border-left: 3px solid var(--fhm-akzent); background: linear-gradient(160deg, color-mix(in srgb, var(--fhm-tiefe) 92%, transparent), color-mix(in srgb, var(--fhm-schatten) 95%, transparent)); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-seite section::before { top: 0; right: 0; left: auto; width: 36px; height: 36px; border: 0; background: linear-gradient(45deg, transparent 50%, var(--fhm-gelb) 50%); clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 4px) 100%, 0 4px); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-seite section::after { content: none; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-seite h2 { color: var(--fhm-gelb); letter-spacing: 0.18em; border-bottom-style: dashed; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-gruppe img { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 0 100%); border-color: var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-rahmen { clip-path: var(--fhm-schnitt); background: linear-gradient(135deg, var(--fhm-akzent), color-mix(in srgb, var(--fhm-akzent) 40%, #000) 60%, var(--fhm-cyan)); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-rahmen::before {
+  inset: 2px; clip-path: var(--fhm-schnitt);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(170deg, color-mix(in srgb, var(--fhm-tiefe) 94%, #000), color-mix(in srgb, var(--fhm-schatten) 97%, #000));
+}
+#fantasy-hauptmenue.fhm-stil-cyberpunk :is(.fhm-karte-knoepfe button, .fhm-leser-fuss button, .fhm-auftraege .fhm-neu) {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); border: 0; border-left: 3px solid var(--fhm-gelb);
+  background: color-mix(in srgb, var(--fhm-akzent) 85%, #000); color: #fff; font-family: var(--fhm-tag-schrift);
+}
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-leser-fuss button[aria-pressed="true"] { background: var(--fhm-gelb); color: #0a0410; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-karte-innen { --f: 22px; clip-path: polygon(0 0, calc(100% - var(--f)) 0, 100% var(--f), 100% 100%, var(--f) 100%, 0 calc(100% - var(--f))); background: linear-gradient(160deg, var(--fhm-akzent), color-mix(in srgb, var(--fhm-akzent) 30%, #000) 55%, var(--fhm-cyan)); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-karte-innen::before { background: #08030e; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-karte-innen::after { inset: auto 8px 8px auto; width: 40%; height: 4px; clip-path: none; border: 0; background: repeating-linear-gradient(-45deg, var(--fhm-gelb) 0 5px, transparent 5px 10px); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-karte-kopf { background: linear-gradient(to bottom, rgba(8, 3, 14, 0.95) 0%, rgba(8, 3, 14, 0.55) 60%, transparent); text-align: left; padding-left: 16px; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-karte-kopf h3 { letter-spacing: 0.04em; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-spieler { justify-content: flex-start; font-family: var(--fhm-tag-schrift); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-karte-fuss { background: linear-gradient(to top, rgba(8, 3, 14, 0.97) 0%, rgba(8, 3, 14, 0.6) 55%, transparent); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-stufe { transform: translateY(-6px) skewX(-12deg); border: 0; outline: 2px solid var(--fhm-gelb); outline-offset: 2px; background: var(--fhm-akzent); border-radius: 0; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-stufe span { transform: skewX(12deg); color: #fff; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-herkunft { font-family: var(--fhm-tag-schrift); color: var(--fhm-cyan); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-tp { height: 12px; border: 0; border-left: 3px solid var(--fhm-gelb); transform: skewX(-12deg); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-tp i { background: linear-gradient(90deg, var(--fhm-akzent), color-mix(in srgb, var(--fhm-akzent) 60%, var(--fhm-gelb))); box-shadow: 0 0 10px var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-tp span { transform: skewX(12deg); font-size: 0.66rem; line-height: 12px; font-family: var(--fhm-tag-schrift); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-landkarte-knoepfe button, #fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-zu, #fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-leser-zu { transform: none; border-radius: 0; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk :is(.fhm-landkarte-knoepfe button, .fhm-zu, .fhm-leser-zu) i { transform: none; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk :is(.fhm-landkarte-knoepfe button, .fhm-zu):hover { background: var(--fhm-akzent); color: #0a0410; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-spalte-zier i { transform: none; width: 10px; height: 10px; border: 0; background: var(--fhm-gelb); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-spalte li button::before { transform: none; width: 8px; height: 3px; margin-top: -1.5px; background: var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-spalte h3 { text-align: left; color: var(--fhm-gelb); letter-spacing: 0.08em; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-spalte-zier { margin-left: 0; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-auftrag { border-left-width: 4px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-auftraege-kopf nav button[aria-pressed="true"] { color: var(--fhm-gelb); border-bottom-color: var(--fhm-gelb); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-leser-kopf { background: linear-gradient(90deg, color-mix(in srgb, var(--fhm-akzent) 70%, #000), #0a0410 80%); border-bottom: 3px solid var(--fhm-gelb); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk .fhm-person-name { background: var(--fhm-akzent); color: #fff; text-align: left; }
+#fantasy-hauptmenue.fhm-stil-cyberpunk kbd { border-radius: 0; font-family: var(--fhm-tag-schrift); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk.fhm-pos-leiste .fhm-linie { height: 2px; background: linear-gradient(90deg, transparent, var(--fhm-akzent) 15%, var(--fhm-akzent) 70%, var(--fhm-cyan) 85%, transparent); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk.fhm-pos-leiste .fhm-eintrag.fhm-aktiv { color: var(--fhm-gelb); }
+#fantasy-hauptmenue.fhm-stil-cyberpunk.fhm-pos-leiste .fhm-eintrag.fhm-aktiv::after { width: 100%; height: 3px; top: auto; bottom: -4px; transform: translateX(-50%); border: 0; box-shadow: none; background: var(--fhm-gelb); }
+
+/* ---------------------------------------------------------------- Modern: aktuelle Rollenspiel-Gestaltung
+   Flach und redaktionell wie heutige Regelwerke und Spieloberflächen: eine Grotesk, Satzschreibung
+   statt Versalien, ruhige Flächen mit Haarlinie, runde Ecken, Pillenknöpfe, keine Rauten und kein Zierrat.
+   Ein Signalakzent trägt die Hierarchie. */
+#fantasy-hauptmenue.fhm-stil-modern {
+  --fhm-pf-rot: #202227;
+  --fhm-pf-rot-hell: #2b2e35;
+  --fhm-pergament: #f3f2ef;
+  --fhm-flaeche: color-mix(in srgb, var(--fhm-tiefe) 94%, #000);
+  --fhm-haar: rgba(255, 255, 255, 0.1);
+}
+#fantasy-hauptmenue.fhm-stil-modern :is(.fhm-titel, .fhm-obertitel, .fhm-untertitel, .fhm-eintrag, .fhm-seite h2, .fhm-info, .fhm-karte-kopf h3, .fhm-herkunft, .fhm-spalte h3, .fhm-leser-kopf h2, .fhm-auftrag h4, .fhm-notizblock h3, .fhm-heim) { text-transform: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-titel { font-weight: var(--fhm-gewicht, 700); letter-spacing: -0.03em; line-height: 0.95; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-titelstil-glanz .fhm-titel { background: none; color: var(--fhm-text); animation: none; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.6)); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-titelstil-leuchten .fhm-titel { letter-spacing: 0.04em; margin-right: -0.04em; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-obertitel { font-size: clamp(0.85rem, 1.3vw, 1.2rem); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-untertitel { letter-spacing: 0.01em; font-size: clamp(1rem, 1.4vw, 1.3rem); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-zier { width: 56px; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-zier span { height: 4px; border-radius: 2px; background: var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-zier i, #fantasy-hauptmenue.fhm-stil-modern .fhm-zier span + i + span { display: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-eintrag { letter-spacing: -0.01em; font-weight: 600; font-size: clamp(1.25rem, 2vw, 1.85rem); padding-left: 22px; border-radius: 8px; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-eintrag::before { border-left: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.07); transform: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-marke { left: 8px; width: 4px; height: 60%; top: 20%; margin-top: 0; border-radius: 2px; transform: scaleY(0); box-shadow: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-eintrag:is(:hover, :focus) .fhm-marke { transform: scaleY(1); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-eintrag:is(:hover, :focus) { transform: translateX(4px); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+#fantasy-hauptmenue.fhm-stil-modern.fhm-pos-mitte .fhm-eintrag::before { border: 0; mask-image: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-tipp { font-style: normal; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-tipp::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 10px 0 0; border-radius: 50%; background: var(--fhm-akzent); vertical-align: middle; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-tipp::after { content: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-info { letter-spacing: 0.02em; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-seite section { border-radius: 14px; border-color: var(--fhm-haar); background: color-mix(in srgb, var(--fhm-flaeche) 92%, transparent); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-seite section::before, #fantasy-hauptmenue.fhm-stil-modern .fhm-seite section::after { content: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-seite h2 { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; border-bottom-color: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-name b { font-weight: 600; letter-spacing: 0; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-gruppe img { border: 0; box-shadow: 0 0 0 2px var(--fhm-flaeche), 0 0 0 3px var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-panel { border-radius: 16px; border-color: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-rahmen { clip-path: none; border-radius: 16px; background: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-rahmen::before { inset: 1px; clip-path: none; border-radius: 15px; background: var(--fhm-flaeche); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-landkarte-rahmen { clip-path: none; border-radius: 15px; inset: 1px; }
+#fantasy-hauptmenue.fhm-stil-modern :is(.fhm-karte-knoepfe button, .fhm-leser-fuss button, .fhm-auftraege .fhm-neu) {
+  clip-path: none; border-radius: 999px; padding: 7px 14px; border: 1px solid var(--fhm-haar);
+  background: rgba(255, 255, 255, 0.08); color: var(--fhm-text); letter-spacing: 0.02em; text-transform: none; font-weight: 600;
+}
+#fantasy-hauptmenue.fhm-stil-modern :is(.fhm-karte-knoepfe button, .fhm-leser-fuss button, .fhm-auftraege .fhm-neu):hover { filter: none; background: rgba(255, 255, 255, 0.16); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-auftraege .fhm-neu, #fantasy-hauptmenue.fhm-stil-modern .fhm-leser-fuss button[aria-pressed="true"] { background: var(--fhm-akzent); border-color: transparent; color: #111; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-karte { filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.55)); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-karte-innen { clip-path: none; border-radius: 16px; background: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-karte-innen::before { inset: 1px; clip-path: none; border-radius: 15px; background: #111316; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-karte-innen::after { content: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-karte-fenster { inset: 1px; border-radius: 15px; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-karte-kopf { top: 1px; left: 1px; right: 1px; padding: 14px 16px 40px; text-align: left; border-radius: 15px 15px 0 0; background: linear-gradient(to bottom, rgba(10, 11, 13, 0.85), transparent); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-karte-kopf h3 { font-weight: 700; letter-spacing: -0.01em; font-size: clamp(1.1rem, 1.5vw, 1.55rem); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-spieler { justify-content: flex-start; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-karte-fuss { left: 1px; right: 1px; bottom: 1px; padding: 0 16px 16px; text-align: left; border-radius: 0 0 15px 15px; background: linear-gradient(to top, rgba(10, 11, 13, 0.97) 0%, rgba(10, 11, 13, 0.8) 45%, transparent); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-siegelzeile { display: flex; justify-content: flex-start; margin-bottom: 8px; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-siegelzeile .fhm-stufe { position: static; transform: none; margin: 0; width: auto; min-width: 34px; height: 24px; padding: 0 10px; border: 0; outline: 0; border-radius: 999px; background: var(--fhm-akzent); box-shadow: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-stufe span { transform: none; font: 700 0.85rem var(--fhm-tag-schrift); color: #111; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-herkunft { font-weight: 500; letter-spacing: 0.01em; color: color-mix(in srgb, var(--fhm-text) 70%, transparent); text-shadow: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-tp { height: 6px; margin: 0 0 12px; border: 0; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-tp i { border-radius: 3px; background: var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-tp span { position: absolute; right: 0; top: -18px; font: 600 0.7rem var(--fhm-tag-schrift); text-shadow: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-karte-knoepfe { justify-content: flex-start; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-landkarte-knoepfe button, #fantasy-hauptmenue.fhm-stil-modern .fhm-zu, #fantasy-hauptmenue.fhm-stil-modern .fhm-leser-zu { transform: none; border-radius: 50%; border-color: var(--fhm-haar); background: rgba(20, 22, 26, 0.9); }
+#fantasy-hauptmenue.fhm-stil-modern :is(.fhm-landkarte-knoepfe button, .fhm-zu, .fhm-leser-zu) i { transform: none; }
+#fantasy-hauptmenue.fhm-stil-modern :is(.fhm-landkarte-knoepfe button, .fhm-zu):hover { background: var(--fhm-akzent); color: #111; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-spalte h3 { text-align: left; font-weight: 700; letter-spacing: -0.01em; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-spalte-zier { width: 40px; margin: 10px 0 14px; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-spalte-zier span { height: 3px; border-radius: 2px; background: var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-spalte-zier i, #fantasy-hauptmenue.fhm-stil-modern .fhm-spalte-zier span + i + span { display: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-spalte li button { padding-left: 4px; border-bottom-color: var(--fhm-haar); border-radius: 6px; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-spalte li button::before { content: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-spalte li button:is(:hover, :focus-visible) { padding-left: 10px; background: rgba(255, 255, 255, 0.06); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-personen-kategorien button { border-left: 0; border-radius: 8px; letter-spacing: 0; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-personen-kategorien button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.08); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-person-bild { border-radius: 10px; border-color: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-person-name { top: auto; bottom: 0; text-align: left; padding: 14px 8px 6px; background: linear-gradient(transparent, rgba(10, 11, 13, 0.92)); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-auftrag { border-left: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 3px 0 0 var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-auftrag.fhm-quest-erledigt { box-shadow: inset 3px 0 0 #4cc38a; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-auftrag.fhm-quest-gescheitert { box-shadow: inset 3px 0 0 #e5484d; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-auftrag h4 { font-weight: 700; letter-spacing: -0.01em; font-size: 1.15rem; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-auftraege-kopf { border-bottom-color: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-auftraege-kopf nav button { text-transform: none; letter-spacing: 0; font-weight: 600; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-auftraege-kopf nav button b { border-radius: 999px; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-leser-rahmen { --f: 0px; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-leser-kopf { background: none; border-bottom-color: var(--fhm-haar); border-radius: 15px 15px 0 0; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-leser-kopf h2 { font-weight: 700; letter-spacing: -0.01em; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-leser-kopf p { letter-spacing: 0.12em; color: var(--fhm-akzent); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-leser-text blockquote { border-radius: 0 8px 8px 0; font-style: normal; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-leser-fuss { border-top-color: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-notiz { border-radius: 10px; border-color: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern kbd { border-radius: 6px; border-color: var(--fhm-haar); box-shadow: none; }
+#fantasy-hauptmenue.fhm-stil-modern .fhm-fuss { border-top-color: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern.fhm-pos-leiste .fhm-eintrag { padding: 6px 10px; }
+#fantasy-hauptmenue.fhm-stil-modern.fhm-pos-leiste .fhm-eintrag:is(:hover, :focus) { transform: translateY(-2px); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
+#fantasy-hauptmenue.fhm-stil-modern.fhm-pos-leiste .fhm-linie { height: 1px; box-shadow: none; background: var(--fhm-haar); }
+#fantasy-hauptmenue.fhm-stil-modern.fhm-pos-leiste .fhm-eintrag.fhm-aktiv { color: var(--fhm-text); }
+#fantasy-hauptmenue.fhm-stil-modern.fhm-pos-leiste .fhm-eintrag.fhm-aktiv::after { width: 100%; height: 3px; top: auto; bottom: -9px; transform: translateX(-50%); border: 0; border-radius: 2px; box-shadow: none; background: var(--fhm-akzent); }
+
 /* ---------------------------------------------------------------- Schmale Fenster */
 @media (max-width: 900px) {
   #fantasy-hauptmenue .fhm-inhalt, #fantasy-hauptmenue.fhm-pos-mitte .fhm-inhalt { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; overflow-y: auto; overflow-x: hidden; }

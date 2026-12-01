@@ -39,6 +39,32 @@
       "Taste": "Abrir ou fechar o menu principal",
       "TasteHinweis": "Mostra a tela inicial a qualquer momento."
     },
-    "NSC": "PdM"
+    "NSC": "PdM",
+    "Stil": {
+      "scifi": {
+        "Art": {
+          "spalten": "Banco de dados",
+          "auftraege": "Missões",
+          "karte": "Mapa estelar",
+          "personen": "Contatos"
+        }
+      },
+      "cyberpunk": {
+        "Art": {
+          "spalten": "Banco de dados",
+          "auftraege": "Trampos",
+          "karte": "Mapa da cidade",
+          "personen": "Contatos"
+        }
+      },
+      "modern": {
+        "Art": {
+          "spalten": "Arquivos",
+          "auftraege": "Casos",
+          "karte": "Mapa",
+          "personen": "Pessoas de interesse"
+        }
+      }
+    }
   }
 }

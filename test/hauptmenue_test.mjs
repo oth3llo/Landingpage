@@ -3,7 +3,8 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { vervollstaendigen, STANDARD, tippsAus, istVideo, wirksam, farben } from "../module/konfiguration.mjs";
+import { vervollstaendigen, STANDARD, tippsAus, istVideo, wirksam, farben, stilFuerSystem, stilVon, themaVon, THEMEN } from "../module/konfiguration.mjs";
+import { steckbrief } from "../module/akteure.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const MODUL = join(HIER, "..");
@@ -15,8 +16,21 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
 // ------------------------------------------------------------ ohne Browser
 {
   const k = vervollstaendigen({ thema: "gibtsnicht", vignette: 300, akzent: "rot", eintraege: [{ art: "url", ziel: " https://x " }, { art: "quatsch" }, null] });
-  pruefe(k.thema === "gold" && k.vignette === 100 && k.akzent === "", "unbekannte Werte fallen auf Vorgaben zurück");
+  pruefe(k.thema === "auto" && k.vignette === 100 && k.akzent === "", "unbekannte Werte fallen auf Vorgaben zurück");
   pruefe(k.eintraege.length === 1 && k.eintraege[0].ziel === "https://x" && k.eintraege[0].sichtbar === "alle" && k.eintraege[0].aktiv, "Einträge werden bereinigt");
+  // Stil nach Systemkennung: Sonder-Designs, bekannte Systeme auf Basis-Designs, Rückfall Fantasy
+  const erkannt = Object.fromEntries(["pf2e", "pf1", "midgard5-cmt", "dnd5e", "sfrpg", "sf2e", "alienrpg", "cyberpunk-red-core", "shadowrun6-eden", "CoC7", "vtm5e", "gibtsnicht", "", undefined].map((id) => [String(id), stilFuerSystem(id)]));
+  pruefe(JSON.stringify(erkannt) === JSON.stringify({ pf2e: "pathfinder", pf1: "pathfinder", "midgard5-cmt": "midgard", dnd5e: "fantasy", sfrpg: "scifi", sf2e: "scifi", alienrpg: "scifi", "cyberpunk-red-core": "cyberpunk", "shadowrun6-eden": "cyberpunk", CoC7: "modern", vtm5e: "modern", gibtsnicht: "fantasy", "": "fantasy", undefined: "fantasy" }), `Systeme werden ihrem Stil zugeordnet (${JSON.stringify(erkannt)})`);
+  globalThis.game = { system: { id: "cyberpunk-red-core" }, i18n: { lang: "de" } };
+  const cp = vervollstaendigen({});
+  pruefe(stilVon(cp) === "cyberpunk" && themaVon(cp) === "neon" && farben(cp).akzent === THEMEN.neon.akzent, "Automatik: Cyberpunk-System bekommt Cyberpunk-Stil und Neon-Thema");
+  pruefe(stilVon({ ...cp, stil: "modern" }) === "modern" && themaVon({ ...cp, stil: "modern" }) === "grafit" && themaVon({ ...cp, thema: "frost" }) === "frost", "fester Stil und festes Thema gehen der Erkennung vor");
+  pruefe(vervollstaendigen({ stil: "steampunk" }).stil === "auto", "unbekannter Stil fällt auf Automatik zurück");
+  // dnd5e: Stufe als Zahl, Abstammung als Item „race“
+  const item = (type, name) => ({ type, name });
+  const d5 = steckbrief({ system: { details: { level: 4 }, attributes: { hp: { value: 21, max: 30 } } }, items: [item("race", "Halbling"), item("class", "Schurke")] });
+  pruefe(d5.stufe === 4 && d5.abstammung === "Halbling" && d5.klasse === "Schurke" && d5.hp?.wert === 21 && d5.hp?.max === 30, "dnd5e: Stufe, Abstammung, Klasse und Trefferpunkte");
+  delete globalThis.game;
   pruefe(vervollstaendigen(null).eintraege.length === STANDARD.eintraege.length, "leere Einstellung ergibt Vorgaben");
   const st = vervollstaendigen({ gewicht: "700", schriftStil: undefined }).schriftStil;
   pruefe(st.titel.gewicht === "700" && st.menue.gewicht === "" && st.titel.farbe === "", "frühere gemeinsame Schriftstärke wird zur Stärke des Titels");
@@ -87,7 +101,7 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(!!(await page.$(".fhm-kamerafahrt")), "Kamerafahrt eingeschaltet");
   const gruppe = await page.$$eval(".fhm-gruppe li", (l) => l.map((li) => `${li.querySelector("b").textContent}:${li.className}`));
   pruefe(gruppe.join("|") === "Ailinn Sturmfeder:fhm-da|Borin Eisenfaust:fhm-fort", "Gruppe ohne Festlegung: nur zugewiesene Charaktere, keine Konten wie Spielbrett");
-  pruefe(await page.$eval(".fhm-info", (e) => e.textContent) === "Die Sturmwacht · Midgard 5 0.9.7", "Fußzeile mit Welt und System");
+  pruefe(await page.$eval(".fhm-info", (e) => e.textContent) === "Die Sturmwacht · Pathfinder Second Edition 7.0.0", "Fußzeile mit Welt und System");
   pruefe(!(await page.$(".fhm-ton")) && (await page.evaluate(() => window.__toene.length)) === 0, "ohne Musik kein Tonknopf und kein Ton");
 
   await page.waitForTimeout(2600);
@@ -434,6 +448,44 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   const px = await pixel.$eval("#fantasy-hauptmenue", (w) => { const t = w.querySelector(".fhm-titel"), e = w.querySelector(".fhm-eintrag"); return { klasse: w.classList.contains("fhm-pixel-titel") && w.classList.contains("fhm-pixel-menue"), schrift: getComputedStyle(t).fontFamily, gross: [getComputedStyle(t).textTransform, getComputedStyle(e).textTransform], sperr: parseFloat(getComputedStyle(t).letterSpacing) / parseFloat(getComputedStyle(t).fontSize) }; });
   pruefe(px.klasse && px.schrift.startsWith('"Pixelify Sans"') && px.gross.join() === "none,none" && px.sperr <= 0.03, "Pixelschrift für Titel und Menü: ohne Versalien, enge Sperrung");
   await pixel.close();
+
+  // Basis-Designs: erkannt oder fest gewählt, eigene Schriften liegen bei, Begriffe je Genre
+  const lore = `await game.settings.set("fantasy-hauptmenue", "konfiguration", { position: "links", eintraege: [{ art: "fortsetzen" }, { art: "spalten", ziel: "JournalEntry.konzepte" }, { art: "auftraege", ziel: "JournalEntry.quests" }, { art: "gruppe" }] });`;
+  const basisFaelle = [
+    ["gibtsnicht", "fantasy", "Cinzel", THEMEN.gold.akzent, "Lore"],
+    ["sfrpg", "scifi", "Exo 2", THEMEN.orbit.akzent, "Datenbank"],
+    ["cyberpunk-red-core", "cyberpunk", "Chakra Petch", THEMEN.neon.akzent, "Datenbank"],
+    ["CoC7", "modern", "Inter Tight", THEMEN.grafit.akzent, "Akten"],
+  ];
+  for (const [id, stil, schrift, akzent, loreName] of basisFaelle) {
+    const b = await seite({ vorher: `game.system = { id: "${id}", title: "${id}" }; ${lore}` });
+    await b.waitForTimeout(600);
+    const w = await b.evaluate(async (schrift) => {
+      const wurzel = document.getElementById("fantasy-hauptmenue");
+      await document.fonts.load(`700 32px "${schrift}"`);
+      return {
+        klassen: [...wurzel.classList].filter((c) => c.startsWith("fhm-stil-")), schrift: wurzel.style.getPropertyValue("--fhm-schrift"),
+        akzent: wurzel.style.getPropertyValue("--fhm-akzent"), geladen: document.fonts.check(`700 32px "${schrift}"`),
+        lore: document.querySelector('.fhm-eintrag[data-art="spalten"]')?.textContent.trim(),
+      };
+    }, schrift);
+    pruefe(w.klassen.join() === `fhm-stil-${stil}` && w.schrift.startsWith(`"${schrift}"`) && w.akzent === akzent && w.geladen && w.lore === loreName,
+      `${id}: Basis-Design ${stil}, Schrift ${schrift} geladen, Thema passend, Lore heißt „${loreName}“ (${JSON.stringify(w)})`);
+    // Gruppe öffnen: Karten ohne Kartengrafik, Stufe sichtbar, nichts ragt aus der Karte
+    await b.click('.fhm-eintrag[data-art="gruppe"]');
+    await b.waitForSelector(".fhm-karte");
+    await b.waitForTimeout(900);
+    const karte = await b.$eval(".fhm-karte", (c) => {
+      const r = c.getBoundingClientRect(), s = c.querySelector(".fhm-stufe")?.getBoundingClientRect(), k = c.querySelector(".fhm-karte-knoepfe").getBoundingClientRect();
+      return { grafik: document.getElementById("fantasy-hauptmenue").classList.contains("fhm-kartengrafik"), stufe: !!s && s.width > 10 && s.top >= r.top && s.bottom <= r.bottom, knoepfe: k.bottom <= r.bottom + 1 && k.left >= r.left - 1 && k.right <= r.right + 1 };
+    });
+    pruefe(!karte.grafik && karte.stufe && karte.knoepfe, `${stil}: Charakterkarte im CSS-Rahmen, Stufe und Knöpfe in der Karte (${JSON.stringify(karte)})`);
+    if (FOTOS) await b.screenshot({ path: join(FOTOS, `test-basis-${stil}.png`) });
+    await b.close();
+  }
+  const handwahl = await seite({ vorher: `game.system = { id: "pf2e" }; await game.settings.set("fantasy-hauptmenue", "konfiguration", { stil: "scifi", thema: "karmesin" });` });
+  pruefe(await handwahl.$eval("#fantasy-hauptmenue", (w) => w.classList.contains("fhm-stil-scifi") && w.style.getPropertyValue("--fhm-akzent") === "#d4473a"), "PF2e-Welt mit fest gewähltem Sci-Fi-Stil und eigenem Thema");
+  await handwahl.close();
 }
 
 // --- Lesbarkeit bei vielen Charakteren auf kleinem Bildschirm

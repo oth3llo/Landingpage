@@ -1,6 +1,6 @@
 # Hinweise für Claude
 
-Foundry-VTT-Modul „Fantasy-Hauptmenü“ (Modul-ID `fantasy-hauptmenue`): Startbildschirm über der Welt. Systemunabhängig gedacht; heute mit Stilen für Midgard und Pathfinder, langfristig auch für Sci-Fi und andere Rollenspiel-Themen. Projektsprache ist Deutsch, auch in Commits und Kommentaren.
+Foundry-VTT-Modul „Fantasy-Hauptmenü“ (Modul-ID `fantasy-hauptmenue`): Startbildschirm über der Welt. Systemunabhängig: Sonder-Designs für Pathfinder und Midgard, Basis-Designs Fantasy, Sci-Fi, Cyberpunk und Modern für alle übrigen Systeme. Erkennung über `SYSTEM_STILE` in `module/konfiguration.mjs`, Rückfall Fantasy; Basis-Designs nur mit mitgelieferten OFL-Schriften und ohne Grafiken. Projektsprache ist Deutsch, auch in Commits und Kommentaren.
 
 Das Spielsystem Midgard 5 liegt getrennt in `oth3llo/Midgard`; hier keine systemspezifischen Abhängigkeiten einbauen, die ohne dieses System brechen (Erkennung über die Systemkennung, Rückfall auf einen neutralen Stil).
 

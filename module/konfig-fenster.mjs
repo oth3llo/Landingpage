@@ -1,5 +1,5 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, GRENZEN, EFFEKT_WAHL, farben, wirksam, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, istVideo, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { ARTEN, BEZIEHUNGEN, STATUS, SONDERSTILE, BASISSTILE, THEMA_WAHL, themaVon, SCHRIFTPLAETZE, GRENZEN, EFFEKT_WAHL, farben, wirksam, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, istVideo, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen, vorschauAktualisieren } from "./menue.mjs";
 import { konturSvg, textSchatten, titelFilter } from "./texteffekte.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
@@ -16,6 +16,14 @@ const REITER_ICON = { start: "fa-solid fa-flag", bild: "fa-solid fa-image", schr
 
 const auswahl = (name, werte, aktuell, beschriften) => el("select", { name },
   werte.map((w) => el("option", { value: w, selected: w === aktuell, text: beschriften(w) })));
+
+/** Stil: Automatik, dann Sonder-Designs der Spielsysteme, dann die Basis-Designs */
+const stilAuswahl = (aktuell) => {
+  const option = (w) => el("option", { value: w, selected: w === aktuell, text: w === "auto" ? t("StilName.auto", { stil: t(`StilName.${stilVon({ stil: "auto" })}`), system: game.system?.title ?? "–" }) : t(`StilName.${w}`) });
+  return el("select", { name: "stil" }, option("auto"),
+    el("optgroup", { label: t("Konfig.StilSonder") }, SONDERSTILE.map(option)),
+    el("optgroup", { label: t("Konfig.StilBasis") }, BASISSTILE.map(option)));
+};
 
 function zeile(label, feld, hinweis) {
   return el("div", { class: "form-group" },
@@ -145,11 +153,11 @@ export class KonfigFenster extends ApplicationV2 {
         zeile(t("Konfig.SzeneHintergrund"), el("input", { type: "checkbox", name: "szeneHintergrund", checked: k.szeneHintergrund }), t("Konfig.SzeneHintergrundHinweis")),
         zeile("", el("button", { type: "button", "data-knopf": "szeneAnlegen" }, icon("fa-solid fa-map"), el("span", { text: t("Konfig.SzeneAnlegen") })), t("Konfig.SzeneAnlegenHinweis"))),
       el("fieldset", {}, el("legend", { text: t("Konfig.StilFarben") }),
-        zeile(t("Konfig.Stil"), auswahl("stil", STILE, k.stil, (w) => (w === "auto" ? t("StilName.auto", { stil: t(`StilName.${stilVon({ stil: "auto" })}`), system: game.system?.title ?? "–" }) : t(`StilName.${w}`))), t("Konfig.StilHinweis")),
-        zeile(t("Konfig.Thema"), auswahl("thema", Object.keys(THEMEN), k.thema, (w) => t(`Thema.${w}`))),
+        zeile(t("Konfig.Stil"), stilAuswahl(k.stil), t("Konfig.StilHinweis")),
+        zeile(t("Konfig.Thema"), auswahl("thema", THEMA_WAHL, k.thema, (w) => (w === "auto" ? t("Thema.auto", { thema: t(`Thema.${themaVon({ ...k, thema: "auto" })}`) }) : t(`Thema.${w}`)))),
         zeile(t("Konfig.Akzent"), el("span", { class: "fhm-farbe" },
-          el("input", { type: "text", name: "akzent", value: k.akzent, placeholder: THEMEN[k.thema].akzent, pattern: "#[0-9a-fA-F]{6}" }),
-          el("input", { type: "color", "data-farbe": "akzent", value: k.akzent || THEMEN[k.thema].akzent })), t("Konfig.AkzentHinweis"))),
+          el("input", { type: "text", name: "akzent", value: k.akzent, placeholder: THEMEN[themaVon(k)].akzent, pattern: "#[0-9a-fA-F]{6}" }),
+          el("input", { type: "color", "data-farbe": "akzent", value: k.akzent || THEMEN[themaVon(k)].akzent })), t("Konfig.AkzentHinweis"))),
       el("fieldset", {}, el("legend", { text: t("Konfig.Anzeige") }),
         zeile(t("Konfig.Anzeigen"), auswahl("anzeigen", [...SICHTBAR, "aus"], k.anzeigen, (w) => t(`Anzeigen.${w}`))),
         zeile(t("Konfig.PauseZeigen"), auswahl("pauseZeigen", ["spieler", "alle", "aus"], k.pauseZeigen, (w) => t(`Pause.${w}`)), t("Konfig.PauseZeigenHinweis")),
@@ -429,7 +437,7 @@ export class KonfigFenster extends ApplicationV2 {
       if (n === "fx.profil" || ["schrift", "schriftOber", "schriftUnter", "schriftMenue", "kartenSchrift"].includes(n)) { this.entwurf = this.lesen(); this.render(); return; }
       if (n === "akzent" && /^#[0-9a-f]{6}$/i.test(ev.target.value)) form.querySelector("[data-farbe]").value = ev.target.value;
       // Art geändert: Zielfeld erscheint oder verschwindet
-      if (/^e\.\d+\.art$/.test(n) || n === "thema" || n === "position") { this.entwurf = this.lesen(); this.render(); }
+      if (/^e\.\d+\.art$/.test(n) || n === "thema" || n === "stil" || n === "position") { this.entwurf = this.lesen(); this.render(); }
     });
     // Journal, Szene oder Makro aus der Seitenleiste auf das Zielfeld ziehen
     form.addEventListener("dragover", (ev) => {

@@ -9,13 +9,42 @@ export const THEMEN = {
   asche: { akzent: "#cfc8b6", text: "#e6e3dc", schatten: "#08090a", tiefe: "#15171a" },    // düster, entsättigt
   smaragd: { akzent: "#7fd1a2", text: "#e4f2e8", schatten: "#03100a", tiefe: "#0b2117" },  // Elfenwald
   frost: { akzent: "#9fd3ff", text: "#e8f3fb", schatten: "#050b14", tiefe: "#0e1c2c" },    // Nordlande
+  orbit: { akzent: "#5fd4ff", text: "#e6f4fb", schatten: "#03070d", tiefe: "#0a1724" },    // Raumschiff-Konsole (Sci-Fi)
+  neon: { akzent: "#ff2e88", text: "#f4ecff", schatten: "#06030b", tiefe: "#160a24" },     // Neonnacht (Cyberpunk)
+  grafit: { akzent: "#ff5a3c", text: "#f3f2ef", schatten: "#0a0b0d", tiefe: "#1a1c20" },   // Grafit und Signalrot (Modern)
 };
+/** Auswahl im Fenster: „auto“ nimmt das Farbthema, das zum wirksamen Stil passt. */
+export const THEMA_WAHL = ["auto", ...Object.keys(THEMEN)];
 
 export const STATUS = ["lebt", "tot", "unbekannt"];
 export const BEZIEHUNGEN = ["freundlich", "neutral", "feindlich", "unbekannt"];
 export const QUESTSTATUS = ["offen", "erledigt", "gescheitert"];
-/** Gestaltung: automatisch nach Spielsystem, oder fest Pathfinder bzw. Midgard. */
-export const STILE = ["auto", "pathfinder", "midgard"];
+/**
+ * Gestaltung. Sonder-Designs gehören zu einem Spielsystem (eigene Kartengrafik, Begriffe) und werden erkannt;
+ * Basis-Designs sind genreweit und gelten für alle übrigen Systeme. Jeder Stil lässt sich auch fest wählen.
+ */
+export const SONDERSTILE = ["pathfinder", "midgard"];
+export const BASISSTILE = ["fantasy", "scifi", "cyberpunk", "modern"];
+export const STILE = ["auto", ...SONDERSTILE, ...BASISSTILE];
+/**
+ * Erkennung über game.system.id, erster Treffer gewinnt. Bekannte Systeme ohne Sonder-Design bekommen das
+ * passende Basis-Design; alles Unbekannte fällt auf „fantasy“ zurück.
+ */
+export const SYSTEM_STILE = [
+  [/^(pf2e|pf1)$/i, "pathfinder"],
+  [/midgard/i, "midgard"],
+  [/^(sfrpg|sf2e|starfinder|starwarsffg|swse|alienrpg|mgt2e?|twodsix|lancer|yzecoriolis|coriolis|stars-without-number|swnr|mosh|mothership)/i, "scifi"],
+  [/cyberpunk|shadowrun|^(cpr|sr5|sr6)$/i, "cyberpunk"],
+  [/^(coc7|cthulhu|delta-?green|vtm5e|wod5e|worldofdarkness|cofd|city-of-mist|kids-on-bikes|tftl|tales-from-the-loop|vaesen|monsterhearts|monster-of-the-week)/i, "modern"],
+];
+export const STANDARD_STIL = "fantasy";
+/** Stil zu einer Systemkennung (ohne Treffer: fantasy). */
+export const stilFuerSystem = (id) => SYSTEM_STILE.find(([muster]) => muster.test(String(id ?? "")))?.[1] ?? STANDARD_STIL;
+/** Wirksamer Stil: fest gewählt oder erkannt. */
+export const stilVon = (k) => (k?.stil && k.stil !== "auto" && STILE.includes(k.stil) ? k.stil : stilFuerSystem(globalThis.game?.system?.id));
+/** Farbthema, das ohne eigene Wahl zum Stil gehört */
+export const STIL_THEMA = { pathfinder: "gold", midgard: "gold", fantasy: "gold", scifi: "orbit", cyberpunk: "neon", modern: "grafit" };
+export const themaVon = (k) => (THEMEN[k?.thema] ? k.thema : STIL_THEMA[stilVon(k)] ?? "gold");
 /** Schriftplätze mit eigener Stärke und Farbe */
 export const SCHRIFTPLAETZE = ["titel", "ober", "unter", "menue", "karten", "lese"];
 export const EFFEKTE = ["glut", "staub", "nebel", "gluehwuermchen", "schnee", "keine"];
@@ -66,10 +95,10 @@ export const ARTEN = {
 
 /** Ein leerer Name heißt: übersetzte Standardbeschriftung der Art verwenden. */
 export const STANDARD = {
-  thema: "gold",
+  thema: "auto",            // auto: passend zum Stil (Fantasy/Pathfinder/Midgard Gold, Sci-Fi Orbit, Cyberpunk Neon, Modern Grafit)
   akzent: "",
   stil: "auto",
-  schrift: "",              // leer: passend zum Stil (Pathfinder: Modesto Condensed, Midgard: Alegreya SC)
+  schrift: "",              // leer: passend zum Stil (Pathfinder: Modesto Condensed, Midgard: Alegreya SC, Basis-Designs: mitgelieferte Schriften)
   schriftOber: "",          // Zeile über dem Titel; leer: wie der Titel
   schriftUnter: "",         // Untertitel; leer: wie der Titel
   schriftMenue: "",         // Menüeinträge der Leiste; leer: wie der Titel
@@ -135,7 +164,7 @@ const kopie = (o) => JSON.parse(JSON.stringify(o));
 /** Ergänzt fehlende Felder aus den Vorgaben und verwirft unbekannte Werte. */
 export function vervollstaendigen(roh) {
   const k = { ...kopie(STANDARD), ...(roh && typeof roh === "object" ? kopie(roh) : {}) };
-  if (!THEMEN[k.thema]) k.thema = STANDARD.thema;
+  if (!THEMA_WAHL.includes(k.thema)) k.thema = STANDARD.thema;
   if (!STILE.includes(k.stil)) k.stil = STANDARD.stil;
   k.schrift = String(k.schrift ?? "");
   k.kartenSchrift = String(k.kartenSchrift ?? "");
@@ -282,7 +311,7 @@ function roemisch(n) {
 
 /** Farben eines Themas, mit übersteuerter Akzentfarbe (eigene Farbe des Akts zuerst). */
 export function farben(k) {
-  const f = { ...THEMEN[k.thema] };
+  const f = { ...THEMEN[themaVon(k)] };
   const akzent = wirksam(k).akzent;
   if (akzent) f.akzent = akzent;
   return f;

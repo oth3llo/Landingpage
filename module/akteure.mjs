@@ -70,7 +70,8 @@ export function akteurOeffnen(a) {
 
 /**
  * Stufe bzw. Grad, Abstammung bzw. Rasse, Klasse bzw. Typ und Leisten (PF2e: Trefferpunkte; Midgard: LP und AP).
- * PF2e liefert actor.level/ancestry/class und system.attributes.hp, Midgard system.grad, rasse, typName, lp, ap.
+ * PF2e liefert actor.level/ancestry/class und system.attributes.hp, Midgard system.grad, rasse, typName, lp, ap,
+ * dnd5e system.details.level (Zahl), Items race/species und class sowie system.attributes.hp.
  */
 export function steckbrief(a) {
   const s = a.system ?? {};
@@ -82,8 +83,9 @@ export function steckbrief(a) {
   const vorratOffen = (v) => (v && typeof v === "object" ? { wert: zahl(v.wert ?? v.value), max: zahl(v.max) > 0 ? zahl(v.max) : null } : null);
   const lp = vorratOffen(s.lp), ap = vorratOffen(s.ap);
   return {
-    stufe: zahl(s.details?.level?.value ?? a.level ?? s.grad ?? s.level),
-    abstammung: sprachName(a.ancestry?.name || art("ancestry") || (typeof s.rasse === "string" ? s.rasse : "")),
+    // dnd5e: details.level ist eine Zahl, Abstammung als Item „race“ (ab 4.0 „species“)
+    stufe: zahl(s.details?.level?.value ?? (typeof s.details?.level === "number" ? s.details.level : null) ?? a.level ?? s.grad ?? s.level),
+    abstammung: sprachName(a.ancestry?.name || art("ancestry") || art("race") || art("species") || (typeof s.rasse === "string" ? s.rasse : "")),
     klasse: sprachName(a.class?.name || art("class") || s.typName || (typeof s.typ === "string" ? s.typ : "")),
     hp,
     balken: hp ? [{ art: "tp", ...hp }] : [lp && { art: "lp", ...lp }, ap && { art: "ap", ...ap }].filter(Boolean),

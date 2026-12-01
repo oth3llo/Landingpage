@@ -135,7 +135,7 @@
 
   window.game = {
     world: { id: "welt", title: "Die Sturmwacht", background: "" },
-    system: { title: "Midgard 5", version: "0.9.7" },
+    system: { id: "pf2e", title: "Pathfinder Second Edition", version: "7.0.0" }, // die Testakteure tragen PF2e-Werte
     i18n: {
       lang: "de",
       localize: (k) => lookup(k) ?? k,

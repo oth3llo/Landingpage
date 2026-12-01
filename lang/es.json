@@ -39,6 +39,32 @@
       "Taste": "Abrir o cerrar el menú principal",
       "TasteHinweis": "Muestra la pantalla de inicio en cualquier momento."
     },
-    "NSC": "PNJ"
+    "NSC": "PNJ",
+    "Stil": {
+      "scifi": {
+        "Art": {
+          "spalten": "Base de datos",
+          "auftraege": "Misiones",
+          "karte": "Mapa estelar",
+          "personen": "Contactos"
+        }
+      },
+      "cyberpunk": {
+        "Art": {
+          "spalten": "Base de datos",
+          "auftraege": "Encargos",
+          "karte": "Plano de la ciudad",
+          "personen": "Contactos"
+        }
+      },
+      "modern": {
+        "Art": {
+          "spalten": "Expedientes",
+          "auftraege": "Casos",
+          "karte": "Mapa",
+          "personen": "Personas de interés"
+        }
+      }
+    }
   }
 }

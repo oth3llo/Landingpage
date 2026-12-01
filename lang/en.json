@@ -30,12 +30,16 @@
     "ImJournalOeffnen": "Open in journal",
     "NurSL": "Only the GM can show the main menu to everyone.",
     "Thema": {
+      "auto": "matching the style ({thema})",
       "gold": "Parchment and Gold",
       "karmesin": "Crimson",
       "asche": "Ash (grim)",
       "smaragd": "Emerald (elven wood)",
       "frost": "Frost (northlands)",
-      "nachtblau": "Night blue and gold (Midgard)"
+      "nachtblau": "Night blue and gold (Midgard)",
+      "orbit": "Orbit (sci-fi)",
+      "neon": "Neon (cyberpunk)",
+      "grafit": "Graphite and Signal Red (modern)"
     },
     "Position": {
       "links": "Menu on the left, stacked",
@@ -188,7 +192,7 @@
       "PauseZeigenHinweis": "When the GM pauses the game, the landing page opens.",
       "PauseSchliessen": "Close again after the pause",
       "Stil": "Style",
-      "StilHinweis": "Sets fonts, frames, buttons and terms. “Automatic” detects Midgard from the game system; otherwise the Pathfinder style applies. Colours still come from the colour theme.",
+      "StilHinweis": "Sets fonts, frames, buttons and terms. “Automatic” detects the game system: Pathfinder and Midgard have their own designs, well-known sci-fi, cyberpunk and contemporary systems get the matching base design, everything else Fantasy. The colour theme “matching the style” follows along.",
       "SchriftAuto": "matching the style",
       "SchriftPixel": "Pixelify Sans (pixel font, bundled)",
       "SchriftMitgeliefert": "bundled",
@@ -289,7 +293,9 @@
       "SzeneName": "Start page",
       "FortsetzenAnSzene": "Tie “Continue” to the scene",
       "FortsetzenAnSzeneHinweis": "Players only see “Continue” while a scene other than the start scene is active. Activating the game scene shows it to everyone at once. The GM always sees it to reach Foundry's interface.",
-      "SystemKarte": "Use the game system's world map (Midgard)"
+      "SystemKarte": "Use the game system's world map (Midgard)",
+      "StilSonder": "Game system designs",
+      "StilBasis": "Base designs"
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -404,7 +410,11 @@
     "StilName": {
       "auto": "automatic (detected: {stil} for {system})",
       "pathfinder": "Pathfinder",
-      "midgard": "Midgard"
+      "midgard": "Midgard",
+      "fantasy": "Fantasy",
+      "scifi": "Sci-Fi",
+      "cyberpunk": "Cyberpunk",
+      "modern": "Modern (contemporary)"
     },
     "Stil": {
       "midgard": {
@@ -414,6 +424,30 @@
         },
         "Bereich": {
           "Stufe": "Grade"
+        }
+      },
+      "scifi": {
+        "Art": {
+          "spalten": "Database",
+          "auftraege": "Missions",
+          "karte": "Star Map",
+          "personen": "Contacts"
+        }
+      },
+      "cyberpunk": {
+        "Art": {
+          "spalten": "Database",
+          "auftraege": "Gigs",
+          "karte": "City Map",
+          "personen": "Contacts"
+        }
+      },
+      "modern": {
+        "Art": {
+          "spalten": "Case Files",
+          "auftraege": "Cases",
+          "karte": "Map",
+          "personen": "Persons of Interest"
         }
       }
     },

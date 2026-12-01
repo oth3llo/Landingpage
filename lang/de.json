@@ -30,12 +30,16 @@
     "ImJournalOeffnen": "Im Journal öffnen",
     "NurSL": "Nur die Spielleitung kann das Hauptmenü an alle senden.",
     "Thema": {
+      "auto": "passend zum Stil ({thema})",
       "gold": "Pergament und Gold",
       "karmesin": "Karmesin",
       "asche": "Asche (düster)",
       "smaragd": "Smaragd (Elfenwald)",
       "frost": "Frost (Nordlande)",
-      "nachtblau": "Nachtblau und Gold (Midgard)"
+      "nachtblau": "Nachtblau und Gold (Midgard)",
+      "orbit": "Orbit (Sci-Fi)",
+      "neon": "Neon (Cyberpunk)",
+      "grafit": "Grafit und Signalrot (Modern)"
     },
     "Position": {
       "links": "Menü links untereinander",
@@ -188,7 +192,7 @@
       "PauseZeigenHinweis": "Pausiert die Spielleitung das Spiel, springt die Startseite auf.",
       "PauseSchliessen": "Nach der Pause wieder schließen",
       "Stil": "Stil",
-      "StilHinweis": "Bestimmt Schriften, Rahmen, Knöpfe und Begriffe. „Automatisch“ erkennt Midgard am Spielsystem; sonst gilt der Pathfinder-Stil. Farben kommen weiter aus dem Farbthema.",
+      "StilHinweis": "Bestimmt Schriften, Rahmen, Knöpfe und Begriffe. „Automatisch“ erkennt das Spielsystem: Pathfinder und Midgard haben eigene Designs, bekannte Sci-Fi-, Cyberpunk- und Gegenwartssysteme bekommen das passende Basis-Design, alle übrigen Fantasy. Das Farbthema „passend zum Stil“ folgt mit.",
       "SchriftAuto": "passend zum Stil",
       "SchriftPixel": "Pixelify Sans (Pixelschrift, mitgeliefert)",
       "SchriftMitgeliefert": "mitgeliefert",
@@ -289,7 +293,9 @@
       "SzeneName": "Startseite",
       "FortsetzenAnSzene": "„Fortsetzen“ an die Szene koppeln",
       "FortsetzenAnSzeneHinweis": "Spieler sehen „Fortsetzen“ nur, wenn eine andere Szene als die Startszene aktiv ist. Aktivierst du die Spielszene, erscheint der Knopf sofort bei allen. Die Spielleitung sieht ihn immer, damit sie an Foundrys Oberfläche kommt.",
-      "SystemKarte": "Weltkarte des Spielsystems verwenden (Midgard)"
+      "SystemKarte": "Weltkarte des Spielsystems verwenden (Midgard)",
+      "StilSonder": "Sonder-Designs der Spielsysteme",
+      "StilBasis": "Basis-Designs"
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -404,7 +410,11 @@
     "StilName": {
       "auto": "automatisch (erkannt: {stil} für {system})",
       "pathfinder": "Pathfinder",
-      "midgard": "Midgard"
+      "midgard": "Midgard",
+      "fantasy": "Fantasy",
+      "scifi": "Sci-Fi",
+      "cyberpunk": "Cyberpunk",
+      "modern": "Modern (Gegenwart)"
     },
     "Stil": {
       "midgard": {
@@ -414,6 +424,30 @@
         },
         "Bereich": {
           "Stufe": "Grad"
+        }
+      },
+      "scifi": {
+        "Art": {
+          "spalten": "Datenbank",
+          "auftraege": "Missionen",
+          "karte": "Sternkarte",
+          "personen": "Kontakte"
+        }
+      },
+      "cyberpunk": {
+        "Art": {
+          "spalten": "Datenbank",
+          "auftraege": "Gigs",
+          "karte": "Stadtplan",
+          "personen": "Kontakte"
+        }
+      },
+      "modern": {
+        "Art": {
+          "spalten": "Akten",
+          "auftraege": "Fälle",
+          "karte": "Karte",
+          "personen": "Beteiligte"
         }
       }
     },

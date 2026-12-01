@@ -39,6 +39,32 @@
       "Taste": "Apri o chiudi il menu principale",
       "TasteHinweis": "Mostra la schermata iniziale in qualsiasi momento."
     },
-    "NSC": "PNG"
+    "NSC": "PNG",
+    "Stil": {
+      "scifi": {
+        "Art": {
+          "spalten": "Database",
+          "auftraege": "Missioni",
+          "karte": "Mappa stellare",
+          "personen": "Contatti"
+        }
+      },
+      "cyberpunk": {
+        "Art": {
+          "spalten": "Database",
+          "auftraege": "Lavori",
+          "karte": "Mappa della città",
+          "personen": "Contatti"
+        }
+      },
+      "modern": {
+        "Art": {
+          "spalten": "Fascicoli",
+          "auftraege": "Casi",
+          "karte": "Mappa",
+          "personen": "Persone di interesse"
+        }
+      }
+    }
   }
 }

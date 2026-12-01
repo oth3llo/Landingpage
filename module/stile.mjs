@@ -1,6 +1,9 @@
 // Gestaltung nach Spielsystem: Schriften, Begriffe und die Werte auf den Charakterkarten.
-// „auto“ erkennt Midgard am System (z. B. midgard5-cmt), alles andere bekommt den Pathfinder-Stil.
-import { t } from "./konfiguration.mjs";
+// „auto“ erkennt den Stil an der Systemkennung (SYSTEM_STILE in konfiguration.mjs): Sonder-Designs für
+// Pathfinder und Midgard, sonst das passende Basis-Design (Fantasy, Sci-Fi, Cyberpunk, Modern), Rückfall Fantasy.
+import { stilVon, t } from "./konfiguration.mjs";
+
+export { stilVon };
 
 export const PROFILE = {
   pathfinder: {
@@ -23,12 +26,44 @@ export const PROFILE = {
     karteName: '"Pixelify Sans", "Alegreya SC", sans-serif',
     karteText: '"Pixelify Sans", "Alegreya SC", sans-serif',
   },
+  // Basis-Designs: nur mitgelieferte Schriften (schriften/, SIL OFL), damit sie in jedem System gleich aussehen
+  fantasy: {
+    titel: '"Cinzel", "Alegreya SC", "Palatino Linotype", Georgia, serif',
+    lese: '"Alegreya", "Palatino Linotype", Georgia, serif',
+    marke: '"Alegreya SC", "Alegreya", Georgia, serif',
+    kartengrafik: false,
+    siegelAbdecken: false,
+    karteName: '"Cinzel", "Alegreya SC", Georgia, serif',
+    karteText: '"Alegreya SC", "Alegreya", Georgia, serif',
+  },
+  scifi: {
+    titel: '"Exo 2", "Segoe UI", "Roboto", sans-serif',
+    lese: '"Exo 2", "Segoe UI", "Roboto", sans-serif',
+    marke: '"Exo 2", "Segoe UI", "Roboto", sans-serif',
+    kartengrafik: false,
+    siegelAbdecken: false,
+    karteName: '"Exo 2", "Segoe UI", sans-serif',
+    karteText: '"Exo 2", "Segoe UI", sans-serif',
+  },
+  cyberpunk: {
+    titel: '"Chakra Petch", "Bahnschrift", "Roboto Condensed", sans-serif',
+    lese: '"Chakra Petch", "Segoe UI", "Roboto", sans-serif',
+    marke: '"Chakra Petch", "Consolas", monospace',
+    kartengrafik: false,
+    siegelAbdecken: false,
+    karteName: '"Chakra Petch", "Bahnschrift", sans-serif',
+    karteText: '"Chakra Petch", "Consolas", monospace',
+  },
+  modern: {
+    titel: '"Inter Tight", "Helvetica Neue", "Segoe UI", Arial, sans-serif',
+    lese: '"Inter Tight", "Helvetica Neue", "Segoe UI", Arial, sans-serif',
+    marke: '"Inter Tight", "Helvetica Neue", "Segoe UI", Arial, sans-serif',
+    kartengrafik: false,
+    siegelAbdecken: false,
+    karteName: '"Inter Tight", "Helvetica Neue", Arial, sans-serif',
+    karteText: '"Inter Tight", "Helvetica Neue", Arial, sans-serif',
+  },
 };
-
-export function stilVon(k) {
-  if (k.stil && k.stil !== "auto") return k.stil;
-  return /midgard/i.test(game.system?.id ?? "") ? "midgard" : "pathfinder";
-}
 
 /** Schriften als CSS-Variablen; eine eigene Wahl im Fenster geht für Titel und Leiste vor. */
 export function schriften(k) {
