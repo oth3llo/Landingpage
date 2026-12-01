@@ -71,7 +71,9 @@
       "Sparsam": "Save effects",
       "SparsamHinweis": "This browser only: no particles, no camera pan and no animated titles. Helps on weaker computers and phones when the start page stutters.",
       "Taste": "Open or close main menu",
-      "TasteHinweis": "Opens the landing page at any time. Only the GM can close it this way; players leave via “Continue”."
+      "TasteHinweis": "Opens the landing page at any time. Only the GM can close it this way; players leave via “Continue”.",
+      "Format": "Screen format",
+      "FormatHinweis": "This browser only. Automatic: if the window is taller than it is wide (e.g. a screen lying flat on the table, rotated to portrait), the start screen uses the portrait design, otherwise the landscape design. Re-evaluated immediately when the screen is rotated."
     },
     "Konfig": {
       "Titel": "Design main menu",
@@ -289,7 +291,9 @@
       "SzeneName": "Start page",
       "FortsetzenAnSzene": "Tie “Continue” to the scene",
       "FortsetzenAnSzeneHinweis": "Players only see “Continue” while a scene other than the start scene is active. Activating the game scene shows it to everyone at once. The GM always sees it to reach Foundry's interface.",
-      "SystemKarte": "Use the game system's world map (Midgard)"
+      "SystemKarte": "Use the game system's world map (Midgard)",
+      "HochMenue": "Menu in portrait",
+      "HochMenueHinweis": "Separate layout for screens in portrait orientation; the layout above then only applies in landscape. Each browser detects its format itself (can be changed under Settings › Screen format)."
     },
     "ZurueckHome": "Back (Home)",
     "Gewicht": {
@@ -552,6 +556,15 @@
       "Aus": "The GM ended table mode. Use “Continue” to get to Foundry.",
       "Marke": "At the table",
       "MarkeHinweis": "Table mode set by the GM: look up only, no changes"
+    },
+    "Format": {
+      "auto": "Detect automatically",
+      "quer": "Always landscape",
+      "hoch": "Always portrait"
+    },
+    "HochMenue": {
+      "mitte": "Title on top, large centred menu",
+      "leiste": "Title on top, menu as a bar at the bottom"
     }
   }
 }

@@ -1,5 +1,5 @@
 // Das Hauptmenü selbst: Vollbild-Überlagerung über Foundrys Oberfläche.
-import { ARTEN, FREITEXTE, SCHRIFTPLAETZE, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
+import { ARTEN, FORMATE, FREITEXTE, SCHRIFTPLAETZE, MODUL_ID, farben, istVideo, konfigurationLesen, t, tippsAus, vervollstaendigen, wirksam } from "./konfiguration.mjs";
 import { partikelStarten } from "./partikel.mjs";
 import { el, icon, wenigBewegung } from "./dom.mjs";
 import { akteurOeffnen, besitzer, charakterOeffnen, eigenerCharakter, gruppenAkteure, istHandy, spielerVon } from "./akteure.mjs";
@@ -222,7 +222,7 @@ export async function oeffnen(vorschau = null, { grund = "hand", sofort = false,
   einhaengen(wurzel);
   if (!nurBereich) document.body.classList.add("fhm-ohne-oberflaeche"); // über einer Szene bestimmt die Szene, ob Foundrys Oberfläche sichtbar ist
   // Reihenfolge: eingestellte Größen, dann Titel und Leiste einpassen, dann Pixelschriften runden
-  const passen = () => { if (!wurzel.isConnected) return; groessenAnwenden(wurzel, k); titelEinpassen(wurzel); leisteEinpassen(wurzel); pixelRunden(wurzel); if (offen?.bereich?.art === "gruppe") kartenRaster(wurzel.querySelector(".fhm-panel")); };
+  const passen = () => { if (!wurzel.isConnected) return; formatSetzen(wurzel, k); groessenAnwenden(wurzel, k); titelEinpassen(wurzel); leisteEinpassen(wurzel); pixelRunden(wurzel); if (offen?.bereich?.art === "gruppe") kartenRaster(wurzel.querySelector(".fhm-panel")); };
   offen.passen = passen;
   passen();
   window.addEventListener("resize", passen);
@@ -416,10 +416,34 @@ function pixelRunden(wurzel) {
   }
 }
 
+/**
+ * Bildschirmformat dieses Browsers: Einstellung „format“ (auto, quer, hoch). Automatisch gilt das Hochformat, wenn das
+ * Fenster höher als breit ist und breiter als ein Handy (bis 900 px greift die Handy-Ansicht), etwa bei einem flach auf
+ * den Tisch gelegten, hochkant gedrehten Bildschirm. Wird bei jeder Größenänderung neu bestimmt, also auch nach dem Drehen.
+ */
+export function formatErkennen() {
+  let wahl = "auto";
+  try { wahl = game.settings.get(MODUL_ID, "format"); } catch { /* vor „init“ */ }
+  if (FORMATE.includes(wahl) && wahl !== "auto") return wahl;
+  return innerHeight > innerWidth && innerWidth > 900 ? "hoch" : "quer";
+}
+
+/** Setzt fhm-hoch bzw. fhm-quer und die Anordnung im Hochformat; meldet einen Wechsel per Hook. */
+function formatSetzen(wurzel, k) {
+  const format = formatErkennen();
+  const vorher = wurzel.dataset.format;
+  wurzel.dataset.format = format;
+  wurzel.classList.toggle("fhm-hoch", format === "hoch");
+  wurzel.classList.toggle("fhm-quer", format === "quer");
+  for (const m of ["mitte", "leiste"]) wurzel.classList.toggle(`fhm-hoch-${m}`, format === "hoch" && k.hochMenue === m);
+  if (vorher && vorher !== format) Hooks.callAll("fantasyHauptmenueFormat", format, wurzel);
+}
+
 /** Leiste einzeilig halten: Schrift verkleinern, bis alle Einträge in einer Reihe stehen. */
 function leisteEinpassen(wurzel) {
   const ul = wurzel.querySelector(".fhm-menue ul");
   if (!ul || !wurzel.classList.contains("fhm-pos-leiste")) return;
+  if (wurzel.classList.contains("fhm-hoch")) return; // im Hochformat darf die Leiste umbrechen, die Schrift bleibt groß
   const punkte = [...ul.children];
   if (punkte.length < 2 || getComputedStyle(ul).flexDirection !== "row") return;
   const knoepfe = punkte.map((li) => li.firstElementChild);

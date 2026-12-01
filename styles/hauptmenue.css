@@ -1742,3 +1742,106 @@ body.fhm-ohne-oberflaeche .midgard-handy-knopf { display: none !important; }
   #fantasy-hauptmenue .fhm-linie { margin-inline: auto; }
 }
 #fantasy-hauptmenue, #fantasy-hauptmenue * { -webkit-tap-highlight-color: transparent; }
+
+/* ================================================================ Hochformat
+   Hochkant gestellte Bildschirme (etwa flach auf dem Tisch): fhm-hoch setzt menue.mjs, wenn das Fenster höher als breit
+   und breiter als ein Handy ist, oder fest über die Einstellung „Bildschirmformat“. Eigene Anordnung aus hochMenue:
+   fhm-hoch-mitte (Menü groß und mittig untereinander) oder fhm-hoch-leiste (Menü als Leiste unten). Schriftgrößen hängen
+   hier an der Breite und an der Höhe, damit sie auf dem hohen, schmalen Schirm nicht zu klein werden. */
+#fantasy-hauptmenue.fhm-hoch .fhm-inhalt {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  padding: clamp(32px, 5vh, 120px) clamp(24px, 7vw, 140px) clamp(20px, 3vh, 64px) !important;
+  gap: clamp(16px, 2.5vh, 56px) 0 !important;
+  overflow-x: hidden; overflow-y: auto;
+}
+#fantasy-hauptmenue.fhm-hoch .fhm-vignette::before { background: linear-gradient(to top, color-mix(in srgb, var(--fhm-schatten) 75%, transparent) 0%, transparent 35%), linear-gradient(to bottom, color-mix(in srgb, var(--fhm-schatten) 55%, transparent) 0%, transparent 30%); }
+
+/* Titel oben, zentriert */
+#fantasy-hauptmenue.fhm-hoch .fhm-kopf { grid-column: 1 !important; grid-row: 1 !important; align-self: start !important; justify-self: stretch !important; width: 100%; margin: 3vh 0 0 !important; text-align: center !important; }
+#fantasy-hauptmenue.fhm-hoch :is(.fhm-zier, .fhm-logo) { margin-inline: auto !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-titel { font-size: clamp(3rem, min(10vw, 6.5vh), 10rem); }
+#fantasy-hauptmenue.fhm-hoch .fhm-obertitel { font-size: clamp(1.3rem, min(3.4vw, 2.2vh), 3.2rem); }
+#fantasy-hauptmenue.fhm-hoch .fhm-untertitel { font-size: clamp(1.1rem, min(2.6vw, 1.7vh), 2.2rem); }
+#fantasy-hauptmenue.fhm-hoch .fhm-zier { width: min(420px, 60%); }
+#fantasy-hauptmenue.fhm-hoch .fhm-logo { max-width: min(100%, 900px); max-height: 24vh; }
+
+/* Menü: Einträge ohne Symbole, zentriert, fingergerecht */
+#fantasy-hauptmenue.fhm-hoch .fhm-menue { grid-column: 1 !important; grid-row: 2 !important; justify-self: center !important; margin: 0 !important; text-align: center; }
+#fantasy-hauptmenue.fhm-hoch .fhm-menue li { animation-name: fhm-ein-unten; }
+#fantasy-hauptmenue.fhm-hoch .fhm-eintrag > i, #fantasy-hauptmenue.fhm-hoch .fhm-marke { display: none !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-eintrag { justify-content: center !important; flex-direction: row !important; text-align: center; white-space: normal; min-height: 44px; }
+#fantasy-hauptmenue.fhm-hoch .fhm-eintrag:is(:hover, :focus) { transform: scale(1.04); }
+#fantasy-hauptmenue.fhm-hoch .fhm-eintrag:active { transform: scale(0.98); }
+#fantasy-hauptmenue.fhm-hoch :is(.fhm-ebenentitel, .fhm-unter) { text-align: center; align-items: center !important; padding-left: 0 !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-heim { align-self: center; }
+
+/* Menü mittig untereinander */
+#fantasy-hauptmenue.fhm-hoch-mitte .fhm-menue { align-self: center !important; width: min(100%, 62rem); }
+#fantasy-hauptmenue.fhm-hoch-mitte .fhm-menue ul { flex-direction: column !important; align-items: stretch; gap: clamp(4px, 0.9vh, 18px); }
+#fantasy-hauptmenue.fhm-hoch-mitte .fhm-eintrag {
+  width: 100% !important; padding: 0.42em 1em !important;
+  font-size: clamp(1.6rem, min(4.4vw, 2.7vh), 4rem); letter-spacing: 0.12em;
+}
+#fantasy-hauptmenue.fhm-hoch-mitte .fhm-eintrag::before {
+  display: block; background: radial-gradient(ellipse at center, var(--fhm-akzent-zart), transparent 70%) !important;
+  border: 0 !important; border-block: 1px solid var(--fhm-linie) !important; transform-origin: center !important;
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
+#fantasy-hauptmenue.fhm-hoch-mitte .fhm-linie { display: none; }
+#fantasy-hauptmenue.fhm-hoch-mitte .fhm-eintrag.fhm-aktiv::after { content: none; }
+
+/* Menü als Leiste unten (bricht um, statt die Schrift zu verkleinern) */
+#fantasy-hauptmenue.fhm-hoch-leiste .fhm-menue { grid-row: 3 !important; align-self: end !important; width: 100%; }
+#fantasy-hauptmenue.fhm-hoch-leiste .fhm-menue ul { flex-direction: row !important; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 1vh, 18px) clamp(20px, 4.5vw, 64px); }
+#fantasy-hauptmenue.fhm-hoch-leiste .fhm-eintrag { width: auto !important; padding: 0.3em 0.25em !important; font-size: clamp(1.3rem, min(3.4vw, 2.1vh), 3rem); letter-spacing: 0.06em; }
+#fantasy-hauptmenue.fhm-hoch-leiste .fhm-eintrag::before { display: none; }
+#fantasy-hauptmenue.fhm-hoch-leiste .fhm-linie {
+  display: block; position: relative; height: 3px; margin: 14px auto 0; width: 100%;
+  background: linear-gradient(90deg, transparent 0%, var(--fhm-akzent) 15%, var(--fhm-akzent) 85%, transparent 100%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--fhm-akzent) 50%, transparent);
+}
+#fantasy-hauptmenue.fhm-hoch-leiste .fhm-seite { grid-row: 2 !important; align-self: end !important; }
+
+/* Ankündigung und Gruppe unter dem Menü, mittig und breiter */
+#fantasy-hauptmenue.fhm-hoch .fhm-seite { grid-column: 1 !important; grid-row: 3; align-self: end !important; justify-self: center !important; width: min(100%, 40rem) !important; margin: 0 !important; text-align: left; }
+
+/* Frei platzierte Texte: ihre Prozent-Lage gilt für das Querformat, hier stehen sie im Fluss über dem Menü */
+#fantasy-hauptmenue.fhm-hoch .fhm-inhalt:has(> .fhm-freitexte) { grid-template-rows: auto auto minmax(0, 1fr) auto !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-inhalt:has(> .fhm-freitexte) > .fhm-kopf:not(.fhm-freitexte) { grid-row: 1 !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-inhalt > .fhm-freitexte { position: static !important; inset: auto !important; grid-row: 2 !important; grid-column: 1 / -1 !important; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-top: 3vh !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-inhalt:has(> .fhm-freitexte) > .fhm-menue { grid-row: 3 !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-inhalt:has(> .fhm-freitexte) > .fhm-seite { grid-row: 4 !important; }
+#fantasy-hauptmenue.fhm-hoch-leiste .fhm-inhalt:has(> .fhm-freitexte) > .fhm-menue { grid-row: 4 !important; }
+#fantasy-hauptmenue.fhm-hoch-leiste .fhm-inhalt:has(> .fhm-freitexte) > .fhm-seite { grid-row: 3 !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-frei { position: static !important; transform: none !important; max-width: 100%; width: auto; text-align: center !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-frei :is(.fhm-zier, .fhm-logo) { margin-inline: auto !important; }
+#fantasy-hauptmenue.fhm-hoch .fhm-frei .fhm-logo { width: auto !important; max-width: 100% !important; max-height: 24vh !important; }
+
+/* Offener Bereich: füllt die Fläche, das Menü bleibt als Leiste unten zum Wechseln */
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich :is(.fhm-kopf, .fhm-freitexte, .fhm-seite) { display: none !important; }
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-inhalt { grid-template-rows: minmax(0, 1fr) auto !important; overflow: hidden; padding-top: clamp(64px, 5vh, 120px) !important; }
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-panel { grid-column: 1 !important; grid-row: 1 !important; margin: 0 !important; min-height: 0; }
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-menue { grid-row: 2 !important; align-self: end !important; width: 100%; }
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-menue ul { flex-direction: row !important; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px clamp(16px, 3.5vw, 48px); }
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-eintrag { width: auto !important; padding: 0.3em 0.25em !important; font-size: clamp(1.1rem, min(2.6vw, 1.6vh), 2.2rem); }
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-eintrag::before { display: none; }
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-eintrag.fhm-aktiv { color: var(--fhm-akzent); text-shadow: 0 0 14px var(--fhm-akzent-zart), 0 2px 6px rgba(0, 0, 0, 0.9); }
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-linie {
+  display: block; position: relative; height: 2px; margin: 10px auto 0; width: 100%;
+  background: linear-gradient(90deg, transparent 0%, var(--fhm-akzent) 15%, var(--fhm-akzent) 85%, transparent 100%);
+}
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-unter { margin-top: 6px; min-height: 0; }
+#fantasy-hauptmenue.fhm-hoch.fhm-im-bereich .fhm-tipp { display: none; }
+/* Personen: Kategorien als Reihe oben statt als schmale Spalte daneben */
+#fantasy-hauptmenue.fhm-hoch .fhm-personen { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+#fantasy-hauptmenue.fhm-hoch .fhm-personen-kategorien { flex-direction: row; flex-wrap: wrap; justify-content: center; padding-top: 0; }
+#fantasy-hauptmenue.fhm-hoch .fhm-personen-liste { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+/* Lesefenster: Bild oben statt daneben */
+#fantasy-hauptmenue.fhm-hoch .fhm-leser-koerper { flex-direction: column; overflow-y: auto; }
+#fantasy-hauptmenue.fhm-hoch .fhm-leser-bild { width: 100%; max-height: 34vh; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--fhm-akzent) 40%, transparent); }
+#fantasy-hauptmenue.fhm-hoch .fhm-leser-text { overflow: visible; }
+#fantasy-hauptmenue.fhm-hoch .fhm-panelkoerper { flex-direction: column; }
+
+/* Fußzeile: Weltname bekommt mehr Platz */
+#fantasy-hauptmenue.fhm-hoch .fhm-fuss { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) auto; padding-inline: clamp(24px, 7vw, 140px); }

@@ -37,8 +37,15 @@
       "Ueberspringen": "Pular o menu principal ao iniciar",
       "UeberspringenHinweis": "Apenas neste navegador. Shift+M ainda o abre.",
       "Taste": "Abrir ou fechar o menu principal",
-      "TasteHinweis": "Mostra a tela inicial a qualquer momento."
+      "TasteHinweis": "Mostra a tela inicial a qualquer momento.",
+      "Format": "Formato da tela",
+      "FormatHinweis": "Somente neste navegador. Automático: se a janela for mais alta do que larga (por exemplo, uma tela deitada sobre a mesa e girada para retrato), a tela inicial usa o layout retrato; caso contrário, o paisagem. Reavaliado assim que a tela é girada."
     },
-    "NSC": "PdM"
+    "NSC": "PdM",
+    "Format": {
+      "auto": "Detectar automaticamente",
+      "quer": "Sempre paisagem",
+      "hoch": "Sempre retrato"
+    }
   }
 }

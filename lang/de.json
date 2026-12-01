@@ -71,7 +71,9 @@
       "Sparsam": "Effekte sparen",
       "SparsamHinweis": "Nur für diesen Browser: keine Partikel, keine Kamerafahrt und keine bewegten Titel. Hilft auf schwächeren Rechnern und Handys, wenn die Startseite ruckelt.",
       "Taste": "Hauptmenü öffnen oder schließen",
-      "TasteHinweis": "Öffnet die Startseite jederzeit. Schließen kann damit nur die Spielleitung; Spieler verlassen sie über „Fortsetzen“."
+      "TasteHinweis": "Öffnet die Startseite jederzeit. Schließen kann damit nur die Spielleitung; Spieler verlassen sie über „Fortsetzen“.",
+      "Format": "Bildschirmformat",
+      "FormatHinweis": "Nur für diesen Browser. Automatisch: Ist das Fenster höher als breit (etwa ein flach auf den Tisch gelegter, hochkant gedrehter Bildschirm), erscheint die Startseite im Hochformat-Design, sonst im Querformat. Wird beim Drehen sofort neu bestimmt."
     },
     "Konfig": {
       "Titel": "Hauptmenü gestalten",
@@ -289,7 +291,9 @@
       "SzeneName": "Startseite",
       "FortsetzenAnSzene": "„Fortsetzen“ an die Szene koppeln",
       "FortsetzenAnSzeneHinweis": "Spieler sehen „Fortsetzen“ nur, wenn eine andere Szene als die Startszene aktiv ist. Aktivierst du die Spielszene, erscheint der Knopf sofort bei allen. Die Spielleitung sieht ihn immer, damit sie an Foundrys Oberfläche kommt.",
-      "SystemKarte": "Weltkarte des Spielsystems verwenden (Midgard)"
+      "SystemKarte": "Weltkarte des Spielsystems verwenden (Midgard)",
+      "HochMenue": "Menü im Hochformat",
+      "HochMenueHinweis": "Eigene Anordnung für hochkant gestellte Bildschirme; die Anordnung oben gilt dann nur im Querformat. Welches Format gilt, erkennt jeder Browser selbst (umstellbar unter Einstellungen › Bildschirmformat)."
     },
     "ZurueckHome": "Zurück (Home)",
     "Gewicht": {
@@ -551,6 +555,15 @@
       "Aus": "Die Spielleitung hat den Tischmodus beendet. Mit „Fortsetzen“ geht es zu Foundry.",
       "Marke": "Am Tisch",
       "MarkeHinweis": "Tischmodus der Spielleitung: nur nachsehen, nichts eintragen"
+    },
+    "Format": {
+      "auto": "Automatisch erkennen",
+      "quer": "Immer Querformat",
+      "hoch": "Immer Hochformat"
+    },
+    "HochMenue": {
+      "mitte": "Titel oben, Menü groß und mittig untereinander",
+      "leiste": "Titel oben, Menü als Leiste unten"
     }
   }
 }

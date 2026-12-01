@@ -1,5 +1,5 @@
 // Einstellungsfenster (Spieleinstellungen › Fantasy-Hauptmenü › Hauptmenü gestalten), nur für Spielleiter.
-import { ARTEN, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, GRENZEN, EFFEKT_WAHL, farben, wirksam, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, istVideo, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
+import { ARTEN, HOCH_MENUE, BEZIEHUNGEN, STATUS, STILE, SCHRIFTPLAETZE, GRENZEN, EFFEKT_WAHL, farben, wirksam, EFFEKT_FARBEN, AUSRICHTUNGEN, EFFEKTE, GEWICHTE, HOEHEN, VORLAGEN, vorlageAnwenden, MODUL_ID, OBERFLAECHE, POSITIONEN, SICHTBAR, STANDARD, THEMEN, TITELSTILE, istVideo, konfigurationLesen, t, vervollstaendigen } from "./konfiguration.mjs";
 import { el, istOffen, oeffnen, vorschauAktualisieren } from "./menue.mjs";
 import { konturSvg, textSchatten, titelFilter } from "./texteffekte.mjs";
 import { akteurHolen, gruppenAkteure, gruppenNotizJournalAnlegen, gruppenRechteSetzen } from "./akteure.mjs";
@@ -168,6 +168,7 @@ export class KonfigFenster extends ApplicationV2 {
         k.position === "leiste" ? zeile(t("Konfig.TitelAusrichtung"), el("span", { class: "fhm-farbe" },
           auswahl("titelAusrichtung", AUSRICHTUNGEN, k.titelAusrichtung, (w) => t(`Ausrichtung.${w}`)),
           auswahl("titelHoehe", HOEHEN, k.titelHoehe, (w) => t(`Hoehe.${w}`))), t("Konfig.TitelAusrichtungHinweis")) : null,
+        zeile(t("Konfig.HochMenue"), auswahl("hochMenue", HOCH_MENUE, k.hochMenue, (w) => t(`HochMenue.${w}`)), t("Konfig.HochMenueHinweis")),
         zeile(t("Konfig.Oberflaeche"), auswahl("oberflaeche", OBERFLAECHE, k.oberflaeche, (w) => t(`Oberflaeche.${w}`)), t("Konfig.OberflaecheHinweis"))),
       el("fieldset", { class: "fhm-akte" }, el("legend", { text: t("Konfig.Akte") }),
         el("p", { class: "hint", text: t("Konfig.AkteHinweis") }),
@@ -484,7 +485,7 @@ export class KonfigFenster extends ApplicationV2 {
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
       titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,
       hintergrund: wert("hintergrund").trim(), logo: wert("logo").trim(), titel: wert("titel").trim(), untertitel: wert("untertitel").trim(),
-      position: wert("position"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
+      position: wert("position"), hochMenue: wert("hochMenue"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
       musik: wert("musik").trim(), musikListe: wert("musikListe"), musikZufall: !!f.musikZufall?.checked, klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
       startSzene: wert("startSzene"), startSzeneOberflaeche: wert("startSzeneOberflaeche"), szeneHintergrund: !!f.szeneHintergrund?.checked, fortsetzenAnSzene: !!f.fortsetzenAnSzene?.checked,

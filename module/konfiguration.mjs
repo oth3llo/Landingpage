@@ -20,6 +20,10 @@ export const STILE = ["auto", "pathfinder", "midgard"];
 export const SCHRIFTPLAETZE = ["titel", "ober", "unter", "menue", "karten", "lese"];
 export const EFFEKTE = ["glut", "staub", "nebel", "gluehwuermchen", "schnee", "keine"];
 export const POSITIONEN = ["links", "rechts", "mitte", "leiste"];
+/** Bildschirmformat (je Browser): automatisch nach Seitenverhältnis, oder fest Quer- bzw. Hochformat */
+export const FORMATE = ["auto", "quer", "hoch"];
+/** Anordnung im Hochformat (etwa ein flach auf den Tisch gelegter Bildschirm): Menü mittig untereinander oder als Leiste unten */
+export const HOCH_MENUE = ["mitte", "leiste"];
 /** Frei platzierbare Texte; Lage in Prozent der Inhaltsfläche, anker: welche Kante bzw. Mitte auf x liegt */
 export const FREITEXTE = ["ober", "titel", "unter"];
 export const ANKER = ["links", "mitte", "rechts"];
@@ -94,6 +98,7 @@ export const STANDARD = {
   titel: "",                // leer: Name der Welt
   untertitel: "",
   position: "links",
+  hochMenue: "mitte",       // Anordnung im Hochformat (eigenes Design für hochkant gestellte Bildschirme)
   effekt: "glut",
   kamerafahrt: true,
   vignette: 60,
@@ -193,6 +198,7 @@ export function vervollstaendigen(roh) {
   k.leseSchrift = String(k.leseSchrift ?? "");
   if (!EFFEKTE.includes(k.effekt)) k.effekt = STANDARD.effekt;
   if (!POSITIONEN.includes(k.position)) k.position = STANDARD.position;
+  if (!HOCH_MENUE.includes(k.hochMenue)) k.hochMenue = STANDARD.hochMenue;
   if (![...SICHTBAR, "aus"].includes(k.anzeigen)) k.anzeigen = STANDARD.anzeigen;
   if (!TITELSTILE.includes(k.titelStil)) k.titelStil = STANDARD.titelStil;
   if (!AUSRICHTUNGEN.includes(k.titelAusrichtung)) k.titelAusrichtung = STANDARD.titelAusrichtung;

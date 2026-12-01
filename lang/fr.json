@@ -37,8 +37,15 @@
       "Ueberspringen": "Passer le menu principal au démarrage",
       "UeberspringenHinweis": "Uniquement pour ce navigateur. Maj+M l'ouvre toujours.",
       "Taste": "Ouvrir ou fermer le menu principal",
-      "TasteHinweis": "Affiche l'écran d'accueil à tout moment."
+      "TasteHinweis": "Affiche l'écran d'accueil à tout moment.",
+      "Format": "Format d’écran",
+      "FormatHinweis": "Pour ce navigateur uniquement. Automatique : si la fenêtre est plus haute que large (par exemple un écran posé à plat sur la table, tourné en portrait), l’écran d’accueil utilise la mise en page portrait, sinon paysage. Réévalué dès que l’écran est tourné."
     },
-    "NSC": "PNJ"
+    "NSC": "PNJ",
+    "Format": {
+      "auto": "Détection automatique",
+      "quer": "Toujours paysage",
+      "hoch": "Toujours portrait"
+    }
   }
 }

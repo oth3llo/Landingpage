@@ -37,8 +37,15 @@
       "Ueberspringen": "Salta il menu principale all'avvio",
       "UeberspringenHinweis": "Solo per questo browser. Maiusc+M lo apre comunque.",
       "Taste": "Apri o chiudi il menu principale",
-      "TasteHinweis": "Mostra la schermata iniziale in qualsiasi momento."
+      "TasteHinweis": "Mostra la schermata iniziale in qualsiasi momento.",
+      "Format": "Formato dello schermo",
+      "FormatHinweis": "Solo per questo browser. Automatico: se la finestra è più alta che larga (ad esempio uno schermo appoggiato sul tavolo e ruotato in verticale), la schermata iniziale usa il layout verticale, altrimenti quello orizzontale. Rivalutato subito quando lo schermo viene ruotato."
     },
-    "NSC": "PNG"
+    "NSC": "PNG",
+    "Format": {
+      "auto": "Rileva automaticamente",
+      "quer": "Sempre orizzontale",
+      "hoch": "Sempre verticale"
+    }
   }
 }

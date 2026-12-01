@@ -1,6 +1,6 @@
 // Fantasy-Hauptmenü: Startbildschirm im Stil moderner Fantasy-Rollenspiele für Foundry VTT.
-import { MODUL_ID, STANDARD, bereicheErgaenzen, istVideo, konfigurationLesen, t, wirksam } from "./module/konfiguration.mjs";
-import { bereichZeigen, istOffen, oeffnen, oeffnungsgrund, schliessen } from "./module/menue.mjs";
+import { FORMATE, MODUL_ID, STANDARD, bereicheErgaenzen, istVideo, konfigurationLesen, t, wirksam } from "./module/konfiguration.mjs";
+import { bereichZeigen, formatErkennen, istOffen, offeneSeite, oeffnen, oeffnungsgrund, schliessen } from "./module/menue.mjs";
 import { KonfigFenster } from "./module/konfig-fenster.mjs";
 import { SchriftenFenster, schriftenEinbinden } from "./module/schriftimport.mjs";
 import { EINSTELLUNG as TISCH, gesperrt, steuerungEinbauen, tischAn, tischSetzen } from "./module/tisch.mjs";
@@ -26,6 +26,13 @@ Hooks.once("init", () => {
   game.settings.register(MODUL_ID, "sparsam", {
     name: "HAUPTMENUE.Einstellung.Sparsam", hint: "HAUPTMENUE.Einstellung.SparsamHinweis",
     scope: "client", config: true, type: Boolean, default: false,
+  });
+  // Bildschirmformat je Browser: automatisch (hochkant gedrehter Bildschirm → Hochformat-Design) oder fest
+  game.settings.register(MODUL_ID, "format", {
+    name: "HAUPTMENUE.Einstellung.Format", hint: "HAUPTMENUE.Einstellung.FormatHinweis",
+    scope: "client", config: true, type: String, default: "auto",
+    choices: Object.fromEntries(FORMATE.map((f) => [f, `HAUPTMENUE.Format.${f}`])),
+    onChange: () => offeneSeite()?.passen?.(),
   });
   // Tischmodus: Spieler bleiben im Hauptmenü und sehen nur nach (Knopf für die Spielleitung in der Werkzeugleiste)
   game.settings.register(MODUL_ID, TISCH, { scope: "world", config: false, type: Boolean, default: false, onChange: (an) => tischGeaendert(an) });
@@ -104,7 +111,7 @@ Hooks.once("ready", async () => {
     }
   }
   const modul = game.modules.get(MODUL_ID);
-  if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle, aktSetzen, bereich: bereichZeigen, tischModus: tischAn, tischSetzen, gesperrt: () => gesperrt() };
+  if (modul) modul.api = { oeffnen: () => oeffnen(), schliessen, istOffen, anAlle, aktSetzen, bereich: bereichZeigen, tischModus: tischAn, tischSetzen, gesperrt: () => gesperrt(), format: formatErkennen };
   szeneAnwenden();
   document.body.classList.toggle("fhm-tisch", gesperrt());
   game.socket.on(`module.${MODUL_ID}`, (daten) => { if (daten?.aktion === "zeigen" && !ausgenommen()) oeffnen(); });

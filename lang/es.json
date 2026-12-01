@@ -37,8 +37,15 @@
       "Ueberspringen": "Omitir el menú principal al iniciar",
       "UeberspringenHinweis": "Solo en este navegador. Mayús+M lo sigue abriendo.",
       "Taste": "Abrir o cerrar el menú principal",
-      "TasteHinweis": "Muestra la pantalla de inicio en cualquier momento."
+      "TasteHinweis": "Muestra la pantalla de inicio en cualquier momento.",
+      "Format": "Formato de pantalla",
+      "FormatHinweis": "Solo para este navegador. Automático: si la ventana es más alta que ancha (por ejemplo, una pantalla tumbada sobre la mesa y girada en vertical), la pantalla de inicio usa el diseño vertical; si no, el horizontal. Se vuelve a evaluar en cuanto se gira la pantalla."
     },
-    "NSC": "PNJ"
+    "NSC": "PNJ",
+    "Format": {
+      "auto": "Detectar automáticamente",
+      "quer": "Siempre horizontal",
+      "hoch": "Siempre vertical"
+    }
   }
 }

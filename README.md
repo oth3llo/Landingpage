@@ -41,6 +41,7 @@ Für Foundry VTT 13 und 14. Modul-ID `fantasy-hauptmenue`.
 - **Makro-Kompendium** „Fantasy-Hauptmenü: Makros“: *Startseite öffnen oder schließen*, *Startseite allen zeigen (Spielleitung)*, *Nächster Akt (Spielleitung)*. Einfach aus dem Kompendium in die Hotbar ziehen.
 - **Google Fonts importieren** (Moduleinstellungen › Schriften, oder Knopf neben „Schrift für Titel und Menü“): eigenes Fenster mit 42 vorgeprüften Fantasy-Schriften (Titel, Zierschrift, Lesetext, Pixel) samt Schriftprobe, Suche und freiem Import jedes Namens von fonts.google.com, darunter die importierten Schriften mit Probe und Entfernen. Die Dateien (latin, latin-ext; Schnitte 400/700, soweit vorhanden) werden in `worlds/<welt>/fantasy-hauptmenue/schriften/` hochgeladen und von dort an alle ausgeliefert. Wählbar für Titel und Menü, Karten und Fließtext.
 - **Gruppe in den Einstellungen:** je Mitglied ein zugeordneter Spieler (automatisch, kein Spieler, oder ein bestimmter Benutzer) und ein Porträt-Editor (Klick aufs Vorschaubild): Ausschnitt ziehen, zoomen, wahlweise anderes Bild. Zweisprachige Namen aus Übersetzungsmodulen („Mensch/Human“) erscheinen nur in Foundrys Sprache.
+- **Hochformat** (etwa ein flach auf den Tisch gelegter, hochkant gedrehter Bildschirm): Ist das Fenster höher als breit und breiter als ein Handy, erscheint die Startseite in einem eigenen Hochformat-Design: Titel oben, Menü groß und zentriert, Gruppe darunter; offene Bereiche füllen die Fläche, das Menü bleibt als umbrechende Leiste unten zum Wechseln. Die Anordnung im Hochformat ist eigens wählbar (Reiter „Bild & Akte“ › „Menü im Hochformat“: mittig untereinander oder als Leiste unten), die Anordnung des Querformats bleibt davon unberührt. Erkannt wird je Browser und bei jeder Größenänderung neu, also auch direkt nach dem Drehen; fest einstellbar unter Moduleinstellungen › **Bildschirmformat** (automatisch, immer quer, immer hoch). Handys behalten ihre eigene Ansicht.
 - **Anzeigekonten** (Spielbrett, Tischbildschirm) lassen sich ausnehmen: Ihnen erscheint die Startseite nie von selbst.
 - **Vorlagen** im Fenster: „Kino-Leiste“ und „Zeit der Asche (PF2e)“ setzen Anordnung, Titel und Oberfläche mit einem Klick; Menüeinträge bleiben erhalten.
 - Seitenleiste: Ankündigung (z. B. nächste Sitzung) und die Gruppe mit Bild, Spielername und Anwesenheit (bei der Leiste nur die Ankündigung).
@@ -69,9 +70,10 @@ Für Makros und andere Module:
 game.modules.get("fantasy-hauptmenue").api.oeffnen();
 game.modules.get("fantasy-hauptmenue").api.anAlle();   // nur Spielleitung
 game.modules.get("fantasy-hauptmenue").api.tischSetzen(true);   // Tischmodus an (nur Spielleitung), ohne Angabe umschalten
+game.modules.get("fantasy-hauptmenue").api.format();   // "quer" oder "hoch" für diesen Browser
 ```
 
-Hooks: `fantasyHauptmenueGeoeffnet` (mit dem Wurzelelement), `fantasyHauptmenueGeschlossen` und `fantasyHauptmenueTischmodus` (an).
+Hooks: `fantasyHauptmenueGeoeffnet` (mit dem Wurzelelement), `fantasyHauptmenueGeschlossen`, `fantasyHauptmenueTischmodus` (an) und `fantasyHauptmenueFormat` ("quer" oder "hoch", beim Wechsel des Bildschirmformats).
 
 ## Installieren
 
@@ -103,6 +105,9 @@ node werkzeuge/makros_bauen.mjs node_modules/@foundryvtt/foundryvtt-cli
 
 ```bash
 node test/hauptmenue_test.mjs
+node test/mobil_test.mjs
+node test/tisch_test.mjs
+node test/hochkant_test.mjs
 ```
 
 Läuft mit Playwright gegen eine kleine Foundry-Attrappe (`test/attrappe.js`) direkt auf den Quelldateien. Ein Ordner als Argument speichert Bildschirmfotos.
