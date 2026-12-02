@@ -47,7 +47,7 @@
 #fantasy-hauptmenue .fhm-hintergrund > svg {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   transform: scale(1.06);
-  filter: saturate(0.92) brightness(0.88);
+  filter: blur(var(--fhm-hg-unschaerfe, 0px)) grayscale(var(--fhm-hg-sw, 0)) saturate(0.92) brightness(var(--fhm-hg-hell, 0.88));
 }
 #fantasy-hauptmenue .fhm-kamerafahrt > img,
 #fantasy-hauptmenue .fhm-kamerafahrt > video,

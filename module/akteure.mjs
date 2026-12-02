@@ -1,5 +1,6 @@
 // Akteure der Gruppe und der wichtigen Personen: Auswahl, Rechte, PF2e-Werte, persönliche Notizen.
 import { MODUL_ID } from "./konfiguration.mjs";
+import { felderFuer, felderLesen } from "./kartenfelder.mjs";
 
 const holen = (uuid) => { try { return globalThis.fromUuidSync?.(uuid) ?? null; } catch { return null; } };
 export const akteurHolen = (uuid) => { const a = holen(uuid); return a?.documentName === "Actor" ? a : null; };
@@ -69,24 +70,19 @@ export function akteurOeffnen(a) {
 }
 
 /**
- * Stufe bzw. Grad, Abstammung bzw. Rasse, Klasse bzw. Typ und Leisten (PF2e: Trefferpunkte; Midgard: LP und AP).
- * PF2e liefert actor.level/ancestry/class und system.attributes.hp, Midgard system.grad, rasse, typName, lp, ap.
+ * Kartenwerte eines Akteurs nach der Feldliste des Spielsystems (siehe kartenfelder.mjs): Stufe bzw. Grad,
+ * Abstammung bzw. Rasse, Klasse bzw. Typ und die Vorräte als Leisten (PF2e: Trefferpunkte; Midgard: LP und AP).
+ * `felder` enthält alle gelesenen Felder; die übrigen Angaben sind die festen Plätze der Karte.
  */
-export function steckbrief(a) {
-  const s = a.system ?? {};
-  const art = (typ) => a.items?.find?.((i) => i.type === typ)?.name ?? "";
-  const zahl = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
-  const vorrat = (v) => (v && zahl(v.max) > 0 ? { wert: zahl(v.value ?? v.wert) ?? 0, max: zahl(v.max) } : null);
-  const hp = vorrat(s.attributes?.hp);
-  // Midgard: LP/AP auch ohne Höchstwert zeigen (frisch angelegte Abenteurer, Erschaffung läuft noch)
-  const vorratOffen = (v) => (v && typeof v === "object" ? { wert: zahl(v.wert ?? v.value), max: zahl(v.max) > 0 ? zahl(v.max) : null } : null);
-  const lp = vorratOffen(s.lp), ap = vorratOffen(s.ap);
+export function steckbrief(a, k) {
+  const felder = felderLesen(a, felderFuer(k, game.system?.id));
+  const wert = (id) => felder.find((f) => f.id === id)?.wert;
   return {
-    stufe: zahl(s.details?.level?.value ?? a.level ?? s.grad ?? s.level),
-    abstammung: sprachName(a.ancestry?.name || art("ancestry") || (typeof s.rasse === "string" ? s.rasse : "")),
-    klasse: sprachName(a.class?.name || art("class") || s.typName || (typeof s.typ === "string" ? s.typ : "")),
-    hp,
-    balken: hp ? [{ art: "tp", ...hp }] : [lp && { art: "lp", ...lp }, ap && { art: "ap", ...ap }].filter(Boolean),
+    stufe: wert("stufe") ?? null,
+    abstammung: sprachName(wert("abstammung") ?? ""),
+    klasse: sprachName(wert("klasse") ?? ""),
+    balken: felder.filter((f) => f.art === "vorrat").map((f) => ({ art: f.id, wert: f.wert, max: f.max, beschriftung: f.beschriftung })),
+    felder,
   };
 }
 

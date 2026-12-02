@@ -1,4 +1,5 @@
 // Gespeicherte Gestaltung des Hauptmenüs: Vorgaben, Themen, Eintragsarten und Lesen der Einstellung.
+import { feldeSaeubern } from "./kartenfelder.mjs";
 export const MODUL_ID = "fantasy-hauptmenue";
 
 /** Farbthemen. Jede Farbe lässt sich im Fenster über „Akzentfarbe“ übersteuern. */
@@ -102,6 +103,9 @@ export const STANDARD = {
   effekt: "glut",
   kamerafahrt: true,
   vignette: 60,
+  hgUnschaerfe: 0,          // Hintergrundbild: Weichzeichner in Pixeln (0–20)
+  hgSchwarzweiss: 0,        // Hintergrundbild: Entsättigung in Prozent (0 Farbe, 100 Schwarzweiß)
+  hgHelligkeit: 88,         // Hintergrundbild: Helligkeit in Prozent (50–150; 88 entspricht dem bisherigen Aussehen)
   musik: "",
   musikListe: "",     // Playlist (UUID); hat Vorrang vor der einzelnen Datei
   musikZufall: false, // Stücke der Playlist gemischt statt in ihrer Reihenfolge
@@ -110,6 +114,7 @@ export const STANDARD = {
   ankuendigung: "",
   tipps: "",
   gruppeZeigen: true,
+  kartenFelder: {},         // Felder der Charakterkarte je Systemkennung; leer: Vorlage des Spielsystems (kartenfelder.mjs)
   gruppe: [],               // UUIDs der Akteure (Charaktere und NSCs); leer: PF2e-Gruppe bzw. zugewiesene Spielercharaktere
   journalAnzeige: "fenster", // fenster: Foundrys Journalfenster über der Startseite; menue: Lesefeld im Menü
   ausgenommen: [],          // Benutzer-IDs, denen die Startseite nie von selbst erscheint (z. B. Anzeigekonten)
@@ -216,6 +221,9 @@ export function vervollstaendigen(roh) {
   k.portraits = Object.fromEntries(Object.entries(port).filter(([, p]) => p && typeof p === "object").map(([u, p]) => [u, {
     bild: String(p.bild ?? "").trim(), zoom: zahlIn(p.zoom, 1, 4, 1), x: zahlIn(p.x, 0, 100, 50), y: zahlIn(p.y, 0, 100, 18),
   }]));
+  // Kartenfelder je Spielsystem (Systemkennung → Feldliste, siehe kartenfelder.mjs); ohne Eintrag gilt die Vorlage des Systems
+  const kf = k.kartenFelder && typeof k.kartenFelder === "object" && !Array.isArray(k.kartenFelder) ? k.kartenFelder : {};
+  k.kartenFelder = Object.fromEntries(Object.entries(kf).filter(([sys]) => /^[\w.-]{1,64}$/.test(sys)).map(([sys, l]) => [sys, feldeSaeubern(l)]).filter(([, l]) => l));
   k.ausgenommen = uuids(k.ausgenommen);
   if (!["fenster", "menue"].includes(k.journalAnzeige)) k.journalAnzeige = STANDARD.journalAnzeige;
   k.personenKategorien = String(k.personenKategorien ?? "");
@@ -231,6 +239,10 @@ export function vervollstaendigen(roh) {
   k.gewicht = String(k.gewicht);
   if (!GEWICHTE.includes(k.gewicht)) k.gewicht = STANDARD.gewicht;
   k.vignette = Math.min(100, Math.max(0, Number(k.vignette) || 0));
+  const grenze = (w, min, max, std) => (w !== "" && w !== null && Number.isFinite(Number(w)) ? Math.min(max, Math.max(min, Math.round(Number(w)))) : std);
+  k.hgUnschaerfe = grenze(k.hgUnschaerfe, 0, 20, STANDARD.hgUnschaerfe);
+  k.hgSchwarzweiss = grenze(k.hgSchwarzweiss, 0, 100, STANDARD.hgSchwarzweiss);
+  k.hgHelligkeit = grenze(k.hgHelligkeit, 50, 150, STANDARD.hgHelligkeit);
   if (!/^#[0-9a-f]{6}$/i.test(k.akzent)) k.akzent = "";
   if (!Array.isArray(k.akte)) k.akte = [];
   k.akte = k.akte.filter((a) => a && typeof a === "object").map((a) => ({

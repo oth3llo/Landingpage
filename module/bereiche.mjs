@@ -43,7 +43,7 @@ function gruppeBereich({ k }) {
   // Reihe zunächst mit allen Karten; kartenRaster() passt sie nach dem Einfügen an die verfügbare Breite an
   const n = akteure.length, reihe = n;
   return el("div", { class: "fhm-karten", style: { "--fhm-anzahl": String(n), "--fhm-reihe": String(reihe), "--fhm-zeilen": String(Math.ceil(n / reihe)) } }, akteure.map((a, i) => {
-    const s = steckbrief(a);
+    const s = steckbrief(a, k);
     const spieler = spielerVon(a, k);
     const p = k.portraits[a.uuid];
     const da = spieler.some((u) => u.active);
@@ -298,7 +298,7 @@ function notizfeld(uuid) {
 }
 
 function notizenZeigen(wurzel, a, k) {
-  const s = steckbrief(a);
+  const s = steckbrief(a, k);
   leserZeigen(wurzel, {
     titel: a.name, untertitel: [s.stufe !== null ? `${begriff(k, "Bereich.Stufe")} ${s.stufe}` : "", s.abstammung, s.klasse].filter(Boolean).join(" · "),
     bild: a.img, inhalt: notizfeld(a.uuid),

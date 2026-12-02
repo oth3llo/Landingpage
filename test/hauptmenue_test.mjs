@@ -3,6 +3,7 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { felderFuer, felderLesen, feldeSaeubern } from "../module/kartenfelder.mjs";
 import { vervollstaendigen, STANDARD, tippsAus, istVideo, wirksam, farben } from "../module/konfiguration.mjs";
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,20 @@ const pruefe = (bed, text) => { console.log(`${bed ? "ok  " : "FEHL"} ${text}`);
   pruefe(st2.titel.gewicht === "" && st2.menue.gewicht === "300" && st2.menue.farbe === "#ff0000" && st2.karten.gewicht === "" && st2.karten.farbe === "", "Stärke und Farbe je Schrift, ungültige Werte verworfen");
   pruefe(st2.lese.gewicht === "900" && st2.lese.groesse === 300 && st2.unter.kontur.breite === 20 && st2.unter.kontur.farbe === "#120a05" && st2.unter.schatten.an === false && st2.unter.schatten.x === -40 && st2.titel.kontur === null, "stufenlose Werte begrenzt, ausgeschalteter Schatten behält seine Werte");
   pruefe(STANDARD.eintraege.map((e) => e.art).join() === "fortsetzen,gruppe,spalten,karte,personen,auftraege,einstellungen,abmelden", "Bereiche gehören zur Vorgabe");
+  // Kartenfelder: Vorlagen je System, eigene Listen, Bereinigung
+  const pf = { system: { details: { level: { value: 5 } }, attributes: { hp: { value: 12, max: 30 } } }, ancestry: { name: "Elfe" }, class: { name: "Magier" }, items: [] };
+  const mg = { system: { grad: 3, rasse: "Zwerg", typName: "Krieger", lp: { wert: null, max: 0 }, ap: { wert: 4, max: 20 } }, items: [] };
+  const lesen = (a, sys, k) => felderLesen(a, felderFuer(k, sys)).map((f) => `${f.id}=${f.wert}${f.max ? "/" + f.max : ""}`).join();
+  pruefe(lesen(pf, "pf2e") === "stufe=5,abstammung=Elfe,klasse=Magier,tp=12/30", "Kartenfelder: PF2e-Vorlage");
+  pruefe(lesen(mg, "midgard5") === "stufe=3,abstammung=Zwerg,klasse=Krieger,lp=null,ap=4/20", "Kartenfelder: Midgard-Vorlage, LP ohne Höchstwert bleibt offen");
+  pruefe(lesen(pf, "unbekannt") === lesen(pf, "pf2e") && lesen({ system: {}, items: [{ type: "race", name: "Halbling" }] }, "x") === "abstammung=Halbling", "Kartenfelder: unbekanntes System probiert alle Pfade");
+  pruefe(lesen({ system: { level: 0, details: { level: { value: "" } } }, items: [] }, "x") === "stufe=0", "Kartenfelder: Stufe 0 zählt, leere Pfade werden übersprungen");
+  const eigen = vervollstaendigen({ kartenFelder: { dnd5e: [{ id: "ausdauer", art: "vorrat", wert: ["system.sta.value"], max: ["system.sta.max"] }, { id: "ausdauer", art: "text", pfade: ["x"] }, { id: "x", art: "zahl", pfade: ["constructor.name", "__proto__"] }, { id: "ruf", art: "zahl", pfade: ["system.ruf"], sichtbar: false }, { art: "quatsch" }, null], "böse system!": [], kaputt: "text" } });
+  pruefe(Object.keys(eigen.kartenFelder).join() === "dnd5e" && eigen.kartenFelder.dnd5e.map((f) => f.id).join() === "ausdauer,ruf", "Kartenfelder: Einstellung bereinigt (doppelte Kennung, gesperrte Pfade, ungültige Art, fremde Systemkennung)");
+  pruefe(lesen({ system: { sta: { value: 7, max: 9 }, ruf: 3 }, items: [] }, "dnd5e", eigen) === "ausdauer=7/9" && lesen(pf, "pf2e", eigen) === lesen(pf, "pf2e"), "Kartenfelder: eigene Liste ersetzt die Vorlage nur für ihr System, ausgeblendete Felder fehlen");
+  pruefe(feldeSaeubern("x") === null && feldeSaeubern([]).length === 0 && felderFuer(vervollstaendigen({ kartenFelder: { pf2e: [] } }), "pf2e").length === 0, "Kartenfelder: leere Liste blendet alle Felder aus, ohne Liste gilt die Vorlage");
+  const hg = vervollstaendigen({ hgUnschaerfe: 99, hgSchwarzweiss: -5, hgHelligkeit: "x" });
+  pruefe(hg.hgUnschaerfe === 20 && hg.hgSchwarzweiss === 0 && hg.hgHelligkeit === 88 && vervollstaendigen(null).hgHelligkeit === 88, "Hintergrundeffekte: Werte begrenzt, Vorgabe entspricht dem bisherigen Aussehen");
   pruefe(tippsAus("a\n\n  b \r\n").join("|") === "a|b", "Tipps: eine Zeile je Tipp");
   pruefe(istVideo("x/hall.webm") && istVideo("a.MP4?v=2") && !istVideo("bild.webp"), "Videoerkennung an der Endung");
   const e = vervollstaendigen({ eintraege: [{ art: "journal", ziel: "x", ebene: 1 }, { art: "untermenue", ebene: 1 }, { art: "url", ziel: "y", ebene: 1 }, { art: "fortsetzen" }, { art: "einstellungen", ebene: 1 }] }).eintraege;
@@ -231,6 +246,8 @@ const zu = (page) => page.waitForFunction(() => !document.getElementById("fantas
   pruefe(herkunftP.text === "Elfe · Klerikerin" && Math.abs(herkunftP.oben - 1049 / 15.36) < 0.5 && herkunftP.drin, "Pathfinder: Abstammung und Klasse in der breiten Platte darunter");
   pruefe(await page.evaluate(async () => { const b = getComputedStyle(document.querySelector(".fhm-karte-innen"), "::before").backgroundImage; const u = b.match(/url\("?([^")]+)"?\)/)?.[1]; return !!u && u.endsWith("grafiken/pathfinder/karte.webp") && (await fetch(u)).ok; }), "Pathfinder: gemalter Kartenrahmen wird geladen");
   pruefe(await page.$eval(".fhm-eintrag.fhm-aktiv", (b) => b.dataset.art) === "gruppe" && !(await page.$eval(".fhm-heim", (b) => b.hidden)), "aktiver Eintrag markiert, „Zurück (Home)“ sichtbar");
+  const hgFilter = await page.evaluate(() => { const w = document.getElementById("fantasy-hauptmenue"), bild = w.querySelector(".fhm-hintergrund > :is(img, video, svg)"); const vor = getComputedStyle(bild).filter; w.style.setProperty("--fhm-hg-unschaerfe", "6px"); w.style.setProperty("--fhm-hg-sw", "1"); w.style.setProperty("--fhm-hg-hell", "0.5"); const nach = getComputedStyle(bild).filter; w.style.removeProperty("--fhm-hg-unschaerfe"); w.style.removeProperty("--fhm-hg-sw"); w.style.removeProperty("--fhm-hg-hell"); return { vor, nach }; });
+  pruefe(/brightness\(0\.88\)/.test(hgFilter.vor) && /blur\(6px\)/.test(hgFilter.nach) && /grayscale\(1\)/.test(hgFilter.nach) && /brightness\(0\.5\)/.test(hgFilter.nach), "Hintergrundeffekte: Unschärfe, Schwarzweiß und Helligkeit wirken auf das Bild, Vorgabe unverändert");
   pruefe(await page.$$eval(".fhm-karte-knoepfe button[data-bereich-aktion=bogen] span", (l) => l.map((e) => e.textContent).join()) === "Bearbeiten,Bogen", "eigener Bogen „Bearbeiten“, fremder „Bogen“");
   await page.waitForTimeout(1200);
   if (FOTOS) await page.screenshot({ path: join(FOTOS, "test-bereich-gruppe.png") });
