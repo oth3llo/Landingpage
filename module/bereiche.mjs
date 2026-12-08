@@ -37,7 +37,8 @@ export async function bereichZeichnen(kontext) {
 function gruppeBereich({ k }) {
   const akteure = gruppenAkteure(k);
   // Hinter dem Porträt die Landschaft der Startseite (sichtbar bei freigestellten Bildern)
-  const kulisse = wirksam(k).hintergrund || game.world?.background || "";
+  const format = document.getElementById("fantasy-hauptmenue")?.dataset.format;
+  const kulisse = wirksam(k, format).hintergrund || game.world?.background || "";
   const fensterStil = kulisse ? { "--fhm-fenster-bild": `url("${kulisse.replace(/"/g, "%22")}")` } : null;
   if (!akteure.length) return leer(t("Bereich.GruppeLeer"));
   // Reihe zunächst mit allen Karten; kartenRaster() passt sie nach dem Einfügen an die verfügbare Breite an

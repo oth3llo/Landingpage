@@ -85,6 +85,8 @@
       "Schrift": "Schrift für Titel und Menü",
       "Hintergrund": "Hintergrund",
       "HintergrundHinweis": "Bild oder Video (webm, mp4). Leer: Hintergrundbild der Welt, sonst eine eingebaute Berglandschaft.",
+      "HintergrundHoch": "Hintergrund im Hochformat",
+      "HintergrundHochHinweis": "Eigenes Bild oder Video für hochkant gestellte Bildschirme (siehe Einstellungen › Bildschirmformat). Wechselt beim Drehen sofort mit. Leer: derselbe Hintergrund wie im Querformat.",
       "Logo": "Logo",
       "LogoHinweis": "Ersetzt den Titeltext, am besten ein PNG oder WebP mit transparentem Hintergrund.",
       "TitelText": "Titel",
@@ -125,6 +127,7 @@
       "AnAlleGesendet": "Das Hauptmenü wurde allen verbundenen Spielern gezeigt.",
       "Platzhalter": {
         "hintergrund": "leer: Weltbild",
+        "hintergrundHoch": "leer: wie Querformat",
         "logo": "leer: Titeltext",
         "musik": "keine Musik",
         "klangHover": "kein Klang",
@@ -136,6 +139,7 @@
         "obertitel": "z. B. Die Ketten von",
         "aktname": "Name des Akts",
         "aktbild": "worlds/…/akt1.webp",
+        "aktbildHoch": "Hochformat (optional)",
         "datei": "Bilddatei, z. B. worlds/…/golarion.webp",
         "uuids": "Journale hierher ziehen (mehrere nacheinander)",
         "karte": "Bild, Journal (hierher ziehen) oder Weltkarte des Systems"
@@ -150,7 +154,7 @@
       "Einruecken": "unter das Untermenü darüber einrücken",
       "Ausruecken": "ausrücken",
       "Akte": "Akte der Kampagne",
-      "AkteHinweis": "Jeder Akt bringt sein eigenes Hintergrundbild und auf Wunsch eine eigene Akzentfarbe mit. Der markierte Akt ist der laufende: sein Bild ersetzt den allgemeinen Hintergrund, sein Name steht als Untertitel, solange dort nichts anderes eingetragen ist.",
+      "AkteHinweis": "Jeder Akt bringt sein eigenes Hintergrundbild und auf Wunsch eine eigene Akzentfarbe mit. Der markierte Akt ist der laufende: sein Bild ersetzt den allgemeinen Hintergrund, sein Name steht als Untertitel, solange dort nichts anderes eingetragen ist. Das zweite Feld nimmt ein eigenes Bild fürs Hochformat auf; leer gilt dort das Aktbild.",
       "KeinAkt": "kein Akt (allgemeiner Hintergrund)",
       "AktAktuell": "laufender Akt",
       "AktNr": "Akt {n}",

@@ -1215,7 +1215,7 @@ body.fhm-szene-ohne-oberflaeche :is(#interface, #hud, #pause, #camera-views) * {
 .fhm-konfig .fhm-akte > .hint { margin: 0 0 8px; font-size: 0.85em; opacity: 0.75; }
 .fhm-konfig .fhm-kein-akt { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .fhm-konfig .fhm-akte ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.fhm-konfig .fhm-akte li { display: grid; grid-template-columns: auto 52px 1fr 1.6fr 90px auto; gap: 6px; align-items: center; }
+.fhm-konfig .fhm-akte li { display: grid; grid-template-columns: auto 52px 1fr 1.3fr 1.3fr 90px auto; gap: 6px; align-items: center; }
 .fhm-konfig .fhm-akte li > * { min-width: 0; }
 .fhm-konfig .fhm-aktnr { font-weight: bold; opacity: 0.8; }
 .fhm-konfig .fhm-vorlage { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border: 1px dashed var(--color-border-light-2, #888); border-radius: 4px; }

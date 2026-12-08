@@ -92,9 +92,9 @@ function landschaft(f) {
   return svg;
 }
 
-function hintergrund(k, f) {
-  const quelle = wirksam(k).hintergrund || game.world?.background || "";
-  const huelle = el("div", { class: `fhm-hintergrund${k.kamerafahrt && !wenigBewegung() ? " fhm-kamerafahrt" : ""}` });
+function hintergrund(k, f, format = formatErkennen()) {
+  const quelle = wirksam(k, format).hintergrund || game.world?.background || "";
+  const huelle = el("div", { class: `fhm-hintergrund${k.kamerafahrt && !wenigBewegung() ? " fhm-kamerafahrt" : ""}`, "data-quelle": quelle });
   if (!quelle) huelle.append(landschaft(f));
   else if (istVideo(quelle)) huelle.append(el("video", { src: quelle, autoplay: true, muted: true, loop: true, playsinline: true, "aria-hidden": "true" }));
   else huelle.append(el("img", { src: quelle, alt: "", draggable: "false", decoding: "async", fetchpriority: "high" }));
@@ -436,6 +436,9 @@ function formatSetzen(wurzel, k) {
   wurzel.classList.toggle("fhm-hoch", format === "hoch");
   wurzel.classList.toggle("fhm-quer", format === "quer");
   for (const m of ["mitte", "leiste"]) wurzel.classList.toggle(`fhm-hoch-${m}`, format === "hoch" && k.hochMenue === m);
+  // Eigenes Hintergrundbild je Format: beim Drehen das passende Bild einsetzen (nur wenn es sich wirklich unterscheidet)
+  const alt = wurzel.querySelector(":scope > .fhm-hintergrund");
+  if (alt && alt.dataset.quelle !== (wirksam(k, format).hintergrund || game.world?.background || "")) alt.replaceWith(hintergrund(k, farben(k), format));
   if (vorher && vorher !== format) Hooks.callAll("fantasyHauptmenueFormat", format, wurzel);
 }
 

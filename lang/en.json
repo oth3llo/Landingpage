@@ -85,6 +85,8 @@
       "Schrift": "Font for title and menu",
       "Hintergrund": "Background",
       "HintergrundHinweis": "Image or video (webm, mp4). Empty: the world's background image, otherwise a built-in mountain landscape.",
+      "HintergrundHoch": "Background in portrait",
+      "HintergrundHochHinweis": "Separate image or video for screens standing upright (see Settings › Screen format). Switches immediately when the screen is rotated. Empty: the same background as in landscape.",
       "Logo": "Logo",
       "LogoHinweis": "Replaces the title text; ideally a PNG or WebP with transparency.",
       "TitelText": "Title",
@@ -125,6 +127,7 @@
       "AnAlleGesendet": "The main menu was shown to all connected players.",
       "Platzhalter": {
         "hintergrund": "empty: world image",
+        "hintergrundHoch": "empty: as landscape",
         "logo": "empty: title text",
         "musik": "no music",
         "klangHover": "no sound",
@@ -136,6 +139,7 @@
         "obertitel": "e.g. The Chains of",
         "aktname": "Name of the act",
         "aktbild": "worlds/…/akt1.webp",
+        "aktbildHoch": "Portrait (optional)",
         "datei": "Image file, e.g. worlds/…/golarion.webp",
         "uuids": "Drop journals here (several in turn)",
         "karte": "Image, journal (drag here) or the system's world map"
@@ -150,7 +154,7 @@
       "Einruecken": "indent under the submenu above",
       "Ausruecken": "outdent",
       "Akte": "Campaign acts",
-      "AkteHinweis": "Each act brings its own background image and, optionally, its own accent colour. The marked act is the current one: its image replaces the general background and its name is shown as subtitle unless another subtitle is set.",
+      "AkteHinweis": "Each act brings its own background image and, optionally, its own accent colour. The marked act is the current one: its image replaces the general background and its name is shown as subtitle unless another subtitle is set. The second field takes a separate image for portrait screens; if empty, the act image is used there.",
       "KeinAkt": "no act (general background)",
       "AktAktuell": "current act",
       "AktNr": "Act {n}",

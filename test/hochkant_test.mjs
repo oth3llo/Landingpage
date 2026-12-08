@@ -80,6 +80,29 @@ for (const pos of ["links", "rechts", "mitte", "leiste"]) {
   await page.close();
 }
 
+// Eigenes Hintergrundbild je Format: wechselt beim Drehen mit; Aktbilder haben Vorrang, im Hochformat das Hochformat-Bild des Akts
+{
+  const bild = (page) => page.evaluate(() => document.querySelector("#fantasy-hauptmenue .fhm-hintergrund > img")?.getAttribute("src") ?? "");
+  const page = await seite({ breite: 1920, hoehe: 1080, vorher: konf(', hintergrund: "/bilder/quer.webp", hintergrundHoch: "/bilder/hoch.webp"') });
+  await page.waitForTimeout(500);
+  const quer = await bild(page);
+  await page.setViewportSize({ width: 1080, height: 1920 });
+  await page.waitForTimeout(400);
+  const hoch = await bild(page);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.waitForTimeout(400);
+  const zurueck = await bild(page);
+  pruefe(quer === "/bilder/quer.webp" && hoch === "/bilder/hoch.webp" && zurueck === quer, `Hintergrund je Format: ${quer} → ${hoch} → ${zurueck}`);
+  const api = await page.evaluate(async () => {
+    const { vervollstaendigen, wirksam } = await import("/modules/fantasy-hauptmenue/module/konfiguration.mjs");
+    const k = (akt) => vervollstaendigen({ hintergrund: "q", hintergrundHoch: "h", akte: [akt], aktuellerAkt: 0 });
+    return [wirksam(k({ bild: "a" }), "hoch").hintergrund, wirksam(k({ bild: "a", bildHoch: "ah" }), "hoch").hintergrund, wirksam(k({ bild: "a", bildHoch: "ah" }), "quer").hintergrund,
+      wirksam(vervollstaendigen({ hintergrund: "q" }), "hoch").hintergrund].join();
+  });
+  pruefe(api === "a,ah,a,q", `Hintergrund je Format: Vorrang Akt vor allgemein, leeres Hochformat-Bild fällt aufs Querformat zurück (${api})`);
+  await page.close();
+}
+
 // Feste Wahl je Browser (Einstellung „Bildschirmformat“) übersteuert die Erkennung, sofort wirksam
 {
   const page = await seite({ breite: 1080, hoehe: 1920, vorher: konf() });
@@ -173,9 +196,11 @@ for (const pos of ["links", "rechts", "mitte", "leiste"]) {
   const da = await page.$eval('#fantasy-hauptmenue-konfig select[name="hochMenue"]', (s) => [...s.options].map((o) => o.value).join()).catch(() => "");
   pruefe(da === "mitte,leiste", `Einstellungsfenster: Auswahl „Menü im Hochformat“ (${da})`);
   await page.selectOption('#fantasy-hauptmenue-konfig select[name="hochMenue"]', "leiste");
+  await page.fill('#fantasy-hauptmenue-konfig input[name="hintergrundHoch"]', "/bilder/hoch.webp");
   await page.$eval('#fantasy-hauptmenue-konfig [data-knopf="speichern"]', (b) => b.click());
   await page.waitForTimeout(300);
   pruefe(await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration").hochMenue) === "leiste", "Einstellungsfenster: Wahl wird gespeichert");
+  pruefe(await page.evaluate(() => game.settings.get("fantasy-hauptmenue", "konfiguration").hintergrundHoch) === "/bilder/hoch.webp", "Einstellungsfenster: Hintergrund im Hochformat wird gespeichert");
   await page.close();
 }
 

@@ -86,7 +86,8 @@ export const STANDARD = {
   titelAusrichtung: "rechts", // nur bei der Leiste
   titelHoehe: "mitte",        // nur bei der Leiste: oben oder mittig über der Leiste
   hintergrund: "",          // leer: Weltbild aus der Einrichtung, sonst eingebaute Berglandschaft
-  akte: [],                 // Kapitel der Kampagne: { name, bild, akzent }; der aktuelle Akt bestimmt Hintergrund und Untertitel
+  hintergrundHoch: "",      // eigenes Bild fürs Hochformat (hochkant gestellte Bildschirme); leer: wie im Querformat
+  akte: [],                 // Kapitel der Kampagne: { name, bild, bildHoch, akzent }; der aktuelle Akt bestimmt Hintergrund und Untertitel
   aktuellerAkt: -1,         // Index in akte, -1: keiner
   titelAusAkt: false,       // großer Titel = Name des laufenden Akts (statt Titel bzw. Weltname)
   logo: "",
@@ -154,6 +155,7 @@ export function vervollstaendigen(roh) {
   k.startSzene = typeof k.startSzene === "string" ? k.startSzene.trim() : "";
   if (!["spieler", "alle", "aus"].includes(k.startSzeneOberflaeche)) k.startSzeneOberflaeche = "spieler";
   k.szeneHintergrund = k.szeneHintergrund === true;
+  k.hintergrundHoch = String(k.hintergrundHoch ?? "").trim();
   k.fortsetzenAnSzene = k.fortsetzenAnSzene !== false;
   k.logoGroesse = Number.isFinite(Number(k.logoGroesse)) ? Math.min(GRENZEN.groesse[1], Math.max(GRENZEN.groesse[0], Math.round(Number(k.logoGroesse)))) : 100;
   // Texte dürfen von Hand umbrochen werden (Zeilenumbrüche bleiben), nur Zeilenenden säubern
@@ -234,7 +236,7 @@ export function vervollstaendigen(roh) {
   if (!/^#[0-9a-f]{6}$/i.test(k.akzent)) k.akzent = "";
   if (!Array.isArray(k.akte)) k.akte = [];
   k.akte = k.akte.filter((a) => a && typeof a === "object").map((a) => ({
-    name: String(a.name ?? "").trim(), bild: String(a.bild ?? "").trim(), akzent: /^#[0-9a-f]{6}$/i.test(a.akzent ?? "") ? a.akzent : "",
+    name: String(a.name ?? "").trim(), bild: String(a.bild ?? "").trim(), bildHoch: String(a.bildHoch ?? "").trim(), akzent: /^#[0-9a-f]{6}$/i.test(a.akzent ?? "") ? a.akzent : "",
   }));
   k.aktuellerAkt = Number.isInteger(Number(k.aktuellerAkt)) ? Number(k.aktuellerAkt) : -1;
   if (k.aktuellerAkt < 0 || k.aktuellerAkt >= k.akte.length) k.aktuellerAkt = k.akte.length ? Math.min(Math.max(k.aktuellerAkt, -1), k.akte.length - 1) : -1;
@@ -263,15 +265,25 @@ export function konfigurationLesen() {
 /** Der laufende Akt oder null. */
 export const aktiverAkt = (k) => k.akte[k.aktuellerAkt] ?? null;
 
-/** Was tatsächlich angezeigt wird: Akt vor allgemeiner Einstellung. */
-export function wirksam(k) {
+/**
+ * Hintergrund für ein Bildschirmformat. Akt vor allgemeiner Einstellung; im Hochformat jeweils das eigene
+ * Hochformat-Bild, sonst das Querformat-Bild derselben Ebene (ein Aktbild bleibt also vor dem allgemeinen Hochformat-Bild).
+ */
+export function hintergrundFuer(k, format = "quer") {
+  const akt = aktiverAkt(k);
+  if (format === "hoch") return akt?.bildHoch || akt?.bild || k.hintergrundHoch || k.hintergrund;
+  return akt?.bild || k.hintergrund;
+}
+
+/** Was tatsächlich angezeigt wird: Akt vor allgemeiner Einstellung. format: "quer" oder "hoch" (für den Hintergrund). */
+export function wirksam(k, format = "quer") {
   const akt = aktiverAkt(k);
   const ausAkt = k.titelAusAkt && !!akt?.name;
   // {nr} und {roem} in Ober- und Untertitel: Nummer des laufenden Akts
   const nr = akt ? k.aktuellerAkt + 1 : "";
   const ersetzen = (text) => String(text ?? "").replace(/\{nr\}/g, String(nr)).replace(/\{roem\}/g, nr ? roemisch(nr) : "").trim();
   return {
-    hintergrund: akt?.bild || k.hintergrund,
+    hintergrund: hintergrundFuer(k, format),
     titel: ausAkt ? akt.name : k.titel,
     obertitel: ersetzen(k.obertitel),
     untertitel: ersetzen(k.untertitel) || (ausAkt ? "" : akt?.name || ""),
@@ -316,7 +328,7 @@ export function vorlageAnwenden(roh, name, weltId = "welt") {
     effekt: "glut", vignette: 45, kamerafahrt: true, gruppeZeigen: false, journalAnzeige: "fenster",
   });
   if (name === "zda") {
-    k.akte = ZDA_AKTE.map(([n, akzent], i) => ({ name: n, akzent, bild: k.akte[i]?.bild || `worlds/${weltId}/zeit-der-asche/akt${i + 1}.webp` }));
+    k.akte = ZDA_AKTE.map(([n, akzent], i) => ({ name: n, akzent, bild: k.akte[i]?.bild || `worlds/${weltId}/zeit-der-asche/akt${i + 1}.webp`, bildHoch: k.akte[i]?.bildHoch || "" }));
     if (k.aktuellerAkt < 0) k.aktuellerAkt = 0;
     Object.assign(k, { stil: "pathfinder", thema: "gold", akzent: "", titel: "", titelAusAkt: true, obertitel: "Zeit der Asche · Kapitel {nr}", untertitel: "" });
   }

@@ -68,7 +68,7 @@ Hooks.once("setup", () => {
   try {
     if (!sollBeimStartZeigen()) return;
     const k = konfigurationLesen();
-    const quelle = wirksam(k).hintergrund || game.world?.background || "";
+    const quelle = wirksam(k, formatErkennen()).hintergrund || game.world?.background || "";
     const vorhang = document.createElement("div");
     vorhang.id = "fhm-vorhang";
     if (quelle && !istVideo(quelle)) {

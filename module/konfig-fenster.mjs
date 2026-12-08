@@ -160,6 +160,7 @@ export class KonfigFenster extends ApplicationV2 {
       el("section", { class: "fhm-reiterseite", "data-reiter": "bild", hidden: this.reiter !== "bild" },
       el("fieldset", {}, el("legend", { text: t("Konfig.HintergrundEffekte") }),
         zeile(t("Konfig.Hintergrund"), pfad("hintergrund", "imagevideo"), t("Konfig.HintergrundHinweis")),
+        zeile(t("Konfig.HintergrundHoch"), pfad("hintergrundHoch", "imagevideo"), t("Konfig.HintergrundHochHinweis")),
         zeile(t("Konfig.Effekt"), auswahl("effekt", EFFEKTE, k.effekt, (w) => t(`Effekt.${w}`))),
         zeile(t("Konfig.Kamerafahrt"), el("input", { type: "checkbox", name: "kamerafahrt", checked: k.kamerafahrt }), t("Konfig.KamerafahrtHinweis")),
         zeile(t("Konfig.Vignette"), el("input", { type: "range", name: "vignette", min: "0", max: "100", step: "5", value: String(k.vignette) }))),
@@ -180,6 +181,9 @@ export class KonfigFenster extends ApplicationV2 {
           el("span", { class: "fhm-pfad" },
             el("input", { type: "text", name: `a.${i}.bild`, value: a.bild, placeholder: t("Konfig.Platzhalter.aktbild"), "aria-label": t("Konfig.Hintergrund") }),
             el("button", { type: "button", "data-datei": `a.${i}.bild`, "data-typ": "imagevideo", title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import"))),
+          el("span", { class: "fhm-pfad" },
+            el("input", { type: "text", name: `a.${i}.bildHoch`, value: a.bildHoch, placeholder: t("Konfig.Platzhalter.aktbildHoch"), "aria-label": t("Konfig.HintergrundHoch"), title: t("Konfig.HintergrundHoch") }),
+            el("button", { type: "button", "data-datei": `a.${i}.bildHoch`, "data-typ": "imagevideo", title: t("Konfig.Durchsuchen"), "aria-label": t("Konfig.Durchsuchen") }, icon("fa-solid fa-file-import"))),
           el("input", { type: "text", name: `a.${i}.akzent`, value: a.akzent, placeholder: t("Konfig.Akzent"), pattern: "#[0-9a-fA-F]{6}", class: "fhm-aktfarbe", "aria-label": t("Konfig.Akzent") }),
           el("span", { class: "fhm-zeilenknoepfe" },
             el("button", { type: "button", "data-akt-zug": "hoch", "data-i": String(i), disabled: i === 0, title: t("Konfig.Hoch"), "aria-label": t("Konfig.Hoch") }, icon("fa-solid fa-arrow-up")),
@@ -484,7 +488,7 @@ export class KonfigFenster extends ApplicationV2 {
       obertitel: wert("obertitel").trim(), titelStil: wert("titelStil"), oberflaeche: wert("oberflaeche"), titelAusAkt: f.titelAusAkt.checked,
       titelAusrichtung: f.titelAusrichtung ? wert("titelAusrichtung") : this.entwurf.titelAusrichtung,
       titelHoehe: f.titelHoehe ? wert("titelHoehe") : this.entwurf.titelHoehe,
-      hintergrund: wert("hintergrund").trim(), logo: wert("logo").trim(), titel: wert("titel").trim(), untertitel: wert("untertitel").trim(),
+      hintergrund: wert("hintergrund").trim(), hintergrundHoch: wert("hintergrundHoch").trim(), logo: wert("logo").trim(), titel: wert("titel").trim(), untertitel: wert("untertitel").trim(),
       position: wert("position"), hochMenue: wert("hochMenue"), effekt: wert("effekt"), kamerafahrt: f.kamerafahrt.checked, vignette: Number(wert("vignette")),
       musik: wert("musik").trim(), musikListe: wert("musikListe"), musikZufall: !!f.musikZufall?.checked, klangHover: wert("klangHover").trim(), klangKlick: wert("klangKlick").trim(),
       ankuendigung: wert("ankuendigung").trim(), tipps: wert("tipps"), gruppeZeigen: f.gruppeZeigen.checked,
@@ -499,7 +503,7 @@ export class KonfigFenster extends ApplicationV2 {
       })),
       ausgenommen: [...this.element.querySelectorAll('input[name="ausgenommen"]:checked')].map((c) => c.value),
       anzeigen: wert("anzeigen"), einmalProSitzung: f.einmalProSitzung.checked,
-      akte: this.entwurf.akte.map((_, i) => ({ name: wert(`a.${i}.name`), bild: wert(`a.${i}.bild`), akzent: wert(`a.${i}.akzent`).trim() })),
+      akte: this.entwurf.akte.map((_, i) => ({ name: wert(`a.${i}.name`), bild: wert(`a.${i}.bild`), bildHoch: wert(`a.${i}.bildHoch`), akzent: wert(`a.${i}.akzent`).trim() })),
       aktuellerAkt: Number(this.element.querySelector('input[name="aktuellerAkt"]:checked')?.value ?? -1),
       eintraege: this.entwurf.eintraege.map((_, i) => ({
         aktiv: f[`e.${i}.aktiv`].checked, art: wert(`e.${i}.art`), name: wert(`e.${i}.name`).trim(),
@@ -617,7 +621,7 @@ export class KonfigFenster extends ApplicationV2 {
     }
     if (b.dataset.aktZug) {
       const k = this.lesen(), i = Number(b.dataset.i), a = k.akte, aktuell = a[k.aktuellerAkt];
-      if (b.dataset.aktZug === "neu") a.push({ name: "", bild: "", akzent: "" });
+      if (b.dataset.aktZug === "neu") a.push({ name: "", bild: "", bildHoch: "", akzent: "" });
       if (b.dataset.aktZug === "weg") a.splice(i, 1);
       if (b.dataset.aktZug === "hoch" && i > 0) [a[i - 1], a[i]] = [a[i], a[i - 1]];
       if (b.dataset.aktZug === "runter" && i < a.length - 1) [a[i + 1], a[i]] = [a[i], a[i + 1]];
