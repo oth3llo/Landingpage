@@ -118,6 +118,7 @@ Hooks.once("ready", async () => {
   if (sollBeimStartZeigen()) {
     try { sessionStorage.setItem(SITZUNG, "1"); } catch { /* privates Fenster */ }
     await oeffnen(null, { grund: "start" });
+    startAnsichtSichern();
   }
   // Vorhang erst nach dem ersten Bild der Startseite entfernen (kein Aufblitzen der Szene)
   requestAnimationFrame(() => requestAnimationFrame(vorhangWeg));
@@ -130,6 +131,37 @@ Hooks.once("ready", async () => {
     } else if (k.pauseSchliessen && istOffen() && oeffnungsgrund() === "pause") schliessen();
   });
 });
+
+/**
+ * Beim Betreten der Welt steht zuerst das Menü da, auch auf dem Handy: Bögen und andere Dokumentfenster, die Foundry,
+ * das Spielsystem (etwa ein Handy-Bogen) oder ein Modul beim Laden von selbst öffnen, werden geschlossen. Das gilt,
+ * bis der Nutzer zum ersten Mal selbst tippt, klickt oder eine Taste drückt, die Startseite schließt oder 15 s vergangen sind.
+ * Was er danach selbst öffnet (etwa „Mein Charakter“), bleibt offen.
+ */
+function startAnsichtSichern() {
+  if (!istOffen()) return;
+  const SELBST = /hauptmenue|fhm-/i;
+  const istBogen = (app) => {
+    if (!app || SELBST.test(`${app.id ?? ""} ${app.options?.id ?? ""} ${app.constructor?.name ?? ""}`)) return false;
+    return !!(app.document ?? app.object)?.documentName || /sheet|bogen|handy/i.test(app.constructor?.name ?? "");
+  };
+  const zu = (app) => { if (istBogen(app)) { try { app.close?.({ animate: false }); } catch { /* schon zu */ } } };
+  const offeneFenster = () => [...Object.values(globalThis.ui?.windows ?? {}), ...(foundry.applications?.instances?.values?.() ?? [])];
+  for (const app of offeneFenster()) zu(app);
+  const haken = ["renderApplication", "renderApplicationV2"].map((n) => [n, Hooks.on(n, (app) => { if (istOffen()) setTimeout(() => zu(app), 0); else ende(); })]);
+  const eingabe = (ev) => { if (ev.isTrusted) ende(); };
+  const arten = ["pointerdown", "keydown"];
+  for (const a of arten) document.addEventListener(a, eingabe, { capture: true });
+  const uhr = setTimeout(() => ende(), 15000);
+  let fertig = false;
+  function ende() {
+    if (fertig) return;
+    fertig = true;
+    clearTimeout(uhr);
+    for (const [n, id] of haken) Hooks.off(n, id);
+    for (const a of arten) document.removeEventListener(a, eingabe, { capture: true });
+  }
+}
 
 function sollBeimStartZeigen() {
   if (gesperrt()) return true; // Tischmodus: Spieler landen immer im Hauptmenü

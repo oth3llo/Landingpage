@@ -92,6 +92,29 @@ for (const [name, geraet] of [["hoch", GERAETE.hoch], ["quer", GERAETE.quer]]) {
   await page.close();
 }
 
+// Start auf dem Handy: zuerst das Menü. Bögen, die System oder Module beim Laden selbst öffnen, gehen zu;
+// was der Nutzer danach selbst öffnet, bleibt offen
+{
+  const vorher = `
+    class Fenster { constructor(name, dok = true) { this.id = name; this.document = dok ? { documentName: "Actor" } : null; this.zu = false; } close() { this.zu = true; foundry.applications.instances.delete(this.id); } }
+    class HandyBogen extends Fenster {}
+    window.__boegen = { frueh: new Fenster("frueh"), spaet: new HandyBogen("spaet", false), anderes: new Fenster("anderes", false) };
+    window.__boegen.anderes.document = null;
+    foundry.applications.instances = new Map([["frueh", __boegen.frueh], ["anderes", __boegen.anderes]]);
+    setTimeout(() => Hooks.callAll("renderApplicationV2", __boegen.spaet), 400);
+    window.__handyBogen = 0; game.midgard = { handyBogen: () => { window.__handyBogen++; const b = new Fenster("selbst"); window.__boegen.selbst = b; Hooks.callAll("renderApplicationV2", b); } };
+    ${konf()}`;
+  const page = await seite({ geraet: GERAETE.hoch, vorher });
+  await page.waitForTimeout(900);
+  const start = await page.evaluate(() => ({ frueh: __boegen.frueh.zu, spaet: __boegen.spaet.zu, anderes: __boegen.anderes.zu,
+    menue: !!document.querySelector(".fhm-eintrag") && !document.getElementById("fantasy-hauptmenue").classList.contains("fhm-im-bereich") }));
+  pruefe(start.frueh && start.spaet && !start.anderes && start.menue, `Handy-Start: Menü in der Grundansicht, selbst geöffnete Bögen geschlossen, andere Fenster bleiben ${JSON.stringify(start)}`);
+  await page.tap('.fhm-eintrag[data-art="charakter"]');
+  await page.waitForTimeout(100);
+  pruefe(await page.evaluate(() => window.__handyBogen === 1 && __boegen.selbst && !__boegen.selbst.zu), "Handy-Start: „Mein Charakter“ danach bleibt offen");
+  await page.close();
+}
+
 // Weltkarte: zwei Finger zoomen (Pinch), ein Finger verschiebt
 {
   const page = await seite({ geraet: GERAETE.hoch, vorher: konf() });
